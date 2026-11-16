@@ -1,0 +1,54 @@
+# DomoAI Design System — 开发规则（AI 与工程师共用）
+
+这个仓库是 DomoAI Design System V3.0 的代码实现，**也是唯一事实来源**。规范变更先改代码，设计师再同步 Figma。
+
+## 写页面前先读
+
+1. `packages/ui/COMPONENTS.md`：有哪些组件，props 怎么传，什么时候用。
+2. `packages/tokens/TOKENS.md`：颜色、文字样式、圆角、间距、断点对应的类名。
+3. `packages/icons/ICONS.md`：可用图标。
+
+## 硬性规则（`pnpm lint` 会检查 apps/ 下的代码）
+
+| 要做 | 不要做 |
+|---|---|
+| 组件从 `@domoai/ui` 引入 | 直接 `import … from "@heroui/react"` |
+| 颜色用语义类：`bg-surface`、`text-foreground-secondary`、`border-border` | `bg-blue-500`、`#fff`、`rgb()`、`bg-[#…]`（Tailwind 默认色板已经移除） |
+| 文字用 `typo-*`：`typo-body-14-500`、`typo-heading-24-700` | `text-sm font-medium` 这类拆开的写法 |
+| 圆角用 `rounded-xs/sm/sm-plus/md/lg/xl/2xl/3xl/full` | `rounded-[10px]` |
+| 间距用 Tailwind 4px 刻度（Figma space/12 → `p-3`） | 不在 Figma 间距表里的数值 |
+| 响应式只用 `md:`（≥768 tablet）和 `xl:`（≥1280 desktop），默认写 mobile | `sm:`、`lg:`、`2xl:` |
+| 图标用 `@domoai/icons`，颜色跟随 `text-*` | 内联 SVG、第三方图标库 |
+| 组件的 `className` 只用来调布局（margin、flex、宽度） | 用 `className` 改组件的颜色、圆角、高度 |
+
+确实需要豁免的单行，在行尾加 `// design-lint-ignore <原因>`。
+
+## 设计系统里没有你要的东西时
+
+不要在页面里自己拼一个。按下面的顺序处理：
+
+1. 先看能不能用现有组件组合出来（Agent 模型选择面板就是 Dropdown、Tag、SelectionGroup 组合出来的）。
+2. 组合不出来的话，在 `packages/ui` 新增组件或变体（流程见下一节），新增的同时通知设计师在 Figma 补齐。
+
+## 修改或新增组件（维护者）
+
+- 组件目录：`packages/ui/src/components/<name>/`
+  - `<name>.tsx`：组件实现。优先包装 HeroUI v3 组件，HeroUI 没有的用 react-aria-components 实现。
+  - `<name>.css`：在 HeroUI BEM 类上覆盖样式（`.button.domo-button--primary`），只引用 Token 变量。
+  - `<name>.meta.ts`：Figma 节点、props、用法、示例。文档站和 COMPONENTS.md 都从这里生成。
+  - `index.ts`：导出入口。
+- 新组件要在这四处登记：`src/index.ts`（导出）、`src/metas.ts`（元数据）、`src/styles.css`（CSS 导入）、`apps/docs/demos/index.tsx`（示例）。
+- Token 改动：编辑 `packages/tokens/src/*.ts`，然后运行 `pnpm tokens`，会同时生成 CSS、JSON 和 TOKENS.md。
+- 视觉回归：在 `tests/visual/fixtures.ts` 里加用例，在 `tests/visual/baseline/` 里放 Figma 截图，然后运行 `pnpm test:visual`。
+
+## 常用命令
+
+```bash
+pnpm install
+pnpm dev            # 文档站 http://localhost:3100
+pnpm build          # 构建全部包
+pnpm lint           # 类型检查 + 设计规范检查
+pnpm tokens         # 重新生成 Token
+pnpm icons          # 重新生成图标组件
+pnpm test:visual    # Figma 像素比对（需先启动文档站：pnpm --filter @domoai/docs build && pnpm --filter @domoai/docs start）
+```

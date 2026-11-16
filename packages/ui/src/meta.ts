@@ -12,4 +12,3 @@ export interface ComponentMeta {
 export const FIGMA_FILE = "https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0";
 export const figmaUrl = (nodeId: string) => `${FIGMA_FILE}?node-id=${nodeId.replace(":", "-")}`;
 
-export const componentMetas: ComponentMeta[] = [];

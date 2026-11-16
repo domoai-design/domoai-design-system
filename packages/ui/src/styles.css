@@ -6,6 +6,11 @@
 @import "@heroui/styles";
 @import "@domoai/tokens/tokens.css";
 
+/* ── 组件样式（新增组件时在这里登记） ── */
+@import "./components/button/button.css";
+@import "./components/input/input.css";
+@import "./components/dropdown/dropdown.css";
+
 /* 让 Tailwind 扫描组件源码中的类名 */
 @source "./";
 

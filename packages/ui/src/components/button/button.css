@@ -1,0 +1,132 @@
+/*
+ * Button — Figma: Button 页 / Button 组件集 #384:13681
+ * 在 HeroUI v3 `.button` 基础上覆盖：只通过 --button-* 自定义属性与尺寸类定制，交互逻辑沿用 HeroUI。
+ * 选择器统一写成 `.button.domo-button…`，确保优先级高于 HeroUI 默认样式（与导入顺序无关）。
+ */
+@layer components {
+  .button.domo-button {
+    --button-border: transparent;
+    --button-border-hover: transparent;
+    gap: 4px; /* space/4 */
+    border-radius: var(--radius-full);
+    /* Figma 描边为 INSIDE 1.5px，用内描 outline 实现，不影响布局尺寸 */
+    outline: var(--primitive-border-width-md) solid var(--button-border);
+    outline-offset: calc(var(--primitive-border-width-md) * -1);
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        --button-border: var(--button-border-hover);
+      }
+    }
+  }
+
+  /* 图标尺寸：覆盖 HeroUI 的 `.button svg` 规则（保持相同的 :not 以获得更高优先级） */
+  .button.domo-button svg:not([data-slot="spinner"] svg, [data-slot="link-icon"] svg) {
+    margin: 0;
+    width: var(--button-icon-size);
+    height: var(--button-icon-size);
+  }
+
+  /* ── 尺寸 ─────────────────────────────────────────────── */
+  .button.domo-button--xs {
+    height: 28px;
+    padding-inline: 12px;
+    --button-icon-size: 14px;
+    @apply typo-body-12-500;
+  }
+  .button.domo-button--sm {
+    height: 32px;
+    padding-inline: 12px;
+    --button-icon-size: 16px;
+    @apply typo-body-14-500;
+  }
+  .button.domo-button--md {
+    height: 36px;
+    padding-inline: 12px;
+    --button-icon-size: 16px;
+    @apply typo-body-14-500;
+  }
+  .button.domo-button--lg {
+    height: 44px;
+    padding-inline: 16px;
+    --button-icon-size: 20px;
+    @apply typo-body-16-500;
+  }
+
+  /* 纯图标：正方形，图标尺寸比带文字时大一档 */
+  .button.domo-button--icon-only {
+    padding: 0;
+  }
+  .button.domo-button--icon-only.domo-button--xs { width: 28px; --button-icon-size: 16px; }
+  .button.domo-button--icon-only.domo-button--sm { width: 32px; --button-icon-size: 18px; }
+  .button.domo-button--icon-only.domo-button--md { width: 36px; --button-icon-size: 18px; }
+  .button.domo-button--icon-only.domo-button--lg { width: 44px; --button-icon-size: 22px; }
+
+  .button.domo-button--full-width { width: 100%; }
+
+  /* ── 样式（颜色全部来自语义 Token） ───────────────────── */
+  .button.domo-button--primary {
+    --button-bg: var(--accent);
+    --button-bg-hover: var(--accent-hover);
+    --button-bg-pressed: var(--accent-hover);
+    --button-fg: var(--accent-foreground);
+  }
+  .button.domo-button--secondary {
+    --button-bg: var(--default);
+    --button-bg-hover: var(--default-hover);
+    --button-bg-pressed: var(--default-hover);
+    --button-fg: var(--foreground);
+  }
+  .button.domo-button--outline {
+    --button-bg: transparent;
+    --button-bg-hover: var(--default-hover);
+    --button-bg-pressed: var(--default-hover);
+    --button-fg: var(--foreground);
+    --button-border: var(--border);
+  }
+  .button.domo-button--ghost {
+    --button-bg: transparent;
+    --button-bg-hover: var(--default-hover);
+    --button-bg-pressed: var(--default-hover);
+    --button-fg: var(--foreground);
+  }
+  .button.domo-button--primary-white {
+    --button-bg: var(--extended-white);
+    --button-bg-hover: var(--extended-white-hover);
+    --button-bg-pressed: var(--extended-white-hover);
+    --button-fg: var(--extended-white-foreground);
+  }
+  .button.domo-button--primary-danger {
+    --button-bg: var(--danger);
+    --button-bg-hover: var(--danger-hover);
+    --button-bg-pressed: var(--danger-hover);
+    --button-fg: var(--danger-foreground);
+  }
+  .button.domo-button--secondary-black {
+    --button-bg: var(--extended-black);
+    --button-bg-hover: var(--extended-black-hover);
+    --button-bg-pressed: var(--extended-black-hover);
+    --button-fg: var(--extended-black-foreground);
+  }
+  .button.domo-button--outline-accent {
+    --button-bg: transparent;
+    --button-bg-hover: var(--accent-soft-hover);
+    --button-bg-pressed: var(--accent-soft-hover);
+    --button-fg: var(--accent-soft-foreground);
+    --button-border: var(--accent-soft-border);
+  }
+  .button.domo-button--outline-danger {
+    --button-bg: transparent;
+    --button-bg-hover: var(--danger-soft-hover);
+    --button-bg-pressed: var(--danger-soft-hover);
+    --button-fg: var(--danger);
+    --button-border: var(--danger-soft-border);
+  }
+  .button.domo-button--ghost-danger {
+    --button-bg: transparent;
+    --button-bg-hover: var(--danger-soft-hover);
+    --button-bg-pressed: var(--danger-soft-hover);
+    --button-fg: var(--danger);
+  }
+}

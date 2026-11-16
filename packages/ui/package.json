@@ -4,11 +4,13 @@
   "private": true,
   "type": "module",
   "description": "DomoAI Design System components (HeroUI v3 based). Pages must import UI only from here.",
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "exports": {
     ".": "./src/index.ts",
     "./styles.css": "./src/styles.css",
-    "./meta": "./src/meta.ts"
+    "./meta": "./src/metas.ts"
   },
   "scripts": {
     "build": "node scripts/build-docs.ts",

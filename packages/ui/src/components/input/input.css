@@ -1,0 +1,143 @@
+/*
+ * Input — Figma: Input 页 / Input 组件集 #663:13773（filled / subtle / outline × default / focus / hasValue / error / disabled）
+ * 基于 HeroUI v3 TextField + InputGroup。Figma 未设计 hover 态，因此 hover 不改变外观。
+ */
+@layer components {
+  .textfield.domo-input {
+    gap: 4px; /* space/4 */
+  }
+
+  .input-group.domo-input__field {
+    --input-border: transparent;
+    height: 44px;
+    min-height: 44px;
+    width: 100%;
+    gap: 8px; /* space/8 */
+    padding-inline: 12px; /* space/12 */
+    border-width: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: none;
+    /* Figma 描边 INSIDE 1.5px */
+    outline: var(--primitive-border-width-md) solid var(--input-border);
+    outline-offset: calc(var(--primitive-border-width-md) * -1);
+    background-color: var(--input-bg);
+    --input-group-bg: var(--input-bg);
+    --input-group-bg-hover: var(--input-bg);
+    --input-group-bg-focus: var(--input-bg);
+    color: var(--foreground);
+
+    @media (hover: hover) {
+      &:hover:not(:focus-within),
+      &[data-hovered="true"]:not([data-focus-within="true"]) {
+        background-color: var(--input-bg);
+        border-color: transparent;
+      }
+    }
+    /* HeroUI 聚焦时会设置 outline: none，这里重新声明完整的 outline */
+    &:has([data-slot="input-group-input"]:focus) {
+      box-shadow: none;
+      background-color: var(--input-bg);
+      outline: var(--primitive-border-width-md) solid var(--focus);
+      outline-offset: calc(var(--primitive-border-width-md) * -1);
+    }
+    &[data-invalid="true"] {
+      box-shadow: none;
+      outline: var(--primitive-border-width-md) solid var(--danger-border);
+      outline-offset: calc(var(--primitive-border-width-md) * -1);
+    }
+    /* 禁用透明度由外层 .domo-input 统一处理（Figma 中整个组件 50%），避免叠加 */
+    &[data-disabled="true"],
+    &[aria-disabled="true"] {
+      opacity: 1;
+    }
+  }
+
+  .input-group.domo-input__field--filled { --input-bg: var(--default); }
+  .input-group.domo-input__field--subtle { --input-bg: var(--surface-inverse); }
+  .input-group.domo-input__field--outline {
+    --input-bg: transparent;
+    --input-border: var(--border);
+  }
+
+  .input-group.domo-input__field .input-group__input {
+    height: 100%;
+    min-width: 0; /* 允许输入框收缩，避免右侧文字操作被挤出 */
+    padding: 0;
+    border-radius: 0;
+    color: var(--foreground);
+    @apply typo-body-14-400;
+    &::placeholder {
+      color: var(--foreground-muted);
+    }
+  }
+  .textfield.domo-input[data-invalid="true"] .input-group__input {
+    color: var(--danger-soft-foreground);
+  }
+
+  .input-group.domo-input__field .input-group__prefix,
+  .input-group.domo-input__field .input-group__suffix {
+    gap: 8px;
+    padding: 0;
+    border: none;
+    & svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+  }
+  /* 图标颜色随状态变化（Figma）：
+     左侧图标 — 空值 foreground-muted / 有值或聚焦 foreground / 错误 danger
+     右侧图标 — 默认 foreground-tertiary / 聚焦 foreground */
+  .input-group.domo-input__field .input-group__prefix {
+    color: var(--foreground);
+  }
+  .input-group.domo-input__field:has(.input-group__input:placeholder-shown):not(:focus-within) .input-group__prefix {
+    color: var(--foreground-muted);
+  }
+  .input-group.domo-input__field .input-group__suffix {
+    color: var(--foreground-tertiary);
+  }
+  .input-group.domo-input__field:focus-within .input-group__suffix {
+    color: var(--foreground);
+  }
+  .textfield.domo-input[data-invalid="true"] .input-group__prefix {
+    color: var(--danger);
+  }
+
+  .domo-input__help {
+    color: var(--foreground-tertiary);
+    @apply typo-body-12-400;
+  }
+  .domo-input__error {
+    padding: 0;
+    color: var(--danger-soft-foreground);
+    @apply typo-body-12-400;
+  }
+
+  .textfield.domo-input[data-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    .domo-input__help,
+    .input-group__prefix,
+    .input-group__suffix,
+    .domo-input-action {
+      color: var(--foreground);
+    }
+  }
+
+  /* 输入框内的文字按钮（Figma `.Code`：Get code / 59s Resend Code） */
+  .domo-input-action {
+    cursor: var(--cursor-interactive);
+    white-space: nowrap;
+    color: var(--foreground);
+    outline: none;
+    @apply typo-body-14-400;
+    @media (hover: hover) {
+      &[data-hovered] { color: var(--foreground-secondary); }
+    }
+    &[data-focus-visible] { @apply focus-ring; border-radius: var(--radius-xs); }
+    &[data-disabled] {
+      cursor: var(--cursor-disabled);
+      color: var(--foreground-muted);
+    }
+  }
+}

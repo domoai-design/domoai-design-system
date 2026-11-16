@@ -1,0 +1,102 @@
+"use client";
+
+import { Dropdown as HeroDropdown } from "@heroui/react";
+import { CheckSmallLineIcon } from "@domoai/icons";
+import type { ComponentProps, ReactNode } from "react";
+import { cn } from "../../lib/cn.ts";
+
+type HeroRootProps = ComponentProps<typeof HeroDropdown.Root>;
+type HeroPopoverProps = ComponentProps<typeof HeroDropdown.Popover>;
+type HeroMenuProps<T extends object> = ComponentProps<typeof HeroDropdown.Menu<T>>;
+type HeroItemProps = ComponentProps<typeof HeroDropdown.Item>;
+
+export type DropdownProps = HeroRootProps;
+
+/**
+ * 下拉菜单根组件。第一个子元素是触发器（通常是 <Button>），第二个是 <DropdownMenu>。
+ *
+ * @example
+ * <Dropdown>
+ *   <Button variant="secondary" endIcon={<DownSmallLineIcon />}>Model</Button>
+ *   <DropdownMenu aria-label="Model" selectionMode="single" selectedKeys={keys} onSelectionChange={setKeys}>
+ *     <DropdownItem id="auto" title="Auto" description="Agent chooses the best model" startContent={<AgentFillIcon />} />
+ *   </DropdownMenu>
+ * </Dropdown>
+ */
+export function Dropdown(props: DropdownProps) {
+  return <HeroDropdown.Root {...props} />;
+}
+
+export interface DropdownMenuProps<T extends object> extends Omit<HeroMenuProps<T>, "className"> {
+  /** 浮层位置，默认 bottom start。 */
+  placement?: HeroPopoverProps["placement"];
+  /** 仅用于布局（如宽度 `w-[460px]` 以外请优先用 min-w 等语义化写法）。 */
+  className?: string;
+}
+
+/** 下拉浮层 + 菜单（Figma `Dropdown`）：surface 底、radius 16、padding 8、项间距 4。 */
+export function DropdownMenu<T extends object>({ placement = "bottom start", className, ...rest }: DropdownMenuProps<T>) {
+  return (
+    <HeroDropdown.Popover placement={placement} className={cn("domo-dropdown__popover", className)}>
+      <HeroDropdown.Menu {...rest} className="domo-dropdown__menu" />
+    </HeroDropdown.Popover>
+  );
+}
+
+export interface DropdownItemProps extends Omit<HeroItemProps, "children" | "className"> {
+  /** 标题（Body/14-500）。 */
+  title: ReactNode;
+  /** 描述（Body/12-400，foreground-tertiary）。Figma `showDescription`。 */
+  description?: ReactNode;
+  /** 左侧图标（28px，Figma media=icon）。与 thumbnail 二选一。 */
+  startContent?: ReactNode;
+  /** 左侧缩略图地址（38px，圆角 md，Figma media=thumbnail）。 */
+  thumbnail?: string;
+  /** 标题后的标签，通常是 <Tag size="xs" variant="soft" color="accent">NEW</Tag>。Figma `showTag`。 */
+  tag?: ReactNode;
+  /** 标题后的 14px 图标。Figma `showTitleIcon`。 */
+  titleIcon?: ReactNode;
+  /** 描述前的 12px 图标。Figma `showDescriptionIcon`。 */
+  descriptionIcon?: ReactNode;
+  /** 右侧 20px 内容（如 RightSmallLine）。选中时默认显示对勾。Figma `endSlot`。 */
+  endContent?: ReactNode;
+  /** 用于键盘输入搜索；title 不是纯文本时必须提供。 */
+  textValue?: string;
+}
+
+/** 下拉菜单项（Figma `DropdownItem`）。 */
+export function DropdownItem({ title, description, startContent, thumbnail, tag, titleIcon, descriptionIcon, endContent, textValue, ...rest }: DropdownItemProps) {
+  return (
+    <HeroDropdown.Item {...rest} textValue={textValue ?? (typeof title === "string" ? title : undefined)} className="domo-dropdown__item">
+      {({ isSelected }) => (
+        <>
+          <span className="domo-dropdown__left">
+            {thumbnail ? (
+              <img className="domo-dropdown__thumbnail" src={thumbnail} alt="" />
+            ) : startContent ? (
+              <span className="domo-dropdown__start">{startContent}</span>
+            ) : null}
+            <span className="domo-dropdown__text">
+              <span className="domo-dropdown__title-row">
+                <span className="domo-dropdown__title" data-slot="label">
+                  {title}
+                </span>
+                {tag}
+                {titleIcon}
+              </span>
+              {description ? (
+                <span className="domo-dropdown__description-row">
+                  {descriptionIcon}
+                  <span className="domo-dropdown__description" data-slot="description">
+                    {description}
+                  </span>
+                </span>
+              ) : null}
+            </span>
+          </span>
+          {endContent || isSelected ? <span className="domo-dropdown__end">{endContent ?? <CheckSmallLineIcon />}</span> : null}
+        </>
+      )}
+    </HeroDropdown.Item>
+  );
+}

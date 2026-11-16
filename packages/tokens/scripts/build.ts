@@ -98,7 +98,8 @@ lines.push("  /* 断点：只使用 md（tablet ≥768）与 xl（desktop ≥128
 for (const [k, v] of Object.entries(breakpoints)) lines.push(`  --breakpoint-${k}: ${v}px;`);
 lines.push("}", "");
 
-// typo-* utilities
+// typo-* utilities（并通过 @source inline 全部预生成，动态拼接类名时也可用）
+lines.push(`@source inline("${textStyles.map((s) => `typo-${s.name}`).join(" ")}");`, "");
 lines.push("/* 文字样式（Figma Text Styles）→ typo-* 组合工具类 */");
 for (const s of textStyles) {
   lines.push(
@@ -132,7 +133,7 @@ const json = {
 writeFileSync(join(root, "dist/tokens.json"), JSON.stringify(json, null, 2));
 
 // ── TOKENS.md（给人和 AI 看的 Token 清单） ───────────────────────────────────
-const primitiveValue = new Map(primitives.map((t) => [t.css, t.value]));
+const primitiveValue = new Map<string, string>(primitives.map((t) => [t.css, t.value]));
 const resolveValue = (t: AliasToken): string => {
   const css = byFigma.get(t.ref)!;
   if (primitiveValue.has(css)) return primitiveValue.get(css)!;

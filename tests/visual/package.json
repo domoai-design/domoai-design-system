@@ -1,0 +1,19 @@
+{
+  "name": "@domoai/visual-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pixel comparison between Figma component-set screenshots and rendered components.",
+  "exports": { "./fixtures": "./fixtures.ts" },
+  "scripts": {
+    "test": "node run.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/pngjs": "^6",
+    "pixelmatch": "7.1.0",
+    "playwright": "1.65.1",
+    "pngjs": "7.0.0"
+  }
+}
