@@ -1,0 +1,16 @@
+{
+  "name": "@domoai/tokens",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DomoAI Design System tokens — single source of truth (generated CSS + metadata).",
+  "exports": {
+    ".": "./src/index.ts",
+    "./tokens.css": "./dist/tokens.css",
+    "./tokens.json": "./dist/tokens.json"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

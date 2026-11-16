@@ -1,0 +1,26 @@
+{
+  "name": "@domoai/icons",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "DomoAI icons exported from Figma as tree-shakable React components.",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand": "./src/brand.ts"
+  },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {},
+  "peerDependencies": { "react": ">=19" },
+  "devDependencies": {
+    "@svgr/core": "8.1.0",
+    "@svgr/plugin-jsx": "8.1.0",
+    "@svgr/plugin-svgo": "8.1.0",
+    "@types/node": "^22",
+    "@types/react": "^19",
+    "react": "19.3.1"
+  }
+}

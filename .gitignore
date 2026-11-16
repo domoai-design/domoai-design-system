@@ -1,0 +1,9 @@
+node_modules
+dist
+.next
+.turbo
+*.tsbuildinfo
+.env*
+tests/visual/output
+tests/visual/report
+packages/icons/src/generated

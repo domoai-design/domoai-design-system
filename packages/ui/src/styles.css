@@ -1,0 +1,19 @@
+/*
+ * @domoai/ui 样式入口。业务应用的 globals.css 只需要：
+ *   @import "@domoai/ui/styles.css";
+ * 顺序：HeroUI（含 Tailwind）→ DomoAI Token（覆盖 HeroUI 主题、替换 Tailwind 刻度）→ 组件样式
+ */
+@import "@heroui/styles";
+@import "@domoai/tokens/tokens.css";
+
+/* 让 Tailwind 扫描组件源码中的类名 */
+@source "./";
+
+@layer base {
+  html {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "domoai-design-system",
+  "private": true,
+  "packageManager": "pnpm@10.21.0",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --filter=@domoai/docs...",
+    "lint": "turbo run lint && node scripts/check-hardcoded.mjs",
+    "typecheck": "turbo run typecheck",
+    "tokens": "pnpm --filter @domoai/tokens build",
+    "icons": "pnpm --filter @domoai/icons build",
+    "test:visual": "pnpm --filter @domoai/visual-tests test",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "prettier": "3.7.0",
+    "turbo": "2.11.11",
+    "typescript": "6.0.3"
+  }
+}
