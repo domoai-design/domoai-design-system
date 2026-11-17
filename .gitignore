@@ -7,3 +7,4 @@ dist
 tests/visual/output
 tests/visual/report
 packages/icons/src/generated
+review/

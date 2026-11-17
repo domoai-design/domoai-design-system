@@ -13,7 +13,8 @@
     "tokens": "pnpm --filter @domoai/tokens build",
     "icons": "pnpm --filter @domoai/icons build",
     "test:visual": "pnpm --filter @domoai/visual-tests test",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "review": "node tests/visual/review.ts"
   },
   "devDependencies": {
     "prettier": "3.7.0",
