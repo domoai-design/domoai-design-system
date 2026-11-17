@@ -28,7 +28,7 @@ export default function IconsPage() {
       <H2 id="all">全部图标</H2>
       <div className="grid grid-cols-3 gap-3 md:grid-cols-6">
         {entries.map(([name, Icon]) => (
-          <div key={name} className="flex flex-col items-center gap-3 rounded-xl border border-border-secondary p-5 text-foreground">
+          <div key={name} className="flex flex-col items-center gap-3 rounded-2xl bg-background-secondary p-5 text-foreground">
             <Icon size={28} />
             <span className="typo-body-10-400 text-foreground-tertiary">{name}</span>
           </div>

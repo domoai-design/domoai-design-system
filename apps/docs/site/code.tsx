@@ -53,10 +53,10 @@ export function CodeView({ code, collapsible = false }: { code: string; collapsi
   const collapsed = canCollapse && !open;
   return (
     <div className="relative">
-      <div className="absolute top-2 right-2 z-10">
+      <div className="absolute top-2 right-2 z-10 rounded-full bg-background">
         <CopyButton text={code} />
       </div>
-      <pre className={`overflow-x-auto px-4 py-4 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
+      <pre className={`overflow-x-auto py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
         <code className="grid grid-cols-[auto_1fr] gap-x-5">
           {lines.map((l, i) => (
             <Fragment key={i}>

@@ -50,9 +50,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2 px-2" aria-label="DomoAI Design System 首页">
-      <DomoAILogo variant="full" height={26} />
-      <span className="mt-0.5 typo-body-12-400 text-foreground-tertiary">Design System V3.0</span>
+    <Link href="/" className="flex items-center gap-2 whitespace-nowrap px-2" aria-label="DomoAI Design System 首页">
+      <DomoAILogo variant="full" height={24} className="shrink-0" />
+      <span className="mt-0.5 typo-body-12-400 text-foreground-tertiary">DS V3.0</span>
     </Link>
   );
 }
@@ -95,7 +95,7 @@ export function Sidebar() {
   useEffect(() => setOpen(false), [pathname]);
   return (
     <>
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-6 overflow-y-auto px-3 pt-6 pb-10 md:flex">
+      <aside className="scrollbar-subtle sticky top-0 hidden h-dvh w-56 shrink-0 xl:w-64 flex-col gap-6 overflow-y-auto px-3 pt-6 pb-10 md:flex">
         <Brand />
         <NavContent />
       </aside>
@@ -108,7 +108,7 @@ export function Sidebar() {
       </div>
       {open ? (
         <div className="fixed inset-0 z-50 flex md:hidden">
-          <div className="flex h-full w-72 flex-col gap-6 overflow-y-auto bg-background-secondary px-3 pt-4 pb-10">
+          <div className="scrollbar-subtle flex h-full w-72 flex-col gap-6 overflow-y-auto bg-background-secondary px-3 pt-4 pb-10">
             <div className="flex items-center justify-between">
               <Brand />
               <Button variant="ghost" size="sm" isIconOnly aria-label="关闭目录" onPress={() => setOpen(false)}>

@@ -56,15 +56,15 @@ function Playground() {
     );
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background md:flex-row">
-        <div className="flex flex-1 items-center justify-center p-10">{preview}</div>
+      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background xl:flex-row">
+        <div className="flex min-h-56 flex-1 items-center justify-center p-10">{preview}</div>
         <div className="absolute top-3 right-3 z-10">
           <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
             <SettingLineIcon />
           </Button>
         </div>
         {panel ? (
-          <div className="m-3 mt-14 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 md:w-72">
+          <div className="m-3 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 xl:mt-14 xl:w-72">
             <Chooser label="variant 样式" options={VARIANTS} value={variant} onChange={setVariant} />
             <Chooser label="size 尺寸" options={SIZES} value={size} onChange={setSize} />
             <Chooser label="图标" options={["无", "左", "右", "两侧", "仅图标"] as const} value={icon} onChange={setIcon} />

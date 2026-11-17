@@ -1,1 +1,27 @@
 @import "@domoai/ui/styles.css";
+
+/*
+ * 文档站专用：侧栏 / 目录的细滚动条（参考 HeroUI 文档）。
+ * 平时透明，鼠标悬停区域时显示为 4px 的半透明滑块。
+ */
+@utility scrollbar-subtle {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover {
+    scrollbar-color: var(--border) transparent;
+  }
+  &::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    border-radius: var(--radius-full);
+    background: transparent;
+  }
+  &:hover::-webkit-scrollbar-thumb {
+    background: var(--border);
+  }
+}

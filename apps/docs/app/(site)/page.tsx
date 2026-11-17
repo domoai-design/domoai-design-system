@@ -12,7 +12,7 @@ export default function Home() {
           { k: "设计 Token", v: "277 + 109", d: "原子 Token + 语义 Token，与 Figma 变量 1:1" },
           { k: "Figma 像素比对", v: "257 / 262", d: "变体差异在 2% 以内" },
         ].map((s) => (
-          <div key={s.k} className="flex flex-col gap-1 rounded-xl bg-surface p-5">
+          <div key={s.k} className="flex flex-col gap-1 rounded-2xl bg-background-secondary p-5">
             <span className="typo-body-12-500 text-foreground-tertiary">{s.k}</span>
             <span className="typo-heading-32-700 text-foreground">{s.v}</span>
             <span className="typo-body-12-400 text-foreground-tertiary">{s.d}</span>
@@ -31,7 +31,7 @@ export default function Home() {
           { href: "/foundations/typography", t: "文字", d: "48 个文字样式" },
           { href: "/docs/ai", t: "AI 使用规范", d: "让 AI 写页面时遵守的规则" },
         ].map((c) => (
-          <Link key={c.href} href={c.href} className="flex flex-col gap-1 rounded-xl border border-border-secondary p-5 hover:bg-surface">
+          <Link key={c.href} href={c.href} className="flex flex-col gap-1 rounded-2xl bg-background-secondary p-5 transition-colors hover:bg-surface">
             <span className="typo-heading-18-500 text-foreground">{c.t}</span>
             <span className="typo-body-14-400 text-foreground-tertiary">{c.d}</span>
           </Link>

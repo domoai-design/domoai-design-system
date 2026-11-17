@@ -30,7 +30,7 @@ export function Toc() {
   }, [pathname]);
 
   return (
-    <aside className="sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto pt-24 pe-6 pb-10 xl:block">
+    <aside className="scrollbar-subtle sticky top-0 hidden h-dvh w-56 shrink-0 overflow-y-auto pt-24 pe-6 pb-10 xl:block">
       {headings.length ? (
         <>
           <div className="mb-4 typo-body-12-400 text-foreground-tertiary">本页目录</div>
