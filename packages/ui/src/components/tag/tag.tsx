@@ -8,7 +8,7 @@ import { tv, type VariantProps } from "../../lib/cn.ts";
  */
 export const tagStyles = tv({
   slots: {
-    base: "inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap px-1.5",
+    base: "domo-tag inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap px-1.5",
     icon: "shrink-0",
     close: "-me-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs outline-none data-[focus-visible]:focus-ring",
   },

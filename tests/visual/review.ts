@@ -30,6 +30,10 @@ function flatten(png: PNG) {
   return png;
 }
 
+const docsCompare = join(here, "..", "..", "apps/docs/public/compare");
+mkdirSync(docsCompare, { recursive: true });
+const compareJson: Record<string, unknown> = {};
+
 // 1) Figma 原稿 vs 代码：用逐格截图（含 hover / focus 状态）按 Figma 坐标拼回整张图
 const pairs: { slug: string; title: string; figma: string; code: string; pass: number; total: number }[] = [];
 for (const f of fixtures) {
@@ -48,25 +52,38 @@ for (const f of fixtures) {
   writeFileSync(join(out, codeFile), PNG.sync.write(code));
   const rs = summary.results.filter((r) => r.slug === f.slug);
   pairs.push({ slug: f.slug, title: f.title, figma: figmaFile, code: codeFile, pass: rs.filter((r) => r.pass).length, total: rs.length });
+  // 同步到文档站（组件页的「Figma 对照」章节）
+  writeFileSync(join(docsCompare, `${f.slug}-figma.png`), PNG.sync.write(figma));
+  writeFileSync(join(docsCompare, `${f.slug}-code.png`), PNG.sync.write(code));
+  compareJson[f.slug] = {
+    title: f.title,
+    pass: rs.filter((r) => r.pass).length,
+    total: rs.length,
+    worst: Math.max(...rs.map((r) => r.ratio)),
+    figma: `/compare/${f.slug}-figma.png`,
+    code: `/compare/${f.slug}-code.png`,
+  };
 }
+writeFileSync(join(here, "..", "..", "apps/docs/lib/compare.json"), JSON.stringify(compareJson, null, 2));
 
 // 2) 文档站页面截图
 const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text"] });
 const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
 const pages = [
+  { path: "/components", file: "页面-组件总览.png" },
   { path: "/components/button", file: "页面-Button.png" },
   { path: "/components/input", file: "页面-Input.png" },
-  { path: "/components/dropdown", file: "页面-Dropdown（展开）.png", open: "Choose model" },
+  { path: "/components/dropdown", file: "页面-Dropdown（展开）.png", open: "Auto" },
   { path: "/components/tag", file: "页面-Tag.png" },
-  { path: "/tokens", file: "页面-Tokens.png", full: true },
+  { path: "/foundations/colors", file: "页面-颜色.png" },
 ];
 for (const p of pages) {
   await page.goto(BASE + p.path, { waitUntil: "networkidle" });
   if (p.open) {
-    await page.getByRole("button", { name: p.open }).click();
+    await page.getByRole("button", { name: p.open, exact: true }).first().click();
     await page.waitForTimeout(400);
   }
-  await page.screenshot({ path: join(out, p.file), fullPage: !!p.full });
+  await page.screenshot({ path: join(out, p.file) });
 }
 await browser.close();
 
@@ -109,13 +126,13 @@ ${pairs
 <h2>文档站页面（以后写页面时，人和 AI 查阅的就是这些页面）</h2>
 ${pages.map((p) => `<div class="pair shot"><span class="label">${p.file.replace(".png", "")}</span><img src="${img(p.file)}"></div>`).join("\n")}
 
-<h2>需要设计师确认的 Figma 问题</h2>
+<h2>本轮已处理的 Figma 问题</h2>
 <ul>
-<li>Button：变体「outline-accent, hover, xs」的名字缺少前缀，Figma 识别不出它的属性。</li>
-<li>Input 的 error / focus 变体用了外部库的文字样式「Body/14_400」，应改为本地的「Body/14-400」。</li>
-<li>Dropdown 容器和 Input error 变体的圆角，绑到了一个游离的「Radius」变量集合。</li>
-<li>Dropdown 里的「NEW」标签把左右内边距改成了 4px，Tag 组件规定是 6px。代码按 6px 实现，所以标签比 Figma 宽 4px。</li>
-<li>DropdownItem 没有设计「选中」状态。代码暂时用 hover 底色加对勾，请确认。</li>
+<li>Button「outline-accent, hover, xs」变体名：设计师已修正。</li>
+<li>Input error / focus 变体的文字样式：已在 Figma 改为本地「Body/14-400」（16 处）。</li>
+<li>Input 中绑定到游离「Radius」集合的圆角：已改绑为 radius/lg、radius/full。Dropdown 容器经检查已是 radius/xl。</li>
+<li>Dropdown 里的 NEW 标签：设计确认为 4px 内边距，代码已同步。</li>
+<li>DropdownItem 新增 selected 状态（与 hover 同底色 + 对勾），已在 Figma 补充，代码与像素比对已同步。</li>
 </ul>
 <p class="muted">完整清单见 figma-audit/REPORT.md。</p>
 </main></html>`;

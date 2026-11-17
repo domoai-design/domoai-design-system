@@ -130,3 +130,14 @@
     }
   }
 }
+
+/*
+ * 菜单项标题后的标签（如 NEW）左右内边距为 4px（设计确认，比 Tag 组件默认的 6px 更紧凑）。
+ * 写在 layer 之外：Tag 的内边距来自 Tailwind 工具类（utilities 层），layer 内的规则无法覆盖。
+ */
+.domo-dropdown__tag {
+  display: inline-flex;
+}
+.domo-dropdown__tag > .domo-tag {
+  padding-inline: 4px;
+}

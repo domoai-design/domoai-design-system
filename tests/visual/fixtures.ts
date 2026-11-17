@@ -102,7 +102,7 @@ for (const [variant, x] of Object.entries(INPUT_X)) {
   }
 }
 
-// ── DropdownItem：2 媒体 × 3 状态 = 6 ───────────────────────────────────────
+// ── DropdownItem：2 媒体 × 4 状态 = 8 ───────────────────────────────────────
 const dropdownItemCells: Cell[] = [
   { nodeId: "1347:3124", label: "icon / default", x: 20, y: 20, w: 360, h: 62, state: "default", props: { media: "icon" } },
   { nodeId: "1347:3198", label: "icon / hover", x: 20, y: 96, w: 360, h: 62, state: "hover", props: { media: "icon" } },
@@ -110,6 +110,8 @@ const dropdownItemCells: Cell[] = [
   { nodeId: "1347:3098", label: "thumbnail / default", x: 420, y: 20, w: 360, h: 62, state: "default", props: { media: "thumbnail" } },
   { nodeId: "1347:3184", label: "thumbnail / hover", x: 420, y: 96, w: 360, h: 62, state: "hover", props: { media: "thumbnail" } },
   { nodeId: "1347:3111", label: "thumbnail / disabled", x: 420, y: 172, w: 360, h: 62, state: "default", props: { media: "thumbnail", isDisabled: true } },
+  { nodeId: "14319:376", label: "icon / selected", x: 20, y: 248, w: 360, h: 62, state: "default", props: { media: "icon", isSelected: true } },
+  { nodeId: "14319:398", label: "thumbnail / selected", x: 420, y: 248, w: 360, h: 62, state: "default", props: { media: "thumbnail", isSelected: true } },
 ];
 
 // ── Dropdown（浮层容器；Figma 截图含 shadow/200 外扩：左右 32、上 16、下 48） ──────
@@ -120,7 +122,7 @@ const dropdownCells: Cell[] = [
 export const fixtures: Fixture[] = [
   { slug: "button", title: "Button", figmaNode: "384:13681", baseline: "button.png", width: 2306, height: 942, background: "rgb(255 255 255 / 10%)", cells: buttonCells },
   { slug: "input", title: "Input", figmaNode: "663:13773", baseline: "input.png", width: 1100, height: 562, background: "transparent", cells: inputCells },
-  { slug: "dropdown-item", title: "DropdownItem", figmaNode: "1347:3075", baseline: "dropdown-item.png", width: 800, height: 254, background: "transparent", cells: dropdownItemCells },
+  { slug: "dropdown-item", title: "DropdownItem", figmaNode: "1347:3075", baseline: "dropdown-item.png", width: 800, height: 330, background: "transparent", cells: dropdownItemCells },
   { slug: "dropdown", title: "Dropdown", figmaNode: "1347:3225", baseline: "dropdown.png", width: 344, height: 208, background: "transparent", cells: dropdownCells },
 ];
 

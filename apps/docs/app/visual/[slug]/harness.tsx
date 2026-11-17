@@ -57,10 +57,17 @@ function itemProps(media: string) {
 }
 
 function DropdownItemCell({ props }: { props: Cell["props"] }) {
-  const { media, isDisabled } = props as { media: string; isDisabled?: boolean };
+  const { media, isDisabled, isSelected } = props as { media: string; isDisabled?: boolean; isSelected?: boolean };
+  const p = itemProps(media);
   return (
-    <Menu aria-label="Visual" className="w-full outline-none" disabledKeys={isDisabled ? ["item"] : []}>
-      <DropdownItem id="item" {...itemProps(media)} />
+    <Menu
+      aria-label="Visual"
+      className="w-full outline-none"
+      disabledKeys={isDisabled ? ["item"] : []}
+      selectionMode={isSelected ? "single" : "none"}
+      selectedKeys={isSelected ? ["item"] : []}
+    >
+      <DropdownItem id="item" {...p} endContent={isSelected ? undefined : p.endContent} />
     </Menu>
   );
 }

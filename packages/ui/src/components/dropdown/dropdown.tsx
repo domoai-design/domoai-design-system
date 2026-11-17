@@ -81,7 +81,7 @@ export function DropdownItem({ title, description, startContent, thumbnail, tag,
                 <span className="domo-dropdown__title" data-slot="label">
                   {title}
                 </span>
-                {tag}
+                {tag ? <span className="domo-dropdown__tag">{tag}</span> : null}
                 {titleIcon}
               </span>
               {description ? (
