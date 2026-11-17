@@ -6,7 +6,7 @@
 
 ## 单色图标（12）
 
-`ArrowLeftSmallLineIcon` · `ArrowRightSmallLineIcon` · `ArrowTopRightSmallLineIcon` · `CheckSmallLineIcon` · `CloseSmallLineIcon` · `CopyLineIcon` · `CubeLineIcon` · `DownSmallLineIcon` · `MenuLineIcon` · `RightSmallLineIcon` · `SettingLineIcon` · `UpSmallLineIcon`
+`AdjustLineIcon` · `ArrowLeftSmallLineIcon` · `ArrowRightSmallLineIcon` · `ArrowTopRightSmallLineIcon` · `CheckSmallLineIcon` · `CloseSmallLineIcon` · `CopyLineIcon` · `CubeLineIcon` · `DownSmallLineIcon` · `MenuLineIcon` · `RightSmallLineIcon` · `UpSmallLineIcon`
 
 ## 品牌图标（0）
 

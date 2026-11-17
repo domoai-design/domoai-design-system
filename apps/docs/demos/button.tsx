@@ -1,6 +1,6 @@
 "use client";
 
-import { CubeLineIcon, RightSmallLineIcon, SettingLineIcon } from "@domoai/icons";
+import { CubeLineIcon, RightSmallLineIcon, AdjustLineIcon } from "@domoai/icons";
 import { Button, type ButtonSize, type ButtonVariant } from "@domoai/ui";
 import { useState } from "react";
 import { CodeView } from "../site/code";
@@ -60,7 +60,7 @@ function Playground() {
         <div className="flex min-h-56 flex-1 items-center justify-center p-10">{preview}</div>
         <div className="absolute top-3 right-3 z-10">
           <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
-            <SettingLineIcon />
+            <AdjustLineIcon />
           </Button>
         </div>
         {panel ? (
