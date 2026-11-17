@@ -1,6 +1,7 @@
 "use client";
 
 import { CloseSmallLineIcon, MenuLineIcon } from "@domoai/icons";
+import { DomoAILogo } from "@domoai/icons/brand";
 import { Button } from "@domoai/ui";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -49,10 +50,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2 px-2">
-      <span className="flex size-6 items-center justify-center rounded-md bg-accent typo-body-12-700 text-accent-foreground">D</span>
-      <span className="typo-heading-18-700 text-foreground">DomoAI</span>
-      <span className="typo-body-12-400 text-foreground-tertiary">DS V3.0</span>
+    <Link href="/" className="flex items-center gap-2 px-2" aria-label="DomoAI Design System 首页">
+      <DomoAILogo variant="full" height={26} />
+      <span className="mt-0.5 typo-body-12-400 text-foreground-tertiary">Design System V3.0</span>
     </Link>
   );
 }

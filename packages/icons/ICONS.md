@@ -2,7 +2,7 @@
 # DomoAI Icons
 
 单色图标：`import { CubeLineIcon } from "@domoai/icons"`，颜色跟随 `text-*`，尺寸用 `size` 属性（默认 24）。
-品牌 / 模型 Logo（多色）：`import { ... } from "@domoai/icons/brand"`。
+品牌 / 模型 Logo（多色）：`import { ... } from "@domoai/icons/brand"`。DomoAI 自身的 Logo：`<DomoAILogo variant="full" | "icon" />`。
 
 ## 单色图标（12）
 
