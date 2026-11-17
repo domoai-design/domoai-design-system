@@ -1,9 +1,9 @@
 "use client";
 
-import { CubeLineIcon, RightSmallLineIcon } from "@domoai/icons";
+import { CubeLineIcon, RightSmallLineIcon, SettingLineIcon } from "@domoai/icons";
 import { Button, type ButtonSize, type ButtonVariant } from "@domoai/ui";
 import { useState } from "react";
-import { CodeBlock } from "../site/demo-block";
+import { CodeView } from "../site/code";
 import type { ComponentDocs } from "./types";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "primary-white", "primary-danger", "secondary-black", "outline-accent", "outline-danger", "ghost-danger"];
@@ -11,55 +11,68 @@ const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg"];
 
 function Chooser<T extends string>({ label, options, value, onChange }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="w-16 shrink-0 typo-body-12-500 text-foreground-tertiary">{label}</span>
-      {options.map((o) => (
-        <Button key={o} size="xs" variant={o === value ? "primary-white" : "ghost"} onPress={() => onChange(o)}>
-          {o}
-        </Button>
-      ))}
+    <div className="flex flex-col gap-1.5">
+      <span className="typo-body-12-400 text-foreground-tertiary">{label}</span>
+      <div className="flex flex-wrap gap-1">
+        {options.map((o) => (
+          <Button key={o} size="xs" variant={o === value ? "primary-white" : "secondary"} onPress={() => onChange(o)}>
+            {o}
+          </Button>
+        ))}
+      </div>
     </div>
   );
 }
 
+/** 调参面板：预览区右上角的设置按钮打开属性面板，代码随选择实时更新。 */
 function Playground() {
   const [variant, setVariant] = useState<ButtonVariant>("primary");
   const [size, setSize] = useState<ButtonSize>("md");
-  const [icon, setIcon] = useState<"none" | "start" | "end" | "both" | "icon-only">("none");
-  const [state, setState] = useState<"normal" | "disabled" | "pending">("normal");
-  const iconProps =
-    icon === "start" ? ' startIcon={<CubeLineIcon />}' : icon === "end" ? ' endIcon={<CubeLineIcon />}' : icon === "both" ? ' startIcon={<CubeLineIcon />} endIcon={<CubeLineIcon />}' : "";
+  const [icon, setIcon] = useState<"无" | "左" | "右" | "两侧" | "仅图标">("无");
+  const [state, setState] = useState<"正常" | "禁用" | "加载中">("正常");
+  const [panel, setPanel] = useState(true);
+  const flags = `${state === "禁用" ? " isDisabled" : ""}${state === "加载中" ? " isPending" : ""}`;
+  const iconProps = icon === "左" ? " startIcon={<CubeLineIcon />}" : icon === "右" ? " endIcon={<CubeLineIcon />}" : icon === "两侧" ? " startIcon={<CubeLineIcon />} endIcon={<CubeLineIcon />}" : "";
   const code =
-    icon === "icon-only"
-      ? `<Button variant="${variant}" size="${size}" isIconOnly aria-label="Cube"${state === "disabled" ? " isDisabled" : ""}${state === "pending" ? " isPending" : ""}>\n  <CubeLineIcon />\n</Button>`
-      : `<Button variant="${variant}" size="${size}"${iconProps}${state === "disabled" ? " isDisabled" : ""}${state === "pending" ? " isPending" : ""}>\n  Button\n</Button>`;
+    icon === "仅图标"
+      ? `import { Button } from "@domoai/ui";\nimport { CubeLineIcon } from "@domoai/icons";\n\n<Button variant="${variant}" size="${size}" isIconOnly aria-label="Cube"${flags}>\n  <CubeLineIcon />\n</Button>`
+      : `import { Button } from "@domoai/ui";\nimport { CubeLineIcon } from "@domoai/icons";\n\n<Button variant="${variant}" size="${size}"${iconProps}${flags}>\n  Button\n</Button>`;
+  const preview =
+    icon === "仅图标" ? (
+      <Button variant={variant} size={size} isIconOnly aria-label="Cube" isDisabled={state === "禁用"} isPending={state === "加载中"}>
+        <CubeLineIcon />
+      </Button>
+    ) : (
+      <Button
+        variant={variant}
+        size={size}
+        isDisabled={state === "禁用"}
+        isPending={state === "加载中"}
+        startIcon={icon === "左" || icon === "两侧" ? <CubeLineIcon /> : undefined}
+        endIcon={icon === "右" || icon === "两侧" ? <CubeLineIcon /> : undefined}
+      >
+        Button
+      </Button>
+    );
   return (
-    <div className="overflow-hidden rounded-xl border border-border-secondary">
-      <div className="flex min-h-44 items-center justify-center bg-background-secondary p-8">
-        {icon === "icon-only" ? (
-          <Button variant={variant} size={size} isIconOnly aria-label="Cube" isDisabled={state === "disabled"} isPending={state === "pending"}>
-            <CubeLineIcon />
+    <div className="rounded-3xl bg-background-secondary p-2">
+      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background md:flex-row">
+        <div className="flex flex-1 items-center justify-center p-10">{preview}</div>
+        <div className="absolute top-3 right-3 z-10">
+          <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
+            <SettingLineIcon />
           </Button>
-        ) : (
-          <Button
-            variant={variant}
-            size={size}
-            isDisabled={state === "disabled"}
-            isPending={state === "pending"}
-            startIcon={icon === "start" || icon === "both" ? <CubeLineIcon /> : undefined}
-            endIcon={icon === "end" || icon === "both" ? <CubeLineIcon /> : undefined}
-          >
-            Button
-          </Button>
-        )}
+        </div>
+        {panel ? (
+          <div className="m-3 mt-14 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 md:w-72">
+            <Chooser label="variant 样式" options={VARIANTS} value={variant} onChange={setVariant} />
+            <Chooser label="size 尺寸" options={SIZES} value={size} onChange={setSize} />
+            <Chooser label="图标" options={["无", "左", "右", "两侧", "仅图标"] as const} value={icon} onChange={setIcon} />
+            <Chooser label="状态" options={["正常", "禁用", "加载中"] as const} value={state} onChange={setState} />
+          </div>
+        ) : null}
       </div>
-      <div className="flex flex-col gap-2 border-t border-border-secondary p-4">
-        <Chooser label="variant" options={VARIANTS} value={variant} onChange={setVariant} />
-        <Chooser label="size" options={SIZES} value={size} onChange={setSize} />
-        <Chooser label="图标" options={["none", "start", "end", "both", "icon-only"] as const} value={icon} onChange={setIcon} />
-        <Chooser label="状态" options={["normal", "disabled", "pending"] as const} value={state} onChange={setState} />
-      </div>
-      <CodeBlock code={code} />
+      <CodeView code={code} collapsible />
     </div>
   );
 }

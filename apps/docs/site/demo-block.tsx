@@ -1,36 +1,28 @@
 "use client";
 
-import { Button } from "@domoai/ui";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
+import { CodeView } from "./code";
 
-/** 示例块：上方实时预览，下方「查看代码」展开源码，可一键复制。 */
-export function DemoBlock({ code, children, center = true }: { code: string; children: ReactNode; center?: boolean }) {
-  const [open, setOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+/** 示例卡片：外层深灰圆角卡片，上方黑色预览区，下方可折叠代码。 */
+export function DemoBlock({ code, children, center = true, minH = "min-h-56", toolbar }: { code: string; children: ReactNode; center?: boolean; minH?: string; toolbar?: ReactNode }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-border-secondary">
-      <div className={`flex min-h-36 flex-wrap gap-4 bg-background-secondary p-8 ${center ? "items-center justify-center" : "items-start"}`}>{children}</div>
-      <div className="flex items-center justify-between border-t border-border-secondary bg-background px-3 py-2">
-        <Button variant="ghost" size="xs" onPress={() => setOpen((v) => !v)}>
-          {open ? "收起代码" : "查看代码"}
-        </Button>
-        <Button
-          variant="ghost"
-          size="xs"
-          onPress={async () => {
-            await navigator.clipboard?.writeText(code);
-            setCopied(true);
-            setTimeout(() => setCopied(false), 1500);
-          }}
-        >
-          {copied ? "已复制" : "复制代码"}
-        </Button>
+    <div className="rounded-3xl bg-background-secondary p-2">
+      <div className={`relative flex flex-wrap gap-4 rounded-2xl bg-background p-8 md:p-10 ${minH} ${center ? "items-center justify-center" : "items-start"}`}>
+        {toolbar ? <div className="absolute top-3 right-3 z-10">{toolbar}</div> : null}
+        {children}
       </div>
-      {open ? <CodeBlock code={code} /> : null}
+      <CodeView code={code} collapsible />
     </div>
   );
 }
 
+/** 不带预览的独立代码卡片（用法 import 片段等）。 */
 export function CodeBlock({ code }: { code: string }) {
-  return <pre className="overflow-x-auto border-t border-border-secondary bg-surface p-4 typo-code-12-400 text-foreground-secondary">{code}</pre>;
+  return (
+    <div className="rounded-3xl bg-background-secondary p-2">
+      <div className="rounded-2xl bg-background">
+        <CodeView code={code} />
+      </div>
+    </div>
+  );
 }

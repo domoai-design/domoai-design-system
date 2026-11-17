@@ -4,9 +4,9 @@
 单色图标：`import { CubeLineIcon } from "@domoai/icons"`，颜色跟随 `text-*`，尺寸用 `size` 属性（默认 24）。
 品牌 / 模型 Logo（多色）：`import { ... } from "@domoai/icons/brand"`。
 
-## 单色图标（3）
+## 单色图标（12）
 
-`CheckSmallLineIcon` · `CubeLineIcon` · `RightSmallLineIcon`
+`ArrowLeftSmallLineIcon` · `ArrowRightSmallLineIcon` · `ArrowTopRightSmallLineIcon` · `CheckSmallLineIcon` · `CloseSmallLineIcon` · `CopyLineIcon` · `CubeLineIcon` · `DownSmallLineIcon` · `MenuLineIcon` · `RightSmallLineIcon` · `SettingLineIcon` · `UpSmallLineIcon`
 
 ## 品牌图标（0）
 
