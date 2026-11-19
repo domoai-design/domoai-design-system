@@ -30,7 +30,7 @@ export function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
-      variant="ghost"
+      variant="secondary"
       size="xs"
       isIconOnly
       aria-label={copied ? "已复制" : "复制代码"}
@@ -45,6 +45,9 @@ export function CopyButton({ text }: { text: string }) {
   );
 }
 
+/** 浮在代码上的按钮外层：背景模糊 blur/md（Figma 40），按钮自身的半透明底色叠在模糊上。 */
+const FLOATING = "inline-flex rounded-full backdrop-blur-md";
+
 /** 代码区：行号 + 高亮 + 复制；collapsible 时默认只露出前几行，底部渐隐并显示「查看代码」。 */
 export function CodeView({ code, collapsible = false }: { code: string; collapsible?: boolean }) {
   const [open, setOpen] = useState(!collapsible);
@@ -53,10 +56,10 @@ export function CodeView({ code, collapsible = false }: { code: string; collapsi
   const collapsed = canCollapse && !open;
   return (
     <div className="relative">
-      <div className="absolute top-2 right-2 z-10 rounded-full bg-background">
+      <div className={`absolute top-2 right-2 z-10 ${FLOATING}`}>
         <CopyButton text={code} />
       </div>
-      <pre className={`overflow-x-auto py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
+      <pre className={`scrollbar-subtle overflow-x-auto py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
         <code className="grid grid-cols-[auto_1fr] gap-x-5">
           {lines.map((l, i) => (
             <Fragment key={i}>
@@ -68,9 +71,11 @@ export function CodeView({ code, collapsible = false }: { code: string; collapsi
       </pre>
       {canCollapse ? (
         <div className={`flex justify-center ${collapsed ? "absolute inset-x-0 bottom-0 h-20 items-end bg-linear-to-b from-transparent to-background-secondary pb-3" : "pb-3"}`}>
-          <Button variant="secondary" size="xs" endIcon={collapsed ? <DownSmallLineIcon /> : <UpSmallLineIcon />} onPress={() => setOpen((v) => !v)}>
-            {collapsed ? "查看代码" : "收起代码"}
-          </Button>
+          <span className={FLOATING}>
+            <Button variant="secondary" size="xs" endIcon={collapsed ? <DownSmallLineIcon /> : <UpSmallLineIcon />} onPress={() => setOpen((v) => !v)}>
+              {collapsed ? "查看代码" : "收起代码"}
+            </Button>
+          </span>
         </div>
       ) : null}
     </div>

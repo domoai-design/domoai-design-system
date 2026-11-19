@@ -46,7 +46,7 @@ export function Card({ children }: { children: ReactNode }) {
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="scrollbar-subtle overflow-x-auto">
       <table className="w-full min-w-[640px] text-left">
         <thead>
           <tr className="border-b border-border-secondary">
