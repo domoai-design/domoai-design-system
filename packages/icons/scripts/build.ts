@@ -47,9 +47,13 @@ async function convert(dir: "icons" | "brand") {
         svgoConfig: {
           plugins: [
             { name: "preset-default", params: { overrides: { removeViewBox: false, convertPathData: false, mergePaths: false } } },
-            ...(mono ? [{ name: "convertColors", params: { currentColor: true } }] : []),
+            // 单色图标在 SVGR 阶段用 replaceAttrValues 换色（见下），这里不再把所有颜色统一转成 currentColor，
+            // 以免双色图标（如 GenFill：白色圆 + 黑色加号）的内部图形消失
+
           ] as never,
         },
+        // 单色：白色 → currentColor（跟随文字颜色）；黑色 → 反色前景 Token（用于实心图标内部的镂空图形）
+        replaceAttrValues: mono ? { "#fff": "currentColor", "#FFF": "currentColor", white: "currentColor", "#000": "var(--foreground-inverse)", black: "var(--foreground-inverse)" } : undefined,
         svgProps: { width: "{size}", height: "{size}", role: "{title ? 'img' : undefined}", "aria-label": "{title}", "aria-hidden": "{title ? undefined : true}", focusable: "false" },
         template,
       },
