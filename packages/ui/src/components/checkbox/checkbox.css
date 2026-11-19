@@ -1,0 +1,128 @@
+/*
+ * Checkbox — Figma: Radio 页 / CheckboxItem #683:1046、Checkbox #683:1075
+ * 在 HeroUI v3 `.checkbox`（CheckboxField）结构上覆盖：
+ *   .checkbox.domo-checkbox > .checkbox__content（label，可点击）> .checkbox__control > .checkbox__indicator
+ * 状态都由 --domo-checkbox-* 自定义属性驱动；Figma 描边为 INSIDE，用内描 outline 实现，不改变尺寸。
+ */
+@layer components {
+  .checkbox.domo-checkbox {
+    --domo-checkbox-size: 16px;
+    --domo-checkbox-icon-size: 14px;
+    --domo-checkbox-bar-width: 8px;
+    --domo-checkbox-bar-height: 1.4px;
+    --domo-checkbox-border-width: var(--primitive-border-width-md);
+    --domo-checkbox-bg: transparent;
+    --domo-checkbox-border: var(--border);
+    gap: 4px; /* space/4 */
+  }
+
+  /* ── 尺寸 × 外观 ─────────────────────────────────────── */
+  .checkbox.domo-checkbox--md {
+    --domo-checkbox-size: 20px;
+    --domo-checkbox-icon-size: 18px;
+    --domo-checkbox-bar-width: 10px;
+    --domo-checkbox-bar-height: 1.7px;
+  }
+
+  /* assets：叠在素材缩略图上，黑 40% 底 + 白色描边，尺寸大一号 */
+  .checkbox.domo-checkbox--assets {
+    --domo-checkbox-size: 18px;
+    --domo-checkbox-bg: var(--surface-inverse);
+    --domo-checkbox-border: var(--focus);
+  }
+  .checkbox.domo-checkbox--assets.domo-checkbox--md {
+    --domo-checkbox-size: 26px;
+    --domo-checkbox-icon-size: 20px;
+    --domo-checkbox-bar-width: 10.9px;
+    --domo-checkbox-bar-height: 1.8px;
+    --domo-checkbox-border-width: var(--primitive-border-width-lg);
+  }
+
+  /* ── 状态 ─────────────────────────────────────────────── */
+  /* hover（仅未选中；Figma 选中态 hover 与 default 相同） */
+  .checkbox.domo-checkbox:not([data-selected], [data-indeterminate]):has(> .checkbox__content[data-hovered]) {
+    --domo-checkbox-bg: var(--default-hover);
+    --domo-checkbox-border: var(--border);
+  }
+
+  /* 选中 / 半选：accent 实心底，无描边 */
+  .checkbox.domo-checkbox[data-selected],
+  .checkbox.domo-checkbox[data-indeterminate] {
+    --domo-checkbox-bg: var(--accent);
+    --domo-checkbox-border: transparent;
+  }
+
+  /* 禁用：整体 50%（HeroUI status-disabled）；assets 禁用态去掉黑底、描边回到 20% 白 */
+  .checkbox.domo-checkbox--assets[data-disabled]:not([data-selected], [data-indeterminate]) {
+    --domo-checkbox-bg: transparent;
+    --domo-checkbox-border: var(--border);
+  }
+
+  /* ── 结构 ─────────────────────────────────────────────── */
+  .checkbox.domo-checkbox .checkbox__content.domo-checkbox__content {
+    gap: 8px; /* space/8 */
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+
+  .checkbox.domo-checkbox .checkbox__control.domo-checkbox__control {
+    width: var(--domo-checkbox-size);
+    height: var(--domo-checkbox-size);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--domo-checkbox-bg);
+    color: var(--foreground-inverse);
+    box-shadow: none;
+    outline: var(--domo-checkbox-border-width) solid var(--domo-checkbox-border);
+    outline-offset: calc(var(--domo-checkbox-border-width) * -1);
+    transition:
+      background-color 150ms var(--ease-out),
+      outline-color 150ms var(--ease-out);
+
+    /* HeroUI 用 ::before 做选中底色缩放动画，这里直接用背景色 */
+    &::before {
+      display: none;
+    }
+  }
+
+  /* 键盘聚焦：2px 白色外环（Figma 未设计 focus 态，沿用全局 focus-ring 规则） */
+  .checkbox.domo-checkbox .checkbox__content[data-focus-visible] .checkbox__control.domo-checkbox__control {
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+
+  .checkbox.domo-checkbox .checkbox__indicator.domo-checkbox__indicator {
+    width: var(--domo-checkbox-icon-size);
+    height: var(--domo-checkbox-icon-size);
+
+    & svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+
+  .checkbox.domo-checkbox .domo-checkbox__bar {
+    width: var(--domo-checkbox-bar-width);
+    height: var(--domo-checkbox-bar-height);
+    background-color: currentColor;
+  }
+
+  .checkbox.domo-checkbox .domo-checkbox__label {
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+
+  /* ── CheckboxGroup ───────────────────────────────────── */
+  .checkbox-group.domo-checkbox-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* space/12（纵向排列 Figma 未设计） */
+  }
+  .checkbox-group.domo-checkbox-group--horizontal {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 24px; /* space/24（Figma SelectionGroup type=Checkbox） */
+  }
+  .checkbox-group.domo-checkbox-group [data-slot="checkbox"] {
+    margin-top: 0;
+  }
+}

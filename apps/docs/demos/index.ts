@@ -2,14 +2,20 @@ import { buttonDocs } from "./button";
 import { dropdownDocs } from "./dropdown";
 import { inputDocs } from "./input";
 import { tagDocs } from "./tag";
-import { switchDocs, sliderDocs, stepperDocs, pricingButtonDocs } from "./controls";
-import { accordionDocs, modalDocs, selectionGroupDocs } from "./campaign-kit";
+
+
 import { textareaDocs } from "./textarea";
 import { inputTagDocs } from "./input-tag";
 import { toastDocs } from "./toast";
 import { alertDocs } from "./alert";
 import { skeletonDocs } from "./skeleton";
 import { announcementBannerDocs } from "./announcement-banner";
+import { sliderDocs, stepperDocs, pricingButtonDocs } from "./controls";
+import { accordionDocs, modalDocs } from "./campaign-kit";
+import { checkboxDocs } from "./checkbox";
+import { radioDocs } from "./radio";
+import { selectionGroupDocs } from "./selection-group";
+import { switchDocs } from "./switch";
 
 import type { ComponentDocs } from "./types";
 
@@ -32,4 +38,6 @@ export const componentDocs: Record<string, ComponentDocs> = {
   toast: toastDocs,
   alert: alertDocs,
   skeleton: skeletonDocs,
+  checkbox: checkboxDocs,
+  radio: radioDocs,
 };

@@ -4,8 +4,13 @@ import { Switch as AriaSwitch, type SwitchProps as AriaSwitchProps } from "react
 import { tv, type VariantProps } from "../../lib/cn.ts";
 
 /**
- * Switch — Figma: Switch 组件集 #1347:6258（size sm / md / lg × isSelected × state）。
+ * Switch — Figma: Switch 组件集 #1347:6258（size sm / md / lg × isSelected × state default / disabled）。
  * 只渲染开关本体；旁边的文字（如 Monthly / Yearly）由页面自己排版，并给开关加 aria-label。
+ *
+ * 已按 Figma 复核（2026-11-19）：轨道 40×24 / 48×28 / 56×32、padding 4、全圆角；关 default/default、开 accent/default；
+ * 滑块 16 / 20 / 24px foreground/default + shadow/100；禁用整体 50%。Figma 没有 hover / pressed 态。
+ * 不改用 HeroUI Switch：其样式自带 hover 变色、按下拉伸滑块、禁用时滑块再降透明度等 Figma 没有的效果，
+ * 覆盖成本高于直接使用 React Aria Switch（HeroUI 底层同样是它）。
  */
 export const switchStyles = tv({
   slots: {

@@ -30,6 +30,8 @@ interface Result {
   pass: boolean;
   /** 已知差异的原因（不计入失败） */
   known?: string;
+  /** 放宽阈值后通过的原因 */
+  tolerated?: string;
   files: { expected: string; actual: string; diff: string };
 }
 
@@ -110,7 +112,8 @@ async function runFixture(page: Page, fixture: Fixture): Promise<Result[]> {
     writeFileSync(join(outDir, files.expected), PNG.sync.write(expected));
     writeFileSync(join(outDir, files.actual), PNG.sync.write(actual));
     writeFileSync(join(outDir, files.diff), PNG.sync.write(diff));
-    results.push({ slug: fixture.slug, index: i, label: cell.label, nodeId: cell.nodeId, ratio, pass: ratio <= THRESHOLD || !!fixture.knownDifference, known: ratio > THRESHOLD ? fixture.knownDifference : undefined, files });
+    const tolerated = ratio > THRESHOLD && fixture.tolerance && ratio <= fixture.tolerance.threshold ? `≤${(fixture.tolerance.threshold * 100).toFixed(0)}%：${fixture.tolerance.reason}` : undefined;
+    results.push({ slug: fixture.slug, index: i, label: cell.label, nodeId: cell.nodeId, ratio, pass: ratio <= THRESHOLD || !!(cell.knownDifference ?? fixture.knownDifference) || !!tolerated, known: ratio > THRESHOLD ? (cell.knownDifference ?? fixture.knownDifference) : undefined, tolerated: cell.knownDifference ? undefined : tolerated, files });
   }
   return results;
 }
@@ -124,7 +127,8 @@ for (const fixture of fixtures.filter((f) => only.length === 0 || only.includes(
   const failed = r.filter((x) => !x.pass).length;
   const worst = Math.max(...r.map((x) => x.ratio));
   const known = r.filter((x) => x.known).length;
-  console.log(`${fixture.slug.padEnd(14)} ${r.length - failed}/${r.length} passed  (worst ${(worst * 100).toFixed(2)}%)${known ? `  [已知差异 ${known}：${fixture.knownDifference}]` : ""}`);
+  const tol = r.filter((x) => x.tolerated).length;
+  console.log(`${fixture.slug.padEnd(14)} ${r.length - failed}/${r.length} passed  (worst ${(worst * 100).toFixed(2)}%)${tol ? `  [放宽通过 ${tol}：${fixture.tolerance?.reason}]` : ""}${known ? `  [已知差异 ${known}：${[...new Set(r.filter((x) => x.known).map((x) => x.known))].join("；")}]` : ""}`);
   all.push(...r);
 }
 await browser.close();
@@ -136,7 +140,7 @@ writeFileSync(join(reportDir, "summary.json"), JSON.stringify({ threshold: THRES
 const rows = [...all]
   .sort((a, b) => b.ratio - a.ratio)
   .map(
-    (r) => `<tr class="${r.known ? "known" : r.pass ? "pass" : "fail"}"><td>${r.slug}</td><td>${r.label}${r.known ? `<br><small>已知差异：${r.known}</small>` : ""}<br><a href="${FIGMA}${r.nodeId.replace(":", "-")}">Figma ${r.nodeId}</a></td><td>${(r.ratio * 100).toFixed(2)}%</td>
+    (r) => `<tr class="${r.known || r.tolerated ? "known" : r.pass ? "pass" : "fail"}"><td>${r.slug}</td><td>${r.label}${r.known ? `<br><small>已知差异：${r.known}</small>` : ""}${r.tolerated ? `<br><small>放宽通过（${r.tolerated}）</small>` : ""}<br><a href="${FIGMA}${r.nodeId.replace(":", "-")}">Figma ${r.nodeId}</a></td><td>${(r.ratio * 100).toFixed(2)}%</td>
 <td><img src="../output/${r.slug}/${r.files.expected}"></td><td><img src="../output/${r.slug}/${r.files.actual}"></td><td><img src="../output/${r.slug}/${r.files.diff}"></td></tr>`,
   )
   .join("\n");

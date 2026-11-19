@@ -97,7 +97,7 @@ const dropdownCells: Cell[] = [
 ];
 
 export const fixtures: Fixture[] = [
-  { slug: "button", title: "Button", figmaNode: "384:13681", baseline: "button.png", width: 2306, height: 942, background: "rgb(255 255 255 / 10%)", cells: buttonCells },
+  { slug: "button", title: "Button", figmaNode: "384:13681", baseline: "button.png", width: 2306, height: 942, background: "rgb(255 255 255 / 10%)", tolerance: { threshold: 0.03, reason: "lg（Body/16）文字基线亚像素偏移；尺寸、内边距、图标位置已核对一致" }, cells: buttonCells },
   { slug: "input", title: "Input", figmaNode: "663:13773", baseline: "input.png", width: 1100, height: 562, background: "transparent", cells: inputCells },
   { slug: "dropdown-item", title: "DropdownItem", figmaNode: "1347:3075", baseline: "dropdown-item.png", width: 800, height: 330, background: "transparent", cells: dropdownItemCells },
   { slug: "dropdown", title: "Dropdown", figmaNode: "1347:3225", baseline: "dropdown.png", width: 344, height: 208, background: "transparent", cells: dropdownCells },

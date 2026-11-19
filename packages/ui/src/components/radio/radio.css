@@ -1,0 +1,91 @@
+/*
+ * Radio — Figma: Radio 页 / RadioItem #6023:128004、Radio #6024:372
+ * 在 HeroUI v3 `.radio`（RadioField）结构上覆盖：
+ *   .radio.domo-radio > .radio__content（label，可点击）> .radio__control > .radio__indicator > .domo-radio__dot
+ * Figma 描边为 INSIDE，用内描 outline 实现。选择器多带一层 .radio__content，保证优先级高于 HeroUI 的 pressed / selected 规则。
+ */
+@layer components {
+  .radio.domo-radio {
+    --domo-radio-size: 16px;
+    --domo-radio-dot-size: 8px;
+    --domo-radio-border-width: var(--primitive-border-width-md);
+    --domo-radio-selected-border-width: var(--primitive-border-width-md);
+    --domo-radio-bg: transparent;
+    --domo-radio-border: var(--border);
+    gap: 4px; /* space/4 */
+  }
+  .radio.domo-radio--md {
+    --domo-radio-size: 20px;
+    --domo-radio-dot-size: 10px;
+    --domo-radio-selected-border-width: var(--primitive-border-width-lg);
+  }
+
+  /* hover（仅未选中；Figma 选中态 hover 与 default 相同） */
+  .radio.domo-radio:not([data-selected]):has(> .radio__content[data-hovered]) {
+    --domo-radio-bg: var(--default-hover);
+  }
+
+  /* 选中：accent 描边（sm 1.5 / md 2px）+ accent 圆点，无底色 */
+  .radio.domo-radio[data-selected] {
+    --domo-radio-border: var(--accent);
+    --domo-radio-border-width: var(--domo-radio-selected-border-width);
+  }
+
+  .radio.domo-radio .radio__content.domo-radio__content {
+    gap: 8px; /* space/8 */
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+
+  .radio.domo-radio .radio__content .radio__control.domo-radio__control {
+    width: var(--domo-radio-size);
+    height: var(--domo-radio-size);
+    border: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--domo-radio-bg);
+    box-shadow: none;
+    scale: none;
+    outline: var(--domo-radio-border-width) solid var(--domo-radio-border);
+    outline-offset: calc(var(--domo-radio-border-width) * -1);
+    transition:
+      background-color 150ms var(--ease-out),
+      outline-color 150ms var(--ease-out);
+  }
+
+  /* 键盘聚焦：2px 白色外环（Figma 未设计 focus 态） */
+  .radio.domo-radio .radio__content[data-focus-visible] .radio__control.domo-radio__control {
+    box-shadow: 0 0 0 2px var(--focus);
+  }
+
+  .radio.domo-radio .domo-radio__dot {
+    width: var(--domo-radio-dot-size);
+    height: var(--domo-radio-dot-size);
+    border-radius: var(--radius-full);
+    background-color: var(--accent);
+    opacity: 0;
+    transition: opacity 150ms var(--ease-out);
+  }
+  .radio.domo-radio[data-selected] .domo-radio__dot {
+    opacity: 1;
+  }
+
+  .radio.domo-radio .domo-radio__label {
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+
+  /* ── RadioGroup ──────────────────────────────────────── */
+  .radio-group.domo-radio-group {
+    display: flex;
+    flex-direction: column;
+    gap: 12px; /* space/12（纵向排列 Figma 未设计） */
+  }
+  .radio-group.domo-radio-group[data-orientation="horizontal"] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 24px; /* space/24（Figma SelectionGroup type=Radio） */
+  }
+  .radio-group.domo-radio-group[data-orientation] [data-slot="radio"] {
+    margin-top: 0;
+  }
+}

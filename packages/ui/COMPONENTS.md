@@ -22,6 +22,8 @@
 | [Toast](#toast) | 操作结果的即时反馈，自动消失。在应用根部渲染一次 `<ToastProvider />`，之后在任意位置调用 `toast.success / failed / tips(...)`。基于 HeroUI Toast 队列：最多同时显示 3 条，悬停暂停计时。 | [Toast](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-4866) |
 | [Alert](#alert) | 页面内的静态提示条：图标 + 一段说明文字。`warning` 用于限制 / 风险提醒，`tip` 用于中性补充说明。 | [Alert](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1954-8179) |
 | [Skeleton](#skeleton) | 内容加载占位。基础 `Skeleton` 色块 + 4 个预设组合：SkeletonCard、SkeletonTextContent、SkeletonUserProfile、SkeletonListItems。默认带扫光动画。 | [Skeleton](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=11063-228333) |
+| [Checkbox](#checkbox) | 多选勾选框（圆形）。default / assets 两种外观 × sm / md 两个尺寸，支持未选、半选、选中；可带右侧文字，多个用 CheckboxGroup 组合。 | [Radio](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=683-1046) |
+| [Radio](#radio) | 单选圆点。sm / md 两个尺寸，可带右侧文字；必须放在 RadioGroup 中使用（方向键切换）。 | [Radio](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=6023-128004) |
 
 ## Button
 
@@ -793,4 +795,98 @@ Figma：[Skeleton / 11063:228333](https://www.figma.com/design/72yiL7SnlbcIzmFnk
 
 ```tsx
 <SkeletonListItems animationType="none" />
+```
+
+## Checkbox
+
+多选勾选框（圆形）。default / assets 两种外观 × sm / md 两个尺寸，支持未选、半选、选中；可带右侧文字，多个用 CheckboxGroup 组合。
+
+Figma：[Radio / 683:1046](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=683-1046)
+
+**何时使用**
+
+- 可以同时选多个、或单个开关需要提交后才生效（如同意条款）时用 Checkbox。
+- 叠在图片 / 视频缩略图上做批量选择时用 `variant="assets"`。
+- “全选”且只选中了一部分时用 `isIndeterminate`。
+- 没有文字时必须传 `aria-label`；一组选项用 <CheckboxGroup> 包起来并给组 `aria-label`。
+
+**不要**
+
+- 互斥的单选不要用 Checkbox，用 Radio 或 SelectionGroup。
+- 切换后立即生效的设置不要用 Checkbox，用 Switch。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"default" \| "assets"` | `"default"` | default 透明底 + 20% 白描边；assets 黑 40% 底 + 白描边（叠在素材上） | variant |
+| `size` | `"sm" \| "md"` | `"sm"` | default 16 / 20px；assets 18 / 26px | size |
+| `isSelected / defaultSelected` | `boolean` | — | 选中（受控 / 非受控） | selection=checked |
+| `isIndeterminate` | `boolean` | `false` | 半选（显示横线），优先于选中 | selection=indeterminate |
+| `onChange` | `(isSelected: boolean) => void` | — | 切换回调 | — |
+| `isDisabled` | `boolean` | `false` | 禁用（整体 50% 透明度） | state=disabled |
+| `children` | `ReactNode` | — | 右侧文字（Body/14-400，间距 8px），对应 Figma Checkbox 组件 | — |
+| `value` | `string` | — | 在 CheckboxGroup 中的取值 | — |
+| `CheckboxGroup.orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 组排列方向：横向间距 24px，纵向 12px | — |
+
+**带文字**
+
+```tsx
+<Checkbox isSelected={agree} onChange={setAgree}>I agree to the Terms</Checkbox>
+```
+
+**素材多选**
+
+```tsx
+<Checkbox variant="assets" size="md" aria-label="Select image" />
+```
+
+**多选组**
+
+```tsx
+<CheckboxGroup aria-label="Format" value={formats} onChange={setFormats}>
+  <Checkbox value="mp4">MP4</Checkbox>
+  <Checkbox value="gif">GIF</Checkbox>
+</CheckboxGroup>
+```
+
+## Radio
+
+单选圆点。sm / md 两个尺寸，可带右侧文字；必须放在 RadioGroup 中使用（方向键切换）。
+
+Figma：[Radio / 6023:128004](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=6023-128004)
+
+**何时使用**
+
+- 2 个以上互斥选项、并且需要看到全部选项文字时用 RadioGroup + Radio。
+- 给 RadioGroup 传 `aria-label`（或用 aria-labelledby 关联可见标题）。
+- 只有圆点没有文字时，给 Radio 传 `aria-label`。
+
+**不要**
+
+- 可以多选的场景用 Checkbox。
+- 紧凑的分段切换（Monthly / Yearly、比例、分辨率）用 SelectionGroup。
+- 不要单独使用 Radio（必须在 RadioGroup 内）。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `value` | `string` | — | 选项取值（必填） | — |
+| `size` | `"sm" \| "md"` | `"sm"` | 圆点 16 / 20px；选中描边 1.5 / 2px，内圆 8 / 10px | size |
+| `isDisabled` | `boolean` | `false` | 禁用（整体 50% 透明度） | state=disabled |
+| `children` | `ReactNode` | — | 右侧文字（Body/14-400，间距 8px），对应 Figma Radio 组件 | — |
+| `RadioGroup.value / onChange` | `string / (value: string) => void` | — | 受控选中值（也可用 defaultValue） | isSelected |
+| `RadioGroup.orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 横向间距 24px，纵向 12px | — |
+| `RadioGroup.isDisabled` | `boolean` | — | 整组禁用 | — |
+
+**单选组**
+
+```tsx
+<RadioGroup aria-label="Quality" value={quality} onChange={setQuality}>
+  <Radio value="standard">Standard</Radio>
+  <Radio value="high">High</Radio>
+</RadioGroup>
+```
+
+**纵向排列**
+
+```tsx
+<RadioGroup aria-label="Plan" orientation="vertical" defaultValue="pro">…</RadioGroup>
 ```

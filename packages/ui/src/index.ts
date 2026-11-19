@@ -20,3 +20,5 @@ export * from "./components/input-tag/index.ts";
 export * from "./components/toast/index.ts";
 export * from "./components/alert/index.ts";
 export * from "./components/skeleton/index.ts";
+export * from "./components/checkbox/index.ts";
+export * from "./components/radio/index.ts";

@@ -28,8 +28,8 @@ export const catalog: CatalogCategory[] = [
     items: [
       done("input", "Input", "输入框"),
       done("textarea", "TextArea", "多行输入"),
-      planned("checkbox", "Checkbox", "复选框", "Radio"),
-      planned("radio", "Radio", "单选框"),
+      done("checkbox", "Checkbox", "复选框", "Radio"),
+      done("radio", "Radio", "单选框"),
       done("switch", "Switch", "开关"),
       done("selection-group", "SelectionGroup", "分段选择"),
       planned("selectable-card", "SelectableCard", "选择卡片", "Radio"),
