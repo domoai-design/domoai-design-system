@@ -33,3 +33,4 @@ export * from "./components/popover/index.ts";
 export * from "./components/tooltip/index.ts";
 export * from "./components/upload/index.ts";
 export * from "./components/audio-player/index.ts";
+export * from "./components/form/index.ts";

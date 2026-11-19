@@ -1,0 +1,104 @@
+/*
+ * Form（表单项）— Figma: Form 页 #7664:49739 / Form 组件集 #7663:49934
+ * type = Input / Textarea / Radio × orientation = vertical / horizontal；showRequired / showTip / showColon。
+ * 结构：.domo-form-field > .domo-form-field__label（标签行：Label、*、帮助图标、冒号）
+ *                       + .domo-form-field__control（控件 + 说明 / 错误）
+ * 标签用 HeroUI Label（.label），这里覆盖其字号与颜色；Figma 未设计禁用 / 错误态下的标签样式，标签保持不变。
+ */
+@layer components {
+  /* vertical：标签在上，间距 space/8 */
+  .domo-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* space/8 */
+    min-width: 0;
+  }
+  /* horizontal：标签在左，间距 space/16，顶部对齐 */
+  .domo-form-field--horizontal {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 16px; /* space/16 */
+  }
+
+  /* ── 标签行：间距 space/4，垂直居中 ── */
+  .domo-form-field__label {
+    display: flex;
+    align-items: center;
+    gap: 4px; /* space/4 */
+    min-width: 0;
+  }
+  .domo-form-field--horizontal > .domo-form-field__label {
+    flex-shrink: 0;
+    width: var(--domo-form-field-label-width, auto);
+    padding-top: var(--domo-form-field-label-offset, 0px);
+  }
+  /*
+   * 横排时标签与控件首行垂直居中（Figma：Input / Textarea 的标签列上下 padding 12，Radio 无 padding）：
+   * 44px 高的 Input / InputTag、TextArea 首行文字（上内边距 12）→ 标签下移 12px；Radio / Checkbox 等 20px 行高的控件不偏移。
+   */
+  .domo-form-field--horizontal:has(> .domo-form-field__control :is(.domo-input, .domo-textarea, .domo-input-tag)) {
+    --domo-form-field-label-offset: 12px;
+  }
+
+  /* Figma 文字框宽度取整到整像素，后面的 *、图标、冒号、横排时的控件随之落在整像素上 */
+  .label.domo-form-field__label-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    width: calc-size(max-content, round(up, size, 1px));
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+  .domo-form-field__required {
+    flex-shrink: 0;
+    width: calc-size(max-content, round(up, size, 1px));
+    color: var(--danger-soft-foreground);
+    @apply typo-body-14-700;
+  }
+  .domo-form-field__colon {
+    flex-shrink: 0;
+    width: calc-size(max-content, round(up, size, 1px));
+    color: var(--foreground);
+    @apply typo-body-14-400;
+  }
+
+  /* 帮助图标（Figma icon_help.fill 16px）：可聚焦按钮，悬停 / 聚焦显示 Tooltip */
+  .domo-form-field__tip {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    border-radius: var(--radius-full);
+    color: var(--foreground-secondary);
+    cursor: help;
+    outline: none;
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+    &[data-focus-visible] {
+      @apply focus-ring;
+    }
+  }
+
+  /* ── 控件列：控件与说明 / 错误间距 space/4 ── */
+  .domo-form-field__control {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; /* space/4 */
+    min-width: 0;
+  }
+  .domo-form-field--horizontal > .domo-form-field__control {
+    flex: 1 1 0;
+  }
+
+  .domo-form-field__description {
+    color: var(--foreground-tertiary);
+    @apply typo-body-12-400;
+  }
+  .domo-form-field__error {
+    color: var(--danger-soft-foreground);
+    @apply typo-body-12-400;
+  }
+}

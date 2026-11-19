@@ -1,1 +1,6 @@
-{ "extends": "../../tsconfig.base.json", "compilerOptions": { "types": ["node", "react", "react-dom"] }, "include": ["src", "scripts"] }
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "types": ["node", "react", "react-dom"] },
+  // @domoai/icons 的 DomoAILogo 以模块方式导入 SVG 静态文件；Next 应用自带 *.svg 声明，ui 包单独类型检查时需要显式带上
+  "include": ["src", "scripts", "../icons/src/assets.d.ts"]
+}

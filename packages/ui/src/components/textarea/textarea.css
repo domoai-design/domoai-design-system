@@ -26,6 +26,10 @@
       outline-color: var(--border);
     }
   }
+  /* isFilled：与 Input filled 一致的底色 default/default */
+  .domo-textarea__box.domo-textarea__box--filled {
+    background-color: var(--default);
+  }
   .textfield.domo-textarea[data-invalid="true"] .domo-textarea__box {
     outline-color: var(--danger-border);
   }
@@ -122,6 +126,10 @@
     height: 28px;
     flex-shrink: 0;
     cursor: text;
+  }
+  /* 只有缩放手柄时（Figma Form 里的 TextArea 实例）：底栏高度等于手柄 8px */
+  .domo-textarea__footer.domo-textarea__footer--compact {
+    height: 8px;
   }
   .domo-textarea__counter {
     flex: 1 1 0;

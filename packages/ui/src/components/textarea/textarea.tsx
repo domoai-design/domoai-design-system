@@ -13,6 +13,9 @@ export const textAreaStyles = tv({
       default: "domo-textarea__box--default",
       speech: "domo-textarea__box--speech",
     },
+    isFilled: {
+      true: "domo-textarea__box--filled",
+    },
   },
   defaultVariants: { variant: "default" },
 });
@@ -38,6 +41,11 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
   headerStart?: ReactNode;
   /** 头部右侧内容（Figma `showTutorial`）：default 放 <TextAreaAction>Tutorial</TextAreaAction>，speech 放关闭按钮。 */
   headerEnd?: ReactNode;
+  /**
+   * 底色改为 default/default，与 Input filled 一致（Figma Form 组件集里的 TextArea 实例）。默认 surface/inverse。
+   * 放进 FormField 与 Input 并列时使用。
+   */
+  isFilled?: boolean;
   /** 底部左侧插槽（Figma `footerSlot`），如「AI optimize」按钮。只在 default 变体渲染。 */
   footer?: ReactNode;
   /** 最大字数。传入后底部显示字数统计「当前/最大」（Code/12-400）。 */
@@ -68,6 +76,7 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
  */
 export function TextArea({
   variant = "default",
+  isFilled,
   placeholder,
   title,
   tip,
@@ -126,7 +135,7 @@ export function TextArea({
       }}
       className={cn("domo-textarea", className)}
     >
-      <div className={textAreaStyles({ variant })} style={{ height }} onMouseDown={focusOnBlank}>
+      <div className={textAreaStyles({ variant, isFilled })} style={{ height }} onMouseDown={focusOnBlank}>
         {hasHeader ? (
           <div className="domo-textarea__header" onMouseDown={focusOnBlank}>
             {headerStart ??
@@ -150,7 +159,10 @@ export function TextArea({
         ) : null}
         <HeroTextArea ref={textareaRef} className="domo-textarea__input" placeholder={placeholder} />
         {hasFooter ? (
-          <div className="domo-textarea__footer" onMouseDown={focusOnBlank}>
+          <div
+            className={`domo-textarea__footer${footer == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
+            onMouseDown={focusOnBlank}
+          >
             {footer}
             <span className="domo-textarea__counter">
               {maxLength != null ? (counterFormatter ? counterFormatter(length, maxLength) : `${length}/${maxLength}`) : null}

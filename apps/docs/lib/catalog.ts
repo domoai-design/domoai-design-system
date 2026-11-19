@@ -34,7 +34,7 @@ export const catalog: CatalogCategory[] = [
       done("selection-group", "SelectionGroup", "选择组（分段 / 卡片）"),
       done("input-tag", "InputTag", "标签输入"),
       done("upload", "Upload", "上传"),
-      planned("form", "Form", "表单"),
+      done("form", "Form", "表单"),
     ],
   },
   { title: "集合", items: [done("dropdown", "Dropdown", "下拉菜单")] },

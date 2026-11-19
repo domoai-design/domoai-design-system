@@ -14,6 +14,7 @@ export const textAreaMeta: ComponentMeta = {
   },
   props: [
     { name: "variant", type: '"default" | "speech"', default: '"default"', description: "外观；speech 没有底部栏", figmaProp: "variant" },
+    { name: "isFilled", type: "boolean", default: "false", description: "底色改为 default/default（与 Input filled 一致），放进 FormField 时使用" },
     { name: "title", type: "ReactNode", description: "标题（可见 label），Body/14-700", figmaProp: "showTitle" },
     { name: "isRequired", type: "boolean", description: "标题后显示红色 *，并设置 required", figmaProp: "showRequired" },
     { name: "tip", type: "string", description: "标题后的 HelpFill 帮助图标说明", figmaProp: "showTip" },

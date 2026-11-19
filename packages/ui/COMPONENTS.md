@@ -36,6 +36,7 @@
 | [Upload](#upload) | 素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。r2v 模式支持多素材网格（最多 50 个）。只负责选文件与预览，不做网络上传。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447) |
 | [UploadMedia](#uploadmedia) | 已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
 | [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
+| [Form](#form) | 表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。 | [Form](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934) |
 
 ## Button
 
@@ -583,6 +584,7 @@ Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
 | `variant` | `"default" \| "speech"` | `"default"` | 外观；speech 没有底部栏 | variant |
+| `isFilled` | `boolean` | `false` | 底色改为 default/default（与 Input filled 一致），放进 FormField 时使用 | — |
 | `title` | `ReactNode` | — | 标题（可见 label），Body/14-700 | showTitle |
 | `isRequired` | `boolean` | — | 标题后显示红色 *，并设置 required | showRequired |
 | `tip` | `string` | — | 标题后的 HelpFill 帮助图标说明 | showTip |
@@ -1474,4 +1476,67 @@ Figma：[AudioPlayer / 726:8112](https://www.figma.com/design/72yiL7SnlbcIzmFnkS
 
 ```tsx
 <AudioPlayer src={url} isPlaying={playing} onPlayingChange={setPlaying} />
+```
+
+## Form
+
+表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。
+
+Figma：[Form / 7663:49934](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934)
+
+**何时使用**
+
+- 带可见标签的输入框、多行输入、单选 / 多选组都放进 FormField，标签写在 `label`，不要再给控件传 aria-label。
+- 说明文字和错误提示写在 FormField 的 `description` / `errorMessage`，不要再用 Input 的 helpText / errorMessage（避免两套说明）。
+- 标签较短、页面较宽时可用 `orientation="horizontal"`；多个横排表单项传同一个 `labelWidth` 让控件左对齐。
+- 必填项传 `isRequired`：显示红色「*」，控件得到原生 required / aria-required，外层 Form 提交时自动校验。
+- 需要额外解释、又不想常驻显示的说明放 `tip`（帮助图标 + Tooltip）。
+
+**不要**
+
+- TextArea 放进 FormField 时不要再传 `title`，标签由 FormField 提供。
+- 不要用 FormField 包按钮、开关等自带文字的控件；开关用 Switch 自身的文字。
+- 不要用 className 改标签颜色、字号或间距。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `label` | `ReactNode` | — | 标签文字（Body/14-400），作为控件的可访问名称 | — |
+| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | vertical 标签在上（间距 8px）/ horizontal 标签在左（间距 16px，与 Input / TextArea 首行垂直居中） | orientation |
+| `isRequired` | `boolean` | `false` | 标签后红色「*」，并把 isRequired 传给控件 | showRequired |
+| `tip` | `ReactNode` | — | 标签后 16px 帮助图标，悬停 / 聚焦显示 Tooltip | showTip |
+| `showColon` | `boolean` | `false` | 标签后显示冒号「:」 | showColon |
+| `labelWidth` | `number \| string` | — | 横排时标签列宽度（px 或 CSS 长度），默认随文字宽度 | — |
+| `description` | `ReactNode` | — | 控件下方说明（Body/12-400，foreground-tertiary），出错时被 errorMessage 替换 | — |
+| `isInvalid` | `boolean` | `false` | 出错：传给控件（红色描边、aria-invalid）并显示 errorMessage | — |
+| `errorMessage` | `ReactNode` | — | 错误提示（Body/12-400，danger）。原生 / validate 校验的错误由控件自身显示 | — |
+| `children` | `ReactNode` | — | 控件：Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup | type |
+| `Form` | `HeroUI Form props` | — | 外层表单：onSubmit、validationBehavior（默认 native）、validationErrors（按 name 显示服务端错误） | — |
+
+**输入框（纵向）**
+
+```tsx
+<FormField label="Email" isRequired description="We'll never share it.">
+  <Input type="email" name="email" placeholder="Enter your email" />
+</FormField>
+```
+
+**单选（横向 + 冒号 + 提示）**
+
+```tsx
+<FormField label="Quality" orientation="horizontal" showColon tip="Higher quality costs more credits">
+  <RadioGroup name="quality" defaultValue="standard">
+    <Radio value="standard">Standard</Radio>
+    <Radio value="high">High</Radio>
+  </RadioGroup>
+</FormField>
+```
+
+**表单提交**
+
+```tsx
+<Form onSubmit={onSubmit} className="flex flex-col gap-6">
+  <FormField label="Name" isRequired><Input name="name" placeholder="Enter your name" /></FormField>
+  <FormField label="Message"><TextArea name="message" height={120} placeholder="Say something" /></FormField>
+  <Button type="submit">Submit</Button>
+</Form>
 ```
