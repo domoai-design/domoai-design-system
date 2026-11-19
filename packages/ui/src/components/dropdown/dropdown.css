@@ -35,8 +35,9 @@
         background-color: var(--surface-tertiary);
       }
     }
+    /* 单选：选中项浅底 + 对勾；多选（menuitemcheckbox）：只显示对勾，不加底色（Figma 产品筛选菜单 6129:73459） */
     &[data-focused="true"],
-    &[data-selected="true"] {
+    &[data-selected="true"]:not([role="menuitemcheckbox"]) {
       background-color: var(--surface-tertiary);
     }
     &[data-pressed="true"] {
@@ -68,6 +69,11 @@
       height: 28px;
     }
   }
+  /* 只有标题（无描述）的单行项：图标 20px，项高 12 + 20 + 12 = 44（产品筛选菜单） */
+  .domo-dropdown__start.domo-dropdown__start--compact > svg {
+    width: 20px;
+    height: 20px;
+  }
   /* media="thumbnail"：38×38 缩略图，圆角 md */
   .domo-dropdown__thumbnail {
     width: 38px;
@@ -75,6 +81,13 @@
     flex-shrink: 0;
     border-radius: var(--radius-md);
     object-fit: cover;
+  }
+  /* 传入 Logo 等元素时：surface/tertiary 底的方块，内容居中（Figma 模型选择里的模型 Logo） */
+  .domo-dropdown__thumbnail.domo-dropdown__thumbnail--logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--surface-tertiary);
   }
   .domo-dropdown__text {
     display: flex;

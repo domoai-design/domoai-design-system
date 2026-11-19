@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   typescript: { ignoreBuildErrors: process.env.DOCS_SKIP_TYPECHECK === "1" },
   // 视觉测试用的临时构建输出到 DOCS_DIST_DIR（如 .next-visual），不覆盖预览服务正在使用的 .next
   distDir: process.env.DOCS_DIST_DIR ?? ".next",
+  // 构建（静态页面生成）最多 2 个并行进程：容器内存上限 6G，默认按核数开 7 个会被系统杀掉
+  experimental: { cpus: 2 },
   transpilePackages: ["@domoai/ui", "@domoai/icons", "@domoai/tokens", "@domoai/visual-tests"],
 };
 

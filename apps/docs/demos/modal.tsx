@@ -129,6 +129,7 @@ const TYPES: { type: ModalType; label: string; Component: typeof DefaultModal }[
 ];
 
 export const modalDocs: ComponentDocs = {
+  canvas: "page",
   compare: ["modal"],
   preview: () => <Demo label="Open modal" render={(open, setOpen) => <DefaultModal open={open} setOpen={setOpen} />} />,
   examples: [

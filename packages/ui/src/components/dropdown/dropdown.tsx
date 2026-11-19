@@ -48,10 +48,16 @@ export interface DropdownItemProps extends Omit<HeroItemProps, "children" | "cla
   title: ReactNode;
   /** 描述（Body/12-400，foreground-tertiary）。Figma `showDescription`。 */
   description?: ReactNode;
-  /** 左侧图标（28px，Figma media=icon）。与 thumbnail 二选一。 */
+  /**
+   * 左侧图标（Figma media=icon）。有描述时 28px；只有标题时为单行紧凑项，图标 20px、项高 44
+   * （产品筛选菜单 #6129:73459）。与 thumbnail 二选一。
+   */
   startContent?: ReactNode;
-  /** 左侧缩略图地址（38px，圆角 md，Figma media=thumbnail）。 */
-  thumbnail?: string;
+  /**
+   * 左侧缩略图（38px，圆角 md，Figma media=thumbnail）。
+   * 传图片地址 → 图片铺满；传元素（如模型 Logo）→ 放在 surface/tertiary 底的 38px 方块里居中（产品模型选择 #4507:69435）。
+   */
+  thumbnail?: string | ReactNode;
   /** 标题后的标签，通常是 <Tag size="xs" variant="soft" color="accent">NEW</Tag>。Figma `showTag`。 */
   tag?: ReactNode;
   /** 标题后的 14px 图标。Figma `showTitleIcon`。 */
@@ -71,10 +77,12 @@ export function DropdownItem({ title, description, startContent, thumbnail, tag,
       {({ isSelected }) => (
         <>
           <span className="domo-dropdown__left">
-            {thumbnail ? (
+            {typeof thumbnail === "string" ? (
               <img className="domo-dropdown__thumbnail" src={thumbnail} alt="" />
+            ) : thumbnail ? (
+              <span className="domo-dropdown__thumbnail domo-dropdown__thumbnail--logo">{thumbnail}</span>
             ) : startContent ? (
-              <span className="domo-dropdown__start">{startContent}</span>
+              <span className={description ? "domo-dropdown__start" : "domo-dropdown__start domo-dropdown__start--compact"}>{startContent}</span>
             ) : null}
             <span className="domo-dropdown__text">
               <span className="domo-dropdown__title-row">

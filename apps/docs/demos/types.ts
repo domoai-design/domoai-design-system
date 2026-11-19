@@ -18,6 +18,11 @@ export interface ComponentDocs {
   /** 可交互调参面板 */
   playground?: () => ReactNode;
   examples: Example[];
+  /**
+   * 预览区底色：默认 surface（深灰）；浮层类组件（下拉、气泡、提示、弹窗、抽屉、轻提示）的面板本身是 surface，
+   * 用 "page"（页面背景色）才能和背景分开，与产品里一致。
+   */
+  canvas?: "surface" | "page";
   /** 对应的 Figma 像素比对用例（tests/visual/fixtures.ts 的 slug） */
   compare: string[];
 }

@@ -38,6 +38,7 @@ function BasicDrawer({ open, setOpen, placement }: { open: boolean; setOpen: (v:
 const PLACEMENTS: DrawerPlacement[] = ["bottom", "top", "left", "right"];
 
 export const drawerDocs: ComponentDocs = {
+  canvas: "page",
   compare: ["drawer"],
   preview: () => <Demo label="Open drawer">{(open, setOpen) => <BasicDrawer open={open} setOpen={setOpen} />}</Demo>,
   examples: [

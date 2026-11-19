@@ -9,7 +9,8 @@ import { tv, type VariantProps } from "../../lib/cn.ts";
 export const tagStyles = tv({
   slots: {
     base: "domo-tag inline-flex shrink-0 items-center justify-center gap-1 whitespace-nowrap px-1.5",
-    icon: "shrink-0",
+    // 图标尺寸由外层决定（xs 11 / sm·md 14px），里面的 SVG 撑满外层：传图标时不用再写 size
+    icon: "flex shrink-0 items-center justify-center [&>svg]:size-full",
     close: "-me-0.5 inline-flex shrink-0 cursor-pointer items-center justify-center rounded-xs outline-none data-[focus-visible]:focus-ring",
   },
   variants: {

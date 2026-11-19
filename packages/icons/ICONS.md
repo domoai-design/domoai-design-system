@@ -351,6 +351,6 @@
 | `YouTubeFillIcon` | YouTube、油管、视频平台、社交媒体 | youtube, video, social |
 | `ZoomInLineIcon` | 放大查看、缩放、放大镜、查看大图 | zoom in, magnify, enlarge |
 
-## 品牌图标（0）
+## 品牌图标（1）
 
-（待导出）
+`BytedanceIcon`

@@ -53,6 +53,7 @@ function Tour() {
 }
 
 export const popoverDocs: ComponentDocs = {
+  canvas: "page",
   compare: ["popover"],
   preview: () => (
     <Popover>

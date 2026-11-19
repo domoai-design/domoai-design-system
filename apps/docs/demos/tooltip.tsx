@@ -7,6 +7,7 @@ import type { ComponentDocs } from "./types";
 const PLACEMENTS: TooltipPlacement[] = ["top", "bottom", "left", "right"];
 
 export const tooltipDocs: ComponentDocs = {
+  canvas: "page",
   compare: ["tooltip"],
   preview: () => (
     <Tooltip content="Tooltip" icon={<CubeLineIcon />}>

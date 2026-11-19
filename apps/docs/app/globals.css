@@ -34,6 +34,10 @@
 @utility preview-canvas {
   background-color: var(--surface);
 }
+/* 浮层类组件页（ComponentDocs.canvas = "page"）：用页面背景色，surface 面板才分得清 */
+@utility preview-canvas-page {
+  background-color: var(--background);
+}
 
 /*
  * 文档站卡片悬停（组件总览、首页入口、图标格子）：在卡片底色 background-secondary 上提亮半档，

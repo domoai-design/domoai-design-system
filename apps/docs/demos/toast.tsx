@@ -72,6 +72,7 @@ function Trigger() {
 }
 
 export const toastDocs: ComponentDocs = {
+  canvas: "page",
   compare: ["toast"],
   preview: () => <StaticToast type="success" />,
   examples: [

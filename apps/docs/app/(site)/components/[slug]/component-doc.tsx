@@ -64,7 +64,7 @@ export function ComponentDoc({ slug }: { slug: string }) {
         <section key={ex.id} className="flex flex-col gap-3">
           <H3 id={ex.id}>{ex.title}</H3>
           {ex.description ? <P>{ex.description}</P> : null}
-          <DemoBlock code={ex.code} center={ex.center ?? true} fullBleed={ex.fullBleed}>
+          <DemoBlock code={ex.code} center={ex.center ?? true} fullBleed={ex.fullBleed} canvas={docs.canvas}>
             {ex.render()}
           </DemoBlock>
         </section>
