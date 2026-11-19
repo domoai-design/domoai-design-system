@@ -468,11 +468,12 @@ Figma：[Modal / 692:2182](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
 | `isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态 | — |
-| `type` | `"default" \| "secondary" \| "tertiary" \| "tutorial"` | — | 弹窗类型：宽度 480 / 480 / 620 / 420px、关闭按钮位置与插槽内边距。不传 = 自定义内容（旧用法） | type |
+| `type` | `"default" \| "secondary" \| "tertiary" \| "tutorial"` | — | 弹窗类型：宽度 480 / 480 / 620 / 420px、关闭按钮位置与插槽内边距。不传 = 自定义内容 | type |
+| `appearance` | `"solid" \| "glass"` | `"solid"` | 面板外观：实色（Figma 组件集）或毛玻璃（活动 / 公告类弹窗） | — |
 | `isClosable` | `boolean` | `tutorial 以外为 true` | 右上角关闭按钮（ghost md CloseLine） | — |
 | `isDismissable` | `boolean` | `true` | 点遮罩关闭 | — |
 | `isKeyboardDismissDisabled` | `boolean` | `false` | 禁止 Esc 关闭 | — |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 仅自定义内容：面板最大宽度 400 / 480 / 640px（毛玻璃面板） | — |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 仅自定义内容：面板最大宽度 400 / 480 / 640px | — |
 | `portalContainer` | `HTMLElement` | — | 浮层渲染容器，默认 document.body | — |
 | `ModalHeader.title / startContent / endContent` | `ReactNode` | — | 头部标题、标题后内容（信息按钮）、右侧内容 | header |
 | `ModalBody.children` | `ReactNode` | — | 内容区，过长时内部滚动 | content |
@@ -505,10 +506,10 @@ Figma：[Modal / 692:2182](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 </Modal>
 ```
 
-**自定义内容（旧用法）**
+**自定义内容 + 毛玻璃面板（活动公告）**
 
 ```tsx
-<Modal isOpen={open} onOpenChange={setOpen} aria-label="Notice">
+<Modal appearance="glass" size="lg" isOpen={open} onOpenChange={setOpen} aria-label="Notice">
   <div className="p-6">…</div>
 </Modal>
 ```

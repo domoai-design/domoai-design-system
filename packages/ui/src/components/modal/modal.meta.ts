@@ -20,11 +20,12 @@ export const modalMeta: ComponentMeta = {
   },
   props: [
     { name: "isOpen / onOpenChange", type: "boolean / (open: boolean) => void", description: "受控打开状态" },
-    { name: "type", type: '"default" | "secondary" | "tertiary" | "tutorial"', description: "弹窗类型：宽度 480 / 480 / 620 / 420px、关闭按钮位置与插槽内边距。不传 = 自定义内容（旧用法）", figmaProp: "type" },
+    { name: "type", type: '"default" | "secondary" | "tertiary" | "tutorial"', description: "弹窗类型：宽度 480 / 480 / 620 / 420px、关闭按钮位置与插槽内边距。不传 = 自定义内容", figmaProp: "type" },
+    { name: "appearance", type: '"solid" | "glass"', default: '"solid"', description: "面板外观：实色（Figma 组件集）或毛玻璃（活动 / 公告类弹窗）" },
     { name: "isClosable", type: "boolean", default: "tutorial 以外为 true", description: "右上角关闭按钮（ghost md CloseLine）" },
     { name: "isDismissable", type: "boolean", default: "true", description: "点遮罩关闭" },
     { name: "isKeyboardDismissDisabled", type: "boolean", default: "false", description: "禁止 Esc 关闭" },
-    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "仅自定义内容：面板最大宽度 400 / 480 / 640px（毛玻璃面板）" },
+    { name: "size", type: '"sm" | "md" | "lg"', default: '"md"', description: "仅自定义内容：面板最大宽度 400 / 480 / 640px" },
     { name: "portalContainer", type: "HTMLElement", description: "浮层渲染容器，默认 document.body" },
     { name: "ModalHeader.title / startContent / endContent", type: "ReactNode", description: "头部标题、标题后内容（信息按钮）、右侧内容", figmaProp: "header" },
     { name: "ModalBody.children", type: "ReactNode", description: "内容区，过长时内部滚动", figmaProp: "content" },
@@ -41,6 +42,6 @@ export const modalMeta: ComponentMeta = {
       title: "教程（tutorial）",
       code: '<Modal type="tutorial" isOpen={open} onOpenChange={setOpen}>\n  <ModalHeader title="Video Upload Guide" />\n  <ModalBody>\n    <ModalImage src={cover} alt="" />\n    <ModalChecklist items={["Your video should have a clear subject."]} />\n  </ModalBody>\n</Modal>',
     },
-    { title: "自定义内容（旧用法）", code: '<Modal isOpen={open} onOpenChange={setOpen} aria-label="Notice">\n  <div className="p-6">…</div>\n</Modal>' },
+    { title: "自定义内容 + 毛玻璃面板（活动公告）", code: '<Modal appearance="glass" size="lg" isOpen={open} onOpenChange={setOpen} aria-label="Notice">\n  <div className="p-6">…</div>\n</Modal>' },
   ],
 };

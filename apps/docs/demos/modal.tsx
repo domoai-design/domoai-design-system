@@ -105,7 +105,7 @@ function TutorialModal({ open, setOpen }: { open: boolean; setOpen: (v: boolean)
 
 function CustomModal({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
   return (
-    <Modal isOpen={open} onOpenChange={setOpen} aria-labelledby="demo-custom-title">
+    <Modal appearance="glass" isOpen={open} onOpenChange={setOpen} aria-labelledby="demo-custom-title">
       <div className="flex flex-col items-center gap-2 px-6 pt-6 text-center">
         <h2 id="demo-custom-title" className="typo-heading-24-700 text-foreground">
           New: GPT Image 2.5
@@ -210,9 +210,9 @@ export const modalDocs: ComponentDocs = {
     },
     {
       id: "custom",
-      title: "自定义内容（旧用法）",
-      description: "不传 type 时内容完全自定义，面板为毛玻璃样式（活动页通知弹窗），宽度由 size 决定（sm 400 / md 480 / lg 640）。",
-      code: `<Modal isOpen={open} onOpenChange={setOpen} aria-labelledby="title">
+      title: "自定义内容 + 毛玻璃面板",
+      description: "不传 type 时内容完全自定义，宽度由 size 决定（sm 400 / md 480 / lg 640）。appearance=\"glass\" 是毛玻璃面板，用于活动 / 公告类弹窗；默认是实色面板。",
+      code: `<Modal appearance="glass" isOpen={open} onOpenChange={setOpen} aria-labelledby="title">
   <div className="px-6 pt-6">…</div>
 </Modal>`,
       render: () => <Demo label="Custom" render={(open, setOpen) => <CustomModal open={open} setOpen={setOpen} />} />,

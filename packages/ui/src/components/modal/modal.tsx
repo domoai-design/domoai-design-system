@@ -14,7 +14,8 @@ import { Button } from "../button/button.tsx";
  *
  * - 面板：surface/default 底、1px border/secondary 内描边、radius/2xl、shadow/200。宽度 default / secondary 480、tertiary 620、tutorial 420。
  * - 关闭按钮：ghost md 纯图标 CloseLine（foreground/secondary）。default / secondary 距右上 8px；tertiary 在头部右侧（距右上 24px）；tutorial 没有。
- * - 不传 `type` = 旧用法（自定义内容）：保留活动页通知弹窗（Web UI #14194:67339）的毛玻璃面板与 `size` 宽度，不自动加关闭按钮。
+ * - 面板默认实色（Figma 组件集）；`appearance="glass"` 为毛玻璃面板（活动页通知弹窗 Web UI #14194:67339），Figma 待补 glass 变体。
+ * - 不传 `type` = 自定义内容：宽度由 `size` 决定，不自动加关闭按钮。
  *
  * 包装 HeroUI `Modal`（Backdrop / Container / Dialog）：Esc 关闭、点遮罩关闭、焦点锁定、关闭后焦点回到触发元素、进出场动画都沿用 HeroUI / React Aria。
  */
@@ -32,6 +33,10 @@ export const modalStyles = tv({
       tertiary: { dialog: "domo-modal--tertiary" },
       tutorial: { dialog: "domo-modal--tutorial" },
       custom: { dialog: "domo-modal--custom" },
+    },
+    appearance: {
+      solid: {},
+      glass: { dialog: "domo-modal--glass" },
     },
     size: {
       sm: { dialog: "domo-modal--sm" },
@@ -56,7 +61,7 @@ export interface ModalProps {
   defaultOpen?: boolean;
   /**
    * 弹窗类型，对应 Figma `type`：决定面板宽度（480 / 480 / 620 / 420px）、关闭按钮位置和各插槽的内边距。
-   * 不传时为自定义内容（旧用法，见 `size`）。
+   * 不传时为自定义内容（宽度见 `size`）。
    */
   type?: ModalType;
   /** 是否显示右上角关闭按钮。默认：default / secondary / tertiary 显示，tutorial 与自定义内容不显示。 */
@@ -67,6 +72,11 @@ export interface ModalProps {
   isDismissable?: boolean;
   /** 禁止 Esc 关闭。默认 false。 */
   isKeyboardDismissDisabled?: boolean;
+  /**
+   * 面板外观。默认 "solid"（Figma 组件集：surface 底 + 描边 + shadow/200）；
+   * "glass" 为毛玻璃面板（surface/tertiary + blur/md + 描边、无阴影），用于活动 / 公告类弹窗。
+   */
+  appearance?: "solid" | "glass";
   /** 仅自定义内容（不传 `type`）时生效：面板最大宽度 sm 400 / md 480 / lg 640px。默认 md。 */
   size?: "sm" | "md" | "lg";
   /** 浮层渲染到的容器，默认 document.body。用于在文档 / 预览区域内嵌展示。 */
@@ -100,6 +110,7 @@ export function Modal({
   closeLabel = "Close",
   isDismissable = true,
   isKeyboardDismissDisabled,
+  appearance = "solid",
   size = "md",
   portalContainer,
   children,
@@ -107,7 +118,7 @@ export function Modal({
 }: ModalProps) {
   const layout: ModalLayout = type ?? "custom";
   const closable = isClosable ?? (type !== undefined && type !== "tutorial");
-  const s = modalStyles({ type: layout, size: layout === "custom" ? size : undefined });
+  const s = modalStyles({ type: layout, appearance, size: layout === "custom" ? size : undefined });
 
   const overlay = (
     <HeroModal.Backdrop
