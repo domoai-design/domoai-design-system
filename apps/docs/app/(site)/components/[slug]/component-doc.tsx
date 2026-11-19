@@ -13,7 +13,7 @@ import { Code, H2, H3, P, PageHeader, Table } from "../../../../site/prose";
 type CompareEntry = { title: string; pass: number; total: number; worst: number; figma: string; code: string };
 const compareData = compare as Record<string, CompareEntry>;
 
-/** 以链接形式呈现的按钮外观（Link 组件在 Phase 2 实现前的过渡写法）。 */
+/** 以链接形式呈现的按钮外观（Next.js Link + Button 样式）。 */
 const linkButton = (variant: "secondary" | "ghost", iconOnly = false) => `button ${buttonStyles({ variant, size: "sm", isIconOnly: iconOnly })}`;
 
 function HeaderActions({ slug, figmaUrl }: { slug: string; figmaUrl: string }) {
@@ -46,18 +46,9 @@ export function ComponentDoc({ slug }: { slug: string }) {
   const meta = componentMetas.find((m) => m.name.toLowerCase() === slug.replace(/-/g, ""));
   const docs = componentDocs[slug];
 
-  if (item.status === "planned" || !meta || !docs) {
-    return (
-      <>
-        <PageHeader title={`${item.name} ${item.zh}`} description="待开发 · Phase 2" actions={<HeaderActions slug={slug} figmaUrl={FIGMA_FILE} />} />
-        <div className="rounded-3xl bg-background-secondary p-2">
-          <div className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl preview-canvas p-10 text-center">
-            <span className="typo-heading-18-500 text-foreground">这个组件会在 Phase 2 实现</span>
-            <span className="typo-body-14-400 text-foreground-tertiary">对应 Figma 页面「{item.figmaPage}」</span>
-          </div>
-        </div>
-      </>
-    );
+  // 目录里的每个组件都必须有 meta（packages/ui/src/metas.ts）和文档（demos/index.ts）；漏登记时让构建直接失败，而不是显示占位页
+  if (!meta || !docs) {
+    throw new Error(`组件「${slug}」未登记：${!meta ? "packages/ui/src/metas.ts 缺少 meta（name 需与 slug 去掉连字符后一致）" : ""}${!docs ? " apps/docs/demos/index.ts 缺少文档" : ""}`);
   }
 
   const Playground = docs.playground;

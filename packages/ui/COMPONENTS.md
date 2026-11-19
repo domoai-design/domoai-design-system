@@ -191,7 +191,7 @@ Figma：[Tag / 444:3189](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/Dom
 
 **不要**
 
-- 不要把 Tag 当按钮用；可点击的选项用 SegmentedOption / SelectableCard（Phase 2）。
+- 不要把 Tag 当按钮用；可点击的选项用 SelectionGroup（分段 / 选择卡片）。
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|

@@ -36,7 +36,7 @@ import { navigationDocs } from "./navigation";
 
 import type { ComponentDocs } from "./types";
 
-/** 已完成组件的文档内容（slug 与 lib/catalog.ts 一致）。新增组件时在这里登记。 */
+/** 组件文档内容（slug 与 lib/catalog.ts 一致）。新增组件时在这里登记，漏登记会让构建失败。 */
 export const componentDocs: Record<string, ComponentDocs> = {
   button: buttonDocs,
   input: inputDocs,

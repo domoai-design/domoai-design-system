@@ -10,7 +10,7 @@ export const tagMeta: ComponentMeta = {
       "会员等级、分类用 extended 颜色（yellow / blue / purple …）。",
       "强调程度低用 soft，高用 filled。",
     ],
-    dont: ["不要把 Tag 当按钮用；可点击的选项用 SegmentedOption / SelectableCard（Phase 2）。"],
+    dont: ["不要把 Tag 当按钮用；可点击的选项用 SelectionGroup（分段 / 选择卡片）。"],
   },
   props: [
     { name: "variant", type: '"soft" | "filled"', default: '"soft"', description: "填充方式", figmaProp: "variant" },

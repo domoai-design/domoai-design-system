@@ -21,20 +21,19 @@ const foundations = [
   { href: "/foundations/icons", label: "图标" },
 ];
 
-function NavLink({ href, label, sub, muted, badge }: { href: string; label: string; sub?: string; muted?: boolean; badge?: string }) {
+function NavLink({ href, label, sub }: { href: string; label: string; sub?: string }) {
   const active = usePathname() === href;
   return (
     <Link
       href={href}
       className={`flex h-8 items-center justify-between gap-2 rounded-lg px-2 typo-body-14-400 transition-colors ${
-        active ? "bg-default text-foreground" : muted ? "text-foreground-muted hover:text-foreground-secondary" : "text-foreground-secondary hover:text-foreground"
+        active ? "bg-default text-foreground" : "text-foreground-secondary hover:text-foreground"
       }`}
     >
       <span className="truncate">
         {label}
         {sub ? <span className={active ? "text-foreground-secondary" : ""}> {sub}</span> : null}
       </span>
-      {badge ? <span className="shrink-0 typo-body-10-400 text-foreground-muted">{badge}</span> : null}
     </Link>
   );
 }
@@ -78,8 +77,6 @@ function NavContent() {
               href={`/components/${item.slug}`}
               label={item.name}
               sub={item.zh}
-              muted={item.status === "planned"}
-              badge={item.status === "planned" ? "待开发" : undefined}
             />
           ))}
         </Section>

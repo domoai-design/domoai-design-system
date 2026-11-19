@@ -41,7 +41,7 @@ export interface InputProps extends Omit<TextFieldProps, "children" | "className
 
 /**
  * DomoAI Input（单行文本输入框）。没有可见 label 时必须传 `aria-label`；
- * 带 label 的表单项请使用 Form 组件（Phase 2）。
+ * 带 label 的表单项请用 FormField 包裹（标签、必填、提示、错误信息由 FormField 统一处理）。
  *
  * @example
  * <Input aria-label="Email" placeholder="Enter your email" startIcon={<MailLineIcon />} helpText="We'll never share it." />

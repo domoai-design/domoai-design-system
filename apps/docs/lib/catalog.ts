@@ -1,14 +1,11 @@
 /**
  * 组件目录（左侧导航与组件总览页的数据源）。
- * status：done = 已完成并通过 Figma 比对；planned = 在范围内、待开发（Phase 2）。
  */
-export type ComponentStatus = "done" | "planned";
 
 export interface CatalogItem {
   slug: string;
   name: string;
   zh: string;
-  status: ComponentStatus;
   /** Figma 页面名 */
   figmaPage: string;
 }
@@ -18,37 +15,35 @@ export interface CatalogCategory {
   items: CatalogItem[];
 }
 
-const done = (slug: string, name: string, zh: string, figmaPage = name): CatalogItem => ({ slug, name, zh, status: "done", figmaPage });
-const planned = (slug: string, name: string, zh: string, figmaPage = name): CatalogItem => ({ slug, name, zh, status: "planned", figmaPage });
+const item = (slug: string, name: string, zh: string, figmaPage = name): CatalogItem => ({ slug, name, zh, figmaPage });
 
 export const catalog: CatalogCategory[] = [
-  { title: "按钮", items: [done("button", "Button", "按钮"), done("pricing-button", "PricingButton", "价格卡按钮", "Pricing"), done("link", "Link", "链接", "Button")] },
+  { title: "按钮", items: [item("button", "Button", "按钮"), item("pricing-button", "PricingButton", "价格卡按钮", "Pricing"), item("link", "Link", "链接", "Button")] },
   {
     title: "表单",
     items: [
-      done("input", "Input", "输入框"),
-      done("textarea", "TextArea", "多行输入"),
-      done("checkbox", "Checkbox", "复选框", "Radio"),
-      done("radio", "Radio", "单选框"),
-      done("switch", "Switch", "开关"),
-      done("selection-group", "SelectionGroup", "选择组（分段 / 卡片）"),
-      done("input-tag", "InputTag", "标签输入"),
-      done("upload", "Upload", "上传"),
-      done("form", "Form", "表单"),
+      item("input", "Input", "输入框"),
+      item("textarea", "TextArea", "多行输入"),
+      item("checkbox", "Checkbox", "复选框", "Radio"),
+      item("radio", "Radio", "单选框"),
+      item("switch", "Switch", "开关"),
+      item("selection-group", "SelectionGroup", "选择组（分段 / 卡片）"),
+      item("input-tag", "InputTag", "标签输入"),
+      item("upload", "Upload", "上传"),
+      item("form", "Form", "表单"),
     ],
   },
-  { title: "集合", items: [done("dropdown", "Dropdown", "下拉菜单")] },
-  { title: "导航", items: [done("tabs", "Tabs", "标签页"), done("breadcrumbs", "Breadcrumbs", "面包屑"), done("navigation", "Navigation", "导航栏")] },
+  { title: "集合", items: [item("dropdown", "Dropdown", "下拉菜单")] },
+  { title: "导航", items: [item("tabs", "Tabs", "标签页"), item("breadcrumbs", "Breadcrumbs", "面包屑"), item("navigation", "Navigation", "导航栏")] },
   {
     title: "浮层",
-    items: [done("modal", "Modal", "对话框"), done("drawer", "Drawer", "抽屉"), done("popover", "Popover", "气泡卡片"), done("tooltip", "Tooltip", "文字提示"), done("toast", "Toast", "轻提示")],
+    items: [item("modal", "Modal", "对话框"), item("drawer", "Drawer", "抽屉"), item("popover", "Popover", "气泡卡片"), item("tooltip", "Tooltip", "文字提示"), item("toast", "Toast", "轻提示")],
   },
-  { title: "控件", items: [done("slider", "Slider", "滑块"), done("stepper", "Stepper", "数量加减", "Pricing")] },
-  { title: "反馈", items: [done("alert", "Alert", "警告提示"), done("skeleton", "Skeleton", "骨架屏"), done("announcement-banner", "AnnouncementBanner", "公告横幅")] },
-  { title: "数据展示", items: [done("tag", "Tag", "标签"), done("badge", "Badge", "徽标"), done("indicator", "Indicator", "指示器")] },
-  { title: "布局", items: [done("separator", "Separator", "分割线"), done("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
-  { title: "媒体", items: [done("audio-player", "AudioPlayer", "音频播放器")] },
+  { title: "控件", items: [item("slider", "Slider", "滑块"), item("stepper", "Stepper", "数量加减", "Pricing")] },
+  { title: "反馈", items: [item("alert", "Alert", "警告提示"), item("skeleton", "Skeleton", "骨架屏"), item("announcement-banner", "AnnouncementBanner", "公告横幅")] },
+  { title: "数据展示", items: [item("tag", "Tag", "标签"), item("badge", "Badge", "徽标"), item("indicator", "Indicator", "指示器")] },
+  { title: "布局", items: [item("separator", "Separator", "分割线"), item("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
+  { title: "媒体", items: [item("audio-player", "AudioPlayer", "音频播放器")] },
 ];
 
 export const allItems = catalog.flatMap((c) => c.items);
-export const doneCount = allItems.filter((i) => i.status === "done").length;

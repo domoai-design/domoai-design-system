@@ -36,6 +36,16 @@
 }
 
 /*
+ * 文档站卡片悬停（组件总览、首页入口、图标格子）：在卡片底色 background-secondary 上提亮半档，
+ * 介于 background-secondary 与 default 之间，避免和预览区（surface）撞色。
+ */
+@utility docs-card-hover {
+  &:hover {
+    background-color: color-mix(in srgb, var(--background-secondary), var(--surface) 17%);
+  }
+}
+
+/*
  * 调参面板（site/playground.tsx）：参照 HeroUI 文档 docs-demo-stage，尺寸 1:1。
  * 面板宽 240、padding 12/16/24、组间距 20；控件底色 default，选中段 default 叠加。
  */

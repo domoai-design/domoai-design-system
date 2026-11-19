@@ -22,7 +22,7 @@ function IconCell({ name, Icon }: { name: string; Icon: IconComp }) {
         setCopied(true);
         setTimeout(() => setCopied(false), 1200);
       }}
-      className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-background-secondary px-2 py-4 text-foreground transition-colors hover:bg-surface"
+      className="flex cursor-pointer flex-col items-center gap-2 rounded-2xl bg-background-secondary px-2 py-4 text-foreground transition-colors docs-card-hover"
     >
       <Icon size={24} />
       <span className="w-full truncate text-center typo-body-10-400 text-foreground-tertiary">{copied ? "已复制 ✓" : name.replace(/Icon$/, "")}</span>
