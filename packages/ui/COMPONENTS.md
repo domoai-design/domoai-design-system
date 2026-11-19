@@ -9,6 +9,14 @@
 | [Input](#input) | 单行文本输入。3 种外观，支持左右图标、右侧文字操作（如获取验证码）、辅助说明与错误提示。 | [Input](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=663-13773) |
 | [Dropdown](#dropdown) | 点击触发器后弹出的选项菜单。菜单项支持图标 / 缩略图、标题、标签、描述和右侧内容，可单选 / 多选。 | [Dropdown](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-3225) |
 | [Tag](#tag) | 状态、分类或标记的小标签。filled / soft 两种填充 × 13 种颜色 × 3 个尺寸。 | [Tag](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=444-3189) |
+| [Switch](#switch) | 两种状态之间立即切换的开关（如月付 / 年付）。 | [Switch](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-6258) |
+| [Slider](#slider) | 在几个固定档位之间拖动选择（如 Pro 套餐的 8,000 / 16,000 / 24,000 Credits）。 | [Slider](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116703) |
+| [Stepper](#stepper) | 用减号 / 加号调整一个整数（如团队席位数）。 | [（待补）Pricing / Team 卡片 UploadPlan](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14208-80834) |
+| [PricingButton](#pricingbutton) | 价格卡里的购买按钮（Get Pro / Current）。44px 高、12px 圆角。 | [Pricing](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=3508-32930) |
+| [SelectionGroup](#selectiongroup) | 一组互斥选项的分段控件，选中项为白色胶囊（如 Monthly / Yearly、Basic / Standard / Pro / Team）。 | [SelectionGroup](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14192-21950) |
+| [Accordion](#accordion) | 卡片式折叠问答列表（FAQ）。点击问题展开答案，默认一次只展开一项。 | [FAQ](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=13570-37090) |
+| [Modal](#modal) | 居中弹出的对话框：半透明遮罩 + 毛玻璃面板。面板内容由业务自行排版（如站内通知弹窗）。 | [Modal](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14194-67339) |
+| [AnnouncementBanner](#announcementbanner) | 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。 | [AnnouncementBanner](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14195-67379) |
 
 ## Button
 
@@ -169,6 +177,7 @@ Figma：[Tag / 444:3189](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/Dom
 | `variant` | `"soft" \| "filled"` | `"soft"` | 填充方式 | variant |
 | `color` | `"default" \| "accent" \| "black" \| "white" \| "danger" \| "yellow" \| "blue" \| "purple" \| "pink" \| "orange" \| "teal" \| "lime" \| "orchid"` | `"default"` | 颜色（filled 无 default/black，soft 无 white） | color |
 | `size` | `"xs" \| "sm" \| "md"` | `"sm"` | 高度 18 / 26 / 32px | size |
+| `shape` | `"rounded" \| "pill"` | `"rounded"` | rounded：按尺寸 4 / 6px 圆角；pill：全圆角胶囊（营销场景，Figma 待补变体） | — |
 | `startIcon` | `ReactNode` | — | 左侧图标 | showStartIcon |
 | `onClose / closeIcon` | `() => void / ReactNode` | — | 关闭按钮 | showCloseIcon |
 
@@ -182,4 +191,255 @@ Figma：[Tag / 444:3189](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/Dom
 
 ```tsx
 <Tag variant="filled" color="purple">Pro</Tag>
+```
+
+## Switch
+
+两种状态之间立即切换的开关（如月付 / 年付）。
+
+Figma：[Switch / 1347:6258](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-6258)
+
+**何时使用**
+
+- 切换后立即生效的设置用 Switch。
+- 开关旁边有文字说明时，给 Switch 传 `aria-label`。
+
+**不要**
+
+- 需要“确认 / 提交”才生效的选项不要用 Switch，用 Checkbox。
+- 三个以上的互斥选项用 SelectionGroup。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | 40×24 / 48×28 / 56×32px | size |
+| `isSelected` | `boolean` | — | 受控：是否打开 | isSelected |
+| `defaultSelected` | `boolean` | — | 非受控初始值 | — |
+| `onChange` | `(isSelected: boolean) => void` | — | 切换回调 | — |
+| `isDisabled` | `boolean` | `false` | 禁用（50% 透明度） | state=disabled |
+
+**月付 / 年付**
+
+```tsx
+<Switch aria-label="Yearly billing" isSelected={yearly} onChange={setYearly} />
+```
+
+## Slider
+
+在几个固定档位之间拖动选择（如 Pro 套餐的 8,000 / 16,000 / 24,000 Credits）。
+
+Figma：[Slider / 7464:116703](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116703)
+
+**何时使用**
+
+- 档位不多（2–6 个）、需要直观对比大小时使用。
+- 选中档位的标签可以带图标（`activeIcon`）。
+
+**不要**
+
+- 连续数值（音量、速度）请等连续型 Slider 变体，不要用分档模拟。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `marks` | `{ label: ReactNode; activeIcon?: ReactNode }[]` | — | 档位与下方标签 | — |
+| `value` | `number` | — | 当前档位序号（受控，从 0 开始） | — |
+| `onChange` | `(index: number) => void` | — | 切换档位 | — |
+| `aria-label` | `string` | — | 无障碍名称（必填） | — |
+
+**Credits 档位**
+
+```tsx
+<Slider aria-label="Monthly credits" marks={[{ label: "8,000" }, { label: "16,000" }, { label: "24,000" }]} value={tier} onChange={setTier} />
+```
+
+## Stepper
+
+用减号 / 加号调整一个整数（如团队席位数）。
+
+Figma：[（待补）Pricing / Team 卡片 UploadPlan / 14208:80834](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14208-80834)
+
+**何时使用**
+
+- 数值范围小、通常只加减几步时使用。
+- 用 `formatValue` 带上单位（3 Seats）。
+
+**不要**
+
+- 需要直接输入大数字时用 NumberField。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `value` | `number` | — | 当前值（受控） | — |
+| `onChange` | `(value: number) => void` | — | 变化回调 | — |
+| `min / max / step` | `number` | `0 / ∞ / 1` | 范围与步长；到边界时对应按钮禁用（50% 透明度） | — |
+| `formatValue` | `(value: number) => ReactNode` | — | 中间显示的文字 | — |
+| `aria-label` | `string` | — | 无障碍名称（必填） | — |
+
+**团队席位**
+
+```tsx
+<Stepper aria-label="Seats" value={seats} min={3} onChange={setSeats} formatValue={(v) => `${v} Seats`} />
+```
+
+## PricingButton
+
+价格卡里的购买按钮（Get Pro / Current）。44px 高、12px 圆角。
+
+Figma：[Pricing / 3508:32930](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=3508-32930)
+
+**何时使用**
+
+- 只在价格卡（Pricing）里使用，撑满卡片宽度。
+- 用户已订阅的套餐用 `isCurrent`，显示 Current 且不可点。
+
+**不要**
+
+- 其他页面的主按钮用通用 Button，不要用 PricingButton。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `isCurrent` | `boolean` | `false` | 当前套餐：中性底、50% 白字、不可点 | state=current |
+| `isDisabled` | `boolean` | `false` | 禁用（50% 透明度） | state=disabled |
+| `onPress` | `(e: PressEvent) => void` | — | 点击购买 | — |
+
+**购买**
+
+```tsx
+<PricingButton onPress={checkout}>Get Pro</PricingButton>
+```
+
+**当前套餐**
+
+```tsx
+<PricingButton isCurrent>Current</PricingButton>
+```
+
+## SelectionGroup
+
+一组互斥选项的分段控件，选中项为白色胶囊（如 Monthly / Yearly、Basic / Standard / Pro / Team）。
+
+Figma：[SelectionGroup / 14192:21950](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14192-21950)
+
+**何时使用**
+
+- 2–5 个互斥选项、切换后立即生效时使用。
+- 必须传 `aria-label` 说明这组选项是什么。
+- 移动端底部平分宽度的切换用 `variant="plain"`。
+
+**不要**
+
+- 只有开 / 关两种状态时用 Switch。
+- 选项超过 5 个或文字很长时用 Dropdown。
+- 不要用它做页面导航，导航用 Tabs。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `options` | `{ id: string; label: ReactNode; isDisabled?: boolean }[]` | — | 选项列表 | — |
+| `value / onChange` | `string / (value) => void` | — | 受控选中项 | — |
+| `variant` | `"filled" \| "plain"` | `"filled"` | filled 有 surface/tertiary 底；plain 无底、选项平分宽度 | type |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 选项高度 28 / 32 / 36px（plain 固定 36px） | — |
+| `aria-label` | `string` | — | 必填，读屏用 | — |
+
+**月付 / 年付**
+
+```tsx
+<SelectionGroup aria-label="Billing" size="sm" value={billing} onChange={setBilling} options={[{ id: "monthly", label: "Monthly" }, { id: "yearly", label: "Yearly" }]} />
+```
+
+## Accordion
+
+卡片式折叠问答列表（FAQ）。点击问题展开答案，默认一次只展开一项。
+
+Figma：[FAQ / 13570:37090](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=13570-37090)
+
+**何时使用**
+
+- FAQ、帮助说明等“问题 + 答案”列表。
+- 问题文字写成完整问句，答案保持简短。
+
+**不要**
+
+- 不要把重要信息只放在折叠内容里。
+- 表单分组、设置面板不要用 Accordion。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `children` | `AccordionItem[]` | — | 问答项 | — |
+| `allowsMultipleExpanded` | `boolean` | `false` | 允许同时展开多项 | — |
+| `defaultExpandedKeys` | `string[]` | — | 默认展开的项 id | — |
+| `AccordionItem.id / title / children` | `string / ReactNode / ReactNode` | — | 项 id、问题、答案 | — |
+
+**FAQ**
+
+```tsx
+<Accordion>
+  <AccordionItem id="modes" title="What are Fast Mode and Relax Mode?">Fast Mode uses credits…</AccordionItem>
+  <AccordionItem id="promo" title="How to use your promo code?">Enter the code at checkout…</AccordionItem>
+</Accordion>
+```
+
+## Modal
+
+居中弹出的对话框：半透明遮罩 + 毛玻璃面板。面板内容由业务自行排版（如站内通知弹窗）。
+
+Figma：[Modal / 14194:67339](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14194-67339)
+
+**何时使用**
+
+- 需要用户立刻注意、或完成一个短任务时使用。
+- 必须提供关闭方式（关闭按钮 / Esc / 点遮罩）。
+- 没有可见标题时传 `aria-label`。
+
+**不要**
+
+- 不要弹窗套弹窗。
+- 长表单、复杂流程用 Drawer 或独立页面。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态 | — |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 面板最大宽度 400 / 480 / 640px | — |
+| `isDismissable` | `boolean` | `true` | 点遮罩关闭 | — |
+| `aria-label / aria-labelledby` | `string` | — | 对话框名称（读屏） | — |
+
+**基础**
+
+```tsx
+<Modal isOpen={open} onOpenChange={setOpen} aria-label="Notice">
+  <div className="p-6">…</div>
+</Modal>
+```
+
+## AnnouncementBanner
+
+页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。
+
+Figma：[AnnouncementBanner / 14195:67379](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14195-67379)
+
+**何时使用**
+
+- 文案控制在一句话，只放一个行动按钮。
+- 关闭后的再展示规则按活动单独定义（如同一阶段不再出现）。
+- 深色主视觉的活动用 `tone="dark"`。
+
+**不要**
+
+- 不要同时显示两条 Banner。
+- 不要用它显示错误或系统状态，那类信息用 Alert / Toast。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `children` | `ReactNode` | — | 公告文案 | Text |
+| `actionLabel` | `string` | — | 按钮文字 | ActionButton |
+| `actionIcon` | `ReactNode` | — | 按钮文字后的图标（如 `<ArrowRightSmallLineIcon size={16} />`），hover 时右移（Figma 待补） | — |
+| `href / onAction` | `string / () => void` | — | 按钮跳转地址或回调 | — |
+| `onDismiss` | `() => void` | — | 关闭回调；不传则不显示关闭按钮 | DismissButton |
+| `accessory` | `ReactNode` | — | 文案与按钮之间的附加信息（如倒计时），仅 ≥768px 显示 | — |
+| `tone` | `"accent" \| "dark"` | `"accent"` | accent = Figma 品牌绿；dark = 深色底（Figma 待补） | — |
+
+**活动公告**
+
+```tsx
+<AnnouncementBanner actionLabel="Claim Deal" actionIcon={<ArrowRightSmallLineIcon size={16} />} href="/pricing?promotion_code=BLACKFRIDAY26" onDismiss={hide}>
+  Black Friday Sale: Save up to 37% on DomoAI!
+</AnnouncementBanner>
 ```

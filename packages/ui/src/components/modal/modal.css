@@ -1,0 +1,20 @@
+/* Modal 进出场动画（只用透明度与缩放，不涉及颜色） */
+@keyframes domo-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes domo-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

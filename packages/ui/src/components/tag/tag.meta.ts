@@ -16,6 +16,7 @@ export const tagMeta: ComponentMeta = {
     { name: "variant", type: '"soft" | "filled"', default: '"soft"', description: "填充方式", figmaProp: "variant" },
     { name: "color", type: '"default" | "accent" | "black" | "white" | "danger" | "yellow" | "blue" | "purple" | "pink" | "orange" | "teal" | "lime" | "orchid"', default: '"default"', description: "颜色（filled 无 default/black，soft 无 white）", figmaProp: "color" },
     { name: "size", type: '"xs" | "sm" | "md"', default: '"sm"', description: "高度 18 / 26 / 32px", figmaProp: "size" },
+    { name: "shape", type: '"rounded" | "pill"', default: '"rounded"', description: "rounded：按尺寸 4 / 6px 圆角；pill：全圆角胶囊（营销场景，Figma 待补变体）" },
     { name: "startIcon", type: "ReactNode", description: "左侧图标", figmaProp: "showStartIcon" },
     { name: "onClose / closeIcon", type: "() => void / ReactNode", description: "关闭按钮", figmaProp: "showCloseIcon" },
   ],

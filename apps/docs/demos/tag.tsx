@@ -47,6 +47,22 @@ export const tagDocs: ComponentDocs = {
       ),
     },
     {
+      id: "pill",
+      title: "全圆角（pill）",
+      description: "shape=\"pill\"：全圆角胶囊，用于营销场景（如 Pricing 卡片的活动折扣标签）。",
+      code: `<Tag size="xs" shape="pill" variant="filled" color="yellow">Save 37%</Tag>\n<Tag size="sm" shape="pill" color="accent">Relax Unlimited</Tag>`,
+      render: () => (
+        <>
+          <Tag size="xs" shape="pill" variant="filled" color="yellow">
+            Save 37%
+          </Tag>
+          <Tag size="sm" shape="pill" color="accent">
+            Relax Unlimited
+          </Tag>
+        </>
+      ),
+    },
+    {
       id: "sizes",
       title: "尺寸",
       description: "xs 18px / sm 26px（默认）/ md 32px。",

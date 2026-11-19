@@ -14,10 +14,12 @@ export const tagStyles = tv({
   },
   variants: {
     size: {
-      xs: { base: "h-[18px] rounded-sm typo-body-10-500", icon: "size-[11px]", close: "size-[11px] [&>svg]:size-[11px]" },
-      sm: { base: "h-[26px] rounded-md typo-body-12-500", icon: "size-[14px]", close: "size-[14px] [&>svg]:size-[14px]" },
-      md: { base: "h-8 rounded-md typo-body-12-500", icon: "size-[14px]", close: "size-[14px] [&>svg]:size-[14px]" },
+      xs: { base: "h-[18px] typo-body-10-500", icon: "size-[11px]", close: "size-[11px] [&>svg]:size-[11px]" },
+      sm: { base: "h-[26px] typo-body-12-500", icon: "size-[14px]", close: "size-[14px] [&>svg]:size-[14px]" },
+      md: { base: "h-8 typo-body-12-500", icon: "size-[14px]", close: "size-[14px] [&>svg]:size-[14px]" },
     },
+    /** rounded：按尺寸 4 / 6 / 6px 圆角（Figma Tag 组件集）；pill：全圆角胶囊（Pricing 卡片等营销场景） */
+    shape: { rounded: {}, pill: { base: "rounded-full" } },
     variant: { filled: {}, soft: {} },
     color: {
       default: {}, accent: {}, black: {}, white: {}, danger: {}, yellow: {}, blue: {},
@@ -25,6 +27,9 @@ export const tagStyles = tv({
     },
   },
   compoundVariants: [
+    // ── 圆角（未装 tailwind-merge，圆角只在这里按尺寸 × 形状给出，避免类名冲突） ──
+    { shape: "rounded", size: "xs", class: { base: "rounded-sm" } },
+    { shape: "rounded", size: ["sm", "md"], class: { base: "rounded-md" } },
     // ── filled ──
     { variant: "filled", color: "accent", class: { base: "bg-accent text-foreground-inverse" } },
     { variant: "filled", color: "white", class: { base: "bg-extended-white text-foreground-inverse" } },
@@ -51,13 +56,14 @@ export const tagStyles = tv({
     { variant: "soft", color: "lime", class: { base: "bg-extended-lime-soft text-extended-lime-soft-foreground" } },
     { variant: "soft", color: "orchid", class: { base: "bg-extended-orchid-soft text-extended-orchid-soft-foreground" } },
   ],
-  defaultVariants: { size: "sm", variant: "soft", color: "default" },
+  defaultVariants: { size: "sm", variant: "soft", color: "default", shape: "rounded" },
 });
 
 type TagStyleProps = VariantProps<typeof tagStyles>;
 export type TagSize = NonNullable<TagStyleProps["size"]>;
 export type TagVariant = NonNullable<TagStyleProps["variant"]>;
 export type TagColor = NonNullable<TagStyleProps["color"]>;
+export type TagShape = NonNullable<TagStyleProps["shape"]>;
 
 /** Figma 中存在的 variant × color 组合（filled 没有 default / black；soft 没有 white）。 */
 export type TagTone =
@@ -68,6 +74,8 @@ export type TagProps = Omit<HTMLAttributes<HTMLSpanElement>, "color" | "classNam
   TagTone & {
     /** 尺寸：xs 18 / sm 26 / md 32（px 高）。默认 sm。 */
     size?: TagSize;
+    /** 形状：rounded（默认，按尺寸 4 / 6px 圆角）或 pill（全圆角胶囊）。 */
+    shape?: TagShape;
     /** 左侧图标（Figma `showStartIcon`），尺寸自动为 11 / 14 / 14px。 */
     startIcon?: ReactNode;
     /** 传入后显示关闭按钮（Figma `showCloseIcon`）。 */
@@ -86,8 +94,8 @@ export type TagProps = Omit<HTMLAttributes<HTMLSpanElement>, "color" | "classNam
  * <Tag size="xs" color="accent">NEW</Tag>
  * <Tag variant="filled" color="purple" startIcon={<CrownLineIcon />}>Pro</Tag>
  */
-export function Tag({ size, variant, color, startIcon, onClose, closeIcon, closeLabel = "Remove", className, children, ...rest }: TagProps) {
-  const s = tagStyles({ size, variant, color });
+export function Tag({ size, shape, variant, color, startIcon, onClose, closeIcon, closeLabel = "Remove", className, children, ...rest }: TagProps) {
+  const s = tagStyles({ size, shape, variant, color });
   return (
     <span {...rest} className={s.base({ className })}>
       {startIcon ? <span className={s.icon()}>{startIcon}</span> : null}
