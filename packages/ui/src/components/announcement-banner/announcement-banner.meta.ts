@@ -13,12 +13,12 @@ export const announcementBannerMeta: ComponentMeta = {
     dont: ["不要同时显示两条 Banner。", "不要用它显示错误或系统状态，那类信息用 Alert / Toast。"],
   },
   props: [
-    { name: "children", type: "ReactNode", description: "公告文案（≥768px Body/16-500，移动端 Body/14-500）", figmaProp: "message" },
+    { name: "children", type: "ReactNode", description: "公告文案（横幅宽度 ≥768px 时 Body/16-500，更窄时 Body/14-500；按横幅自身宽度响应）", figmaProp: "message" },
     { name: "actionLabel", type: "string", description: "行动按钮文字；不传则不显示按钮", figmaProp: "showAction" },
     { name: "actionIcon", type: "ReactNode", description: "按钮文字后的图标（如 `<ArrowRightSmallLineIcon size={16} />`），hover 时右移（Figma 待补）" },
     { name: "href / onAction", type: "string / () => void", description: "按钮跳转地址或回调" },
     { name: "onDismiss", type: "() => void", description: "关闭回调；不传则不显示关闭按钮", figmaProp: "dismissible" },
-    { name: "accessory", type: "ReactNode", description: "文案与按钮之间的附加信息（如倒计时），仅 ≥768px 显示" },
+    { name: "accessory", type: "ReactNode", description: "文案与按钮之间的附加信息（如倒计时），仅横幅宽度 ≥768px 时显示" },
     { name: "tone", type: '"accent" | "dark"', default: '"accent"', description: "accent = Figma 品牌绿；dark = 深色底（Figma 待补）" },
   ],
   examples: [

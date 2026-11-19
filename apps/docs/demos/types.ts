@@ -8,6 +8,8 @@ export interface Example {
   render: () => ReactNode;
   /** 预览区是否居中 */
   center?: boolean;
+  /** 预览区去掉左右内边距，组件铺满预览区宽度（通栏组件，如公告横幅） */
+  fullBleed?: boolean;
 }
 
 export interface ComponentDocs {

@@ -535,12 +535,12 @@ Figma：[AnnouncementBanner / 14127:7953](https://www.figma.com/design/72yiL7Snl
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `children` | `ReactNode` | — | 公告文案（≥768px Body/16-500，移动端 Body/14-500） | message |
+| `children` | `ReactNode` | — | 公告文案（横幅宽度 ≥768px 时 Body/16-500，更窄时 Body/14-500；按横幅自身宽度响应） | message |
 | `actionLabel` | `string` | — | 行动按钮文字；不传则不显示按钮 | showAction |
 | `actionIcon` | `ReactNode` | — | 按钮文字后的图标（如 `<ArrowRightSmallLineIcon size={16} />`），hover 时右移（Figma 待补） | — |
 | `href / onAction` | `string / () => void` | — | 按钮跳转地址或回调 | — |
 | `onDismiss` | `() => void` | — | 关闭回调；不传则不显示关闭按钮 | dismissible |
-| `accessory` | `ReactNode` | — | 文案与按钮之间的附加信息（如倒计时），仅 ≥768px 显示 | — |
+| `accessory` | `ReactNode` | — | 文案与按钮之间的附加信息（如倒计时），仅横幅宽度 ≥768px 时显示 | — |
 | `tone` | `"accent" \| "dark"` | `"accent"` | accent = Figma 品牌绿；dark = 深色底（Figma 待补） | — |
 
 **产品公告**

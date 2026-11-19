@@ -42,7 +42,8 @@ function HeaderActions({ slug, figmaUrl }: { slug: string; figmaUrl: string }) {
 
 export function ComponentDoc({ slug }: { slug: string }) {
   const item = allItems.find((i) => i.slug === slug)!;
-  const meta = componentMetas.find((m) => m.name.toLowerCase() === slug);
+  // slug 是 kebab-case（announcement-banner），meta.name 是 PascalCase（AnnouncementBanner）：去掉连字符后比较
+  const meta = componentMetas.find((m) => m.name.toLowerCase() === slug.replace(/-/g, ""));
   const docs = componentDocs[slug];
 
   if (item.status === "planned" || !meta || !docs) {
@@ -72,7 +73,7 @@ export function ComponentDoc({ slug }: { slug: string }) {
         <section key={ex.id} className="flex flex-col gap-3">
           <H3 id={ex.id}>{ex.title}</H3>
           {ex.description ? <P>{ex.description}</P> : null}
-          <DemoBlock code={ex.code} center={ex.center ?? true}>
+          <DemoBlock code={ex.code} center={ex.center ?? true} fullBleed={ex.fullBleed}>
             {ex.render()}
           </DemoBlock>
         </section>

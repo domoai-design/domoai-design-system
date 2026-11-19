@@ -19,7 +19,7 @@ export function ComponentsOverview() {
                 <Link
                   key={item.slug}
                   href={`/components/${item.slug}`}
-                  className={`group flex flex-col rounded-3xl bg-background-secondary p-2 transition-colors hover:bg-surface ${item.status === "planned" ? "opacity-60" : ""}`}
+                  className={`group flex flex-col rounded-3xl bg-background-secondary p-2 transition-colors hover:bg-default ${item.status === "planned" ? "opacity-60" : ""}`}
                 >
                   <div className="pointer-events-none flex h-40 items-center justify-center rounded-2xl preview-canvas p-4">
                     {Preview ? <Preview /> : <span className="typo-body-12-400 text-foreground-muted">待开发</span>}

@@ -108,11 +108,8 @@ function Filled({
 
 export const uploadDocs: ComponentDocs = {
   compare: ["upload", "upload-media"],
-  preview: () => (
-    <div className="w-72">
-      <Upload media="image" onAssetsPress={() => {}} />
-    </div>
-  ),
+  // 总览卡片的预览区只有 160px 高，用 mobile 尺寸（136×136）
+  preview: () => <Upload media="image" size="mobile" onAssetsPress={() => {}} />,
   examples: [
     {
       id: "basic",
