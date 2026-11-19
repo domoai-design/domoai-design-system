@@ -25,3 +25,12 @@
     background: var(--border);
   }
 }
+
+/*
+ * 组件预览区底色（示例、Playground、组件总览卡片统一使用）。
+ * 用 surface/default（neutral/800 深灰）：与产品里承载组件的容器一致（如下拉面板），
+ * surface/inverse（40% 黑）类组件（TextArea、Upload、AudioPlayer）放在纯黑上会看不出层次。
+ */
+@utility preview-canvas {
+  background-color: var(--surface);
+}

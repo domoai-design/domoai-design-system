@@ -55,7 +55,7 @@ function Playground() {
   const code = `import { FormField, ${type === "Input" ? "Input" : type === "Textarea" ? "TextArea" : "Radio, RadioGroup"} } from "@domoai/ui";\n\n<FormField label="Label"${props}>\n${CONTROL_CODE[type]}\n</FormField>`;
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background xl:flex-row">
+      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
         <div className="flex min-h-56 flex-1 items-center justify-center p-10">
           <FormField
             key={`${type}-${orientation}`}

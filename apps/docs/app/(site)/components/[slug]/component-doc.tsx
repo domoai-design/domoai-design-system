@@ -50,7 +50,7 @@ export function ComponentDoc({ slug }: { slug: string }) {
       <>
         <PageHeader title={`${item.name} ${item.zh}`} description="待开发 · Phase 2" actions={<HeaderActions slug={slug} figmaUrl={FIGMA_FILE} />} />
         <div className="rounded-3xl bg-background-secondary p-2">
-          <div className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl bg-background p-10 text-center">
+          <div className="flex min-h-56 flex-col items-center justify-center gap-2 rounded-2xl preview-canvas p-10 text-center">
             <span className="typo-heading-18-500 text-foreground">这个组件会在 Phase 2 实现</span>
             <span className="typo-body-14-400 text-foreground-tertiary">对应 Figma 页面「{item.figmaPage}」</span>
           </div>

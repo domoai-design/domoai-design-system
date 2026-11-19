@@ -57,7 +57,7 @@ export function IconsDoc() {
       <div className="flex flex-wrap gap-3">
         {(["full", "icon"] as const).map((v) => (
           <div key={v} className="flex min-w-56 flex-col items-center gap-4 rounded-3xl bg-background-secondary p-2">
-            <div className="flex h-32 w-full items-center justify-center rounded-2xl bg-background">
+            <div className="flex h-32 w-full items-center justify-center rounded-2xl preview-canvas">
               <DomoAILogo variant={v} height={v === "full" ? 36 : 40} />
             </div>
             <span className="pb-2 typo-code-12-400 text-foreground-tertiary">variant=&quot;{v}&quot;</span>

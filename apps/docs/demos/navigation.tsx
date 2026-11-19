@@ -158,7 +158,7 @@ function Playground() {
   const code = `<SidebarNavigation\n  isExpanded={${isExpanded}}\n  onExpandedChange={setExpanded}\n  primaryArea={…}\n  secondaryArea={…}\n  footer={<SidebarAvatar${isSignedIn ? ' src={user.avatar} name="Yiiona" onPress={openAccountMenu}' : " isSignedIn={false} onSignIn={signIn}"} />}\n/>`;
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background xl:flex-row">
+      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
         <div className="flex flex-1 justify-center p-6">
           <SidebarDemo key={`${expand}-${signed}`} defaultExpanded={isExpanded} isSignedIn={isSignedIn} height="h-[640px]" />
         </div>

@@ -56,7 +56,7 @@ function Playground() {
     );
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl bg-background xl:flex-row">
+      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
         <div className="flex min-h-56 flex-1 items-center justify-center p-10">{preview}</div>
         <div className="absolute top-3 right-3 z-10">
           <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
