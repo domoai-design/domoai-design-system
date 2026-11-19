@@ -26,6 +26,11 @@ export interface Fixture {
   height: number;
   /** 组件集自身的底色（Figma 截图里会带上），渲染页用同样的底色 */
   background: string;
+  /**
+   * 已知差异：代码有意与当前 Figma 不同（例如设计评审后以代码为准、Figma 尚未同步）。
+   * 设置后该用例不计入失败，报告中单独列出并显示原因；Figma 同步后删除此字段。
+   */
+  knownDifference?: string;
   cells: Cell[];
 }
 

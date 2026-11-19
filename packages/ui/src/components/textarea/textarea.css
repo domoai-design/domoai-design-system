@@ -1,0 +1,197 @@
+/*
+ * TextArea — Figma: TextArea 页 / TextArea 组件集 #664:1274（default / speech × default / focus × hasValue）
+ * 基于 HeroUI v3 TextField + TextArea。外框（.domo-textarea__box）承担底色、圆角、聚焦描边；
+ * 内部原生 textarea 去掉 HeroUI 的边框、底色、内边距。Figma 未设计 hover / error / disabled，
+ * hover 不改变外观，error 与 disabled 沿用 Input 的规则。
+ */
+@layer components {
+  .textfield.domo-textarea {
+    gap: 4px; /* space/4 */
+  }
+
+  .domo-textarea__box {
+    display: flex;
+    flex-direction: column;
+    gap: 8px; /* space/8 */
+    padding: 12px; /* space/12 */
+    width: 100%;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface-inverse);
+    cursor: text;
+    /* Figma 聚焦描边 INSIDE 1.5px（border/default） */
+    outline: var(--primitive-border-width-md) solid transparent;
+    outline-offset: calc(var(--primitive-border-width-md) * -1);
+
+    &:has(.domo-textarea__input:focus) {
+      outline-color: var(--border);
+    }
+  }
+  .textfield.domo-textarea[data-invalid="true"] .domo-textarea__box {
+    outline-color: var(--danger-border);
+  }
+
+  /* ── 头部 ── */
+  .domo-textarea__header {
+    display: flex;
+    align-items: center;
+    gap: 4px; /* space/4 */
+    flex-shrink: 0;
+    min-width: 0;
+    cursor: text;
+  }
+  .domo-textarea__title-group {
+    display: flex;
+    align-items: center;
+    gap: 2px; /* space/2 */
+    min-width: 0;
+  }
+  .label.domo-textarea__title {
+    color: var(--foreground);
+    @apply typo-body-14-700;
+  }
+  .textfield.domo-textarea[data-invalid="true"] .label.domo-textarea__title {
+    color: var(--foreground);
+  }
+  .textfield.domo-textarea[data-disabled="true"] .label.domo-textarea__title {
+    opacity: 1; /* 透明度由外层统一处理，避免叠加 */
+  }
+  .domo-textarea__required {
+    color: var(--danger-soft-foreground);
+    @apply typo-body-14-700;
+  }
+  .domo-textarea__tip {
+    display: inline-flex;
+    color: var(--foreground-secondary);
+    cursor: help;
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+  .domo-textarea__header-end {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px; /* space/8 */
+    min-width: 0;
+  }
+
+  /* ── 输入区 ── */
+  .textarea.domo-textarea__input {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+    resize: none;
+    color: var(--foreground);
+    @apply typo-body-14-400;
+    &::placeholder {
+      color: var(--foreground-muted);
+    }
+    @media (hover: hover) {
+      &:hover:not(:focus):not(:focus-visible),
+      &[data-hovered="true"]:not([data-focused="true"]):not([data-focus-visible="true"]) {
+        background: transparent;
+        border-color: transparent;
+      }
+    }
+    &:focus,
+    &[data-focused="true"],
+    &[data-invalid="true"] {
+      background: transparent;
+      box-shadow: none;
+      outline: none;
+    }
+    &:disabled,
+    &[data-disabled="true"],
+    &[aria-disabled="true"] {
+      opacity: 1;
+    }
+  }
+
+  /* ── 底部栏 ── */
+  .domo-textarea__footer {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* space/8 */
+    height: 28px;
+    flex-shrink: 0;
+    cursor: text;
+  }
+  .domo-textarea__counter {
+    flex: 1 1 0;
+    min-width: 0;
+    color: var(--foreground-muted);
+    @apply typo-code-12-400;
+  }
+  .domo-textarea__resizer {
+    display: flex;
+    align-self: stretch;
+    align-items: flex-end;
+    width: 8px;
+    flex-shrink: 0;
+    color: var(--foreground-tertiary);
+    cursor: ns-resize;
+    touch-action: none;
+    & svg {
+      width: 8px;
+      height: 8px;
+    }
+  }
+
+  .domo-textarea__error {
+    padding: 0;
+    color: var(--danger-soft-foreground);
+    @apply typo-body-12-400;
+  }
+
+  .textfield.domo-textarea[data-disabled="true"] {
+    opacity: var(--disabled-opacity);
+    .domo-textarea__box {
+      cursor: var(--cursor-disabled);
+    }
+  }
+
+  /* 头部文字按钮（Figma「Tutorial」：ghost、24px 高、左右 8、图标 14px） */
+  .domo-textarea-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px; /* space/4 */
+    height: 24px;
+    padding-inline: 8px; /* space/8 */
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+    color: var(--foreground);
+    cursor: var(--cursor-interactive);
+    outline: none;
+    transition: background-color 150ms var(--ease-smooth);
+    @apply typo-body-12-500;
+    & svg {
+      width: 14px;
+      height: 14px;
+      flex-shrink: 0;
+      color: var(--foreground-secondary);
+    }
+    @media (hover: hover) {
+      &[data-hovered] {
+        background-color: var(--default-hover);
+      }
+    }
+    &[data-pressed] {
+      background-color: var(--default-hover);
+    }
+    &[data-focus-visible] {
+      @apply focus-ring;
+    }
+    &[data-disabled] {
+      cursor: var(--cursor-disabled);
+      opacity: var(--disabled-opacity);
+    }
+  }
+}

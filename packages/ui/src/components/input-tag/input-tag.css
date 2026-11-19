@@ -1,0 +1,169 @@
+/*
+ * InputTag — Figma: InputTag 页 / InputTag 组件集 #1509:1654（filled / subtle × default / focus / disabled / error）
+ * 标签项 — .SelectionItem #1508:2140（default / hover / disabled）
+ * 基于 react-aria-components TagGroup + Input。Figma 未设计 hover 态，因此输入框 hover 不改变外观。
+ */
+@layer components {
+  .domo-input-tag {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; /* space/4 */
+    width: 100%;
+  }
+
+  .domo-input-tag__field {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* space/8 */
+    min-height: 44px;
+    /* Figma：上下 12（只有占位文字时）/ 标签 28px 高时居中即上下 8；左 8、右 12 */
+    padding: 8px 12px 8px 8px;
+    border-radius: var(--radius-lg);
+    background-color: var(--input-tag-bg);
+    cursor: text;
+    /* Figma 描边 INSIDE 1.5px */
+    outline: var(--primitive-border-width-md) solid transparent;
+    outline-offset: calc(var(--primitive-border-width-md) * -1);
+
+    &:focus-within {
+      outline-color: var(--focus);
+    }
+  }
+  .domo-input-tag__field--filled { --input-tag-bg: var(--surface-tertiary); }
+  .domo-input-tag__field--subtle { --input-tag-bg: var(--surface-inverse); }
+  .domo-input-tag[data-invalid] .domo-input-tag__field {
+    outline-color: var(--danger-border);
+  }
+
+  /* 标签插槽：换行排列，行列间距 4 */
+  .domo-input-tag__slot {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px; /* space/4 */
+    min-width: 0;
+  }
+  .domo-input-tag__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px; /* space/4 */
+    max-width: 100%;
+    outline: none;
+    /* 没有标签时不占位，避免占位文字被 gap 推开 */
+    &:not(:has(.domo-selection-item)) {
+      display: none;
+    }
+  }
+  .domo-input-tag__input {
+    flex: 1 1 60px;
+    min-width: 60px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    outline: none;
+    color: var(--foreground);
+    @apply typo-body-14-400;
+    &::placeholder {
+      color: var(--foreground-muted);
+    }
+    &:disabled {
+      cursor: var(--cursor-disabled);
+    }
+  }
+  .domo-input-tag__counter {
+    flex-shrink: 0;
+    white-space: nowrap;
+    color: var(--foreground-tertiary);
+    @apply typo-code-12-400;
+  }
+  .domo-input-tag__end {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: var(--foreground-tertiary);
+    & svg {
+      width: 18px;
+      height: 18px;
+    }
+  }
+  /* 聚焦（Figma state=focus）：计数 foreground/muted，右侧图标 foreground/default */
+  .domo-input-tag__field:focus-within {
+    .domo-input-tag__counter { color: var(--foreground-muted); }
+    .domo-input-tag__end { color: var(--foreground); }
+  }
+
+  .domo-input-tag__help {
+    color: var(--foreground-tertiary);
+    @apply typo-body-12-400;
+  }
+  .domo-input-tag__error {
+    color: var(--danger-soft-foreground);
+    @apply typo-body-12-400;
+  }
+
+  /* 禁用（Figma：整体 50%，计数 / 图标 / 辅助说明改为 foreground/default） */
+  .domo-input-tag[data-disabled] {
+    opacity: var(--disabled-opacity);
+    .domo-input-tag__field { cursor: var(--cursor-disabled); }
+    .domo-input-tag__counter,
+    .domo-input-tag__end,
+    .domo-input-tag__help {
+      color: var(--foreground);
+    }
+    /* 标签本身不再叠加禁用透明度 */
+    .domo-selection-item[data-disabled] { opacity: 1; }
+  }
+
+  /* ── .SelectionItem ── */
+  .domo-selection-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px; /* space/2 */
+    height: 28px;
+    padding-inline: 8px; /* space/8 */
+    border-radius: var(--radius-full);
+    background-color: var(--default);
+    color: var(--foreground);
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    transition: background-color 100ms var(--ease-smooth);
+    @apply typo-body-14-500;
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered] {
+        background-color: var(--default-hover);
+      }
+    }
+    &[data-focus-visible] {
+      @apply focus-ring;
+    }
+    &[data-disabled] {
+      opacity: var(--disabled-opacity);
+      @media (hover: hover) {
+        &:hover { background-color: var(--default); }
+      }
+    }
+  }
+  .domo-selection-item__remove {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    padding: 0;
+    color: var(--foreground);
+    cursor: var(--cursor-interactive);
+    outline: none;
+    & svg {
+      width: 16px;
+      height: 16px;
+    }
+    &[data-disabled] {
+      cursor: var(--cursor-disabled);
+    }
+  }
+}

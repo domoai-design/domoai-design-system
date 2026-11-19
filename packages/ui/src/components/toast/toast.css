@@ -1,0 +1,96 @@
+/*
+ * Toast — Figma: Toast 页 #664:4858 / Toast 组件集 #664:4866
+ * 在 HeroUI `.toast-region` / `.toast` 上覆盖：Figma 是宽度随内容的横向排版（HeroUI 默认为撑满 460px 的网格），
+ * 堆叠、进出场动画、自动消失等仍沿用 HeroUI。
+ * 选择器统一写成 `.toast.domo-toast…`，保证优先级高于 HeroUI 默认样式。
+ */
+@layer components {
+  /* ── 区域 ─────────────────────────────────────────────── */
+  /* container 模式：相对指定容器绝对定位（文档示例、视觉比对） */
+  .toast-region.domo-toast-region--contained {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    min-width: 0;
+    translate: none;
+    transform: none;
+    z-index: auto;
+  }
+
+  /* ── 单条 Toast ───────────────────────────────────────── */
+  .toast.domo-toast {
+    display: flex;
+    align-items: center;
+    gap: 8px; /* space/8 */
+    width: max-content;
+    max-width: 100%;
+    min-height: 64px;
+    padding: 12px 20px; /* Figma 高 64、左右 space/20，内容垂直居中 */
+    margin-inline: auto; /* 宽度随内容，在区域内居中 */
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    /* Figma 描边为 INSIDE 1px border/secondary，用 inset 阴影实现，不影响尺寸 */
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-200);
+  }
+  .toast.domo-toast[data-placement$="start"] { margin-inline: 0 auto; }
+  .toast.domo-toast[data-placement$="end"] { margin-inline: auto 0; }
+
+  /* 左侧 20px 色块图标；与文字间距 12 = gap 8 + 4 */
+  .toast.domo-toast .toast__indicator {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    margin-inline-end: 4px;
+    border-radius: var(--radius-md);
+    color: var(--foreground-inverse);
+  }
+
+  .toast.domo-toast .toast__content {
+    flex: 0 1 auto;
+    min-width: 0;
+    align-self: center;
+  }
+
+  .toast.domo-toast .toast__title {
+    @apply typo-body-14-500;
+    color: var(--foreground);
+  }
+
+  .toast.domo-toast .toast__description {
+    @apply typo-body-14-400;
+    color: var(--foreground-muted);
+  }
+
+  .toast.domo-toast .button {
+    flex-shrink: 0;
+  }
+
+  /* 关闭按钮：Figma 为 ghost xs 纯图标、50% 透明度；悬停时恢复不透明 */
+  .toast.domo-toast .domo-toast__close {
+    opacity: var(--disabled-opacity);
+    transition: opacity 150ms;
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        opacity: 1;
+      }
+    }
+    &[data-focus-visible="true"] {
+      opacity: 1;
+    }
+  }
+
+  /* ── 类型 ─────────────────────────────────────────────── */
+  .toast.domo-toast--success .toast__indicator { background-color: var(--accent); }
+  .toast.domo-toast--success .toast__title { color: var(--accent-soft-foreground); }
+
+  .toast.domo-toast--failed .toast__indicator { background-color: var(--danger); }
+  .toast.domo-toast--failed .toast__title { color: var(--danger-soft-foreground); }
+
+  .toast.domo-toast--tips .toast__indicator { background-color: var(--extended-white); }
+  .toast.domo-toast--tips .toast__title { color: var(--foreground); }
+}

@@ -1,0 +1,51 @@
+/*
+ * Alert — Figma: Alert 页 / Alert 组件集 #1954:8179
+ * 在 HeroUI `.alert` 上覆盖：去掉阴影与大圆角，改为 Figma 的紧凑提示条。
+ * 选择器统一写成 `.alert.domo-alert…`，保证优先级高于 HeroUI 默认样式。
+ */
+@layer components {
+  .alert.domo-alert {
+    align-items: center;
+    gap: 8px; /* space/8 */
+    padding: 8px 12px; /* space/8 · space/12 */
+    border-radius: var(--radius-md);
+    box-shadow: none;
+  }
+
+  .alert.domo-alert .alert__indicator {
+    padding: 0;
+    /* 图标 14px（Figma TipsFill 实例），颜色由类型决定 */
+    & svg {
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .alert.domo-alert .alert__content {
+    min-width: 0;
+  }
+
+  .alert.domo-alert .alert__description {
+    @apply typo-body-12-400;
+    color: inherit;
+  }
+
+  /* ── 类型 ─────────────────────────────────────────────── */
+  .alert.domo-alert--warning {
+    background-color: var(--warning-soft);
+    color: var(--warning-soft-foreground);
+
+    & .alert__indicator {
+      color: var(--warning);
+    }
+  }
+
+  .alert.domo-alert--tip {
+    background-color: var(--default);
+    color: var(--foreground);
+
+    & .alert__indicator {
+      color: var(--foreground);
+    }
+  }
+}

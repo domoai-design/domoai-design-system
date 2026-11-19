@@ -9,14 +9,19 @@
 | [Input](#input) | 单行文本输入。3 种外观，支持左右图标、右侧文字操作（如获取验证码）、辅助说明与错误提示。 | [Input](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=663-13773) |
 | [Dropdown](#dropdown) | 点击触发器后弹出的选项菜单。菜单项支持图标 / 缩略图、标题、标签、描述和右侧内容，可单选 / 多选。 | [Dropdown](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-3225) |
 | [Tag](#tag) | 状态、分类或标记的小标签。filled / soft 两种填充 × 13 种颜色 × 3 个尺寸。 | [Tag](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=444-3189) |
-| [Switch](#switch) | 两种状态之间立即切换的开关（如月付 / 年付）。 | [Switch](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-6258) |
-| [Slider](#slider) | 在几个固定档位之间拖动选择（如 Pro 套餐的 8,000 / 16,000 / 24,000 Credits）。 | [Slider](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116703) |
+| [Switch](#switch) | 两种状态之间立即切换的开关（如月付 / 年付）。sm / md / lg 三个尺寸；开为 accent 轨道，关为白 10% 轨道，禁用 50%。 | [Switch](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-6258) |
+| [Slider](#slider) | 滑块。`Slider` 支持分档（marks，如 Pricing 的 8,000 / 16,000 / 24,000 Credits）和连续数值；`TickSlider` 是带刻度的速度滑块（Speed 1.0x）；`SliderHandle` 是拖拽手柄条。 | [Slider](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116676) |
 | [Stepper](#stepper) | 用减号 / 加号调整一个整数（如团队席位数）。 | [（待补）Pricing / Team 卡片 UploadPlan](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14208-80834) |
 | [PricingButton](#pricingbutton) | 价格卡里的购买按钮（Get Pro / Current）。44px 高、12px 圆角。 | [Pricing](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=3508-32930) |
-| [SelectionGroup](#selectiongroup) | 一组互斥选项的分段控件，选中项为白色胶囊（如 Monthly / Yearly、Basic / Standard / Pro / Team）。 | [SelectionGroup](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14192-21950) |
+| [SelectionGroup](#selectiongroup) | 一组选项，四种形态对应 Figma `type`：segmentedOption 分段胶囊（Monthly / Yearly）、selectableCard 平分宽度的卡片（Agent 面板的 Ratio / Resolution / Audio）、radio 单选、checkbox 多选。 | [Radio](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=683-1175) |
 | [Accordion](#accordion) | 卡片式折叠问答列表（FAQ）。点击问题展开答案，默认一次只展开一项。 | [FAQ](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=13570-37090) |
-| [Modal](#modal) | 居中弹出的对话框：半透明遮罩 + 毛玻璃面板。面板内容由业务自行排版（如站内通知弹窗）。 | [Modal](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14194-67339) |
-| [AnnouncementBanner](#announcementbanner) | 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。 | [AnnouncementBanner](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14195-67379) |
+| [Modal](#modal) | 居中弹出的对话框：遮罩 + surface 面板。4 种类型（default 确认 / secondary 欢迎插画 / tertiary 带分割线的业务面板 / tutorial 教程），内容用 ModalHeader、ModalBody、ModalFooter、ModalImage、ModalChecklist 组合。 | [Modal](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=692-2182) |
+| [AnnouncementBanner](#announcementbanner) | 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。 | [AnnouncementBanner](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=14127-7953) |
+| [TextArea](#textarea) | 多行文本输入（如生成提示词）。带标题、必填星号、帮助图标、头部操作、底部插槽、字数统计与拖动缩放；speech 变体用于配音段落。 | [TextArea](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-1274) |
+| [InputTag](#inputtag) | 标签输入框：输入文字后回车生成标签，空输入时 Backspace 删除最后一个，点击 × 删除。支持数量上限计数、右侧图标、辅助说明与错误提示。 | [InputTag](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1509-1654) |
+| [Toast](#toast) | 操作结果的即时反馈，自动消失。在应用根部渲染一次 `<ToastProvider />`，之后在任意位置调用 `toast.success / failed / tips(...)`。基于 HeroUI Toast 队列：最多同时显示 3 条，悬停暂停计时。 | [Toast](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-4866) |
+| [Alert](#alert) | 页面内的静态提示条：图标 + 一段说明文字。`warning` 用于限制 / 风险提醒，`tip` 用于中性补充说明。 | [Alert](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1954-8179) |
+| [Skeleton](#skeleton) | 内容加载占位。基础 `Skeleton` 色块 + 4 个预设组合：SkeletonCard、SkeletonTextContent、SkeletonUserProfile、SkeletonListItems。默认带扫光动画。 | [Skeleton](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=11063-228333) |
 
 ## Button
 
@@ -195,7 +200,7 @@ Figma：[Tag / 444:3189](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/Dom
 
 ## Switch
 
-两种状态之间立即切换的开关（如月付 / 年付）。
+两种状态之间立即切换的开关（如月付 / 年付）。sm / md / lg 三个尺寸；开为 accent 轨道，关为白 10% 轨道，禁用 50%。
 
 Figma：[Switch / 1347:6258](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1347-6258)
 
@@ -211,7 +216,7 @@ Figma：[Switch / 1347:6258](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | 40×24 / 48×28 / 56×32px | size |
+| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | 轨道 40×24 / 48×28 / 56×32px，滑块 16 / 20 / 24px | size |
 | `isSelected` | `boolean` | — | 受控：是否打开 | isSelected |
 | `defaultSelected` | `boolean` | — | 非受控初始值 | — |
 | `onChange` | `(isSelected: boolean) => void` | — | 切换回调 | — |
@@ -223,32 +228,66 @@ Figma：[Switch / 1347:6258](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 <Switch aria-label="Yearly billing" isSelected={yearly} onChange={setYearly} />
 ```
 
+**尺寸**
+
+```tsx
+<Switch aria-label="Auto upscale" size="lg" defaultSelected />
+```
+
 ## Slider
 
-在几个固定档位之间拖动选择（如 Pro 套餐的 8,000 / 16,000 / 24,000 Credits）。
+滑块。`Slider` 支持分档（marks，如 Pricing 的 8,000 / 16,000 / 24,000 Credits）和连续数值；`TickSlider` 是带刻度的速度滑块（Speed 1.0x）；`SliderHandle` 是拖拽手柄条。
 
-Figma：[Slider / 7464:116703](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116703)
+Figma：[Slider / 7464:116676](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7464-116676)
 
 **何时使用**
 
-- 档位不多（2–6 个）、需要直观对比大小时使用。
-- 选中档位的标签可以带图标（`activeIcon`）。
+- 档位不多（2–6 个）、需要直观对比大小时，用 `Slider` 的 `marks`；选中档位的标签可以带图标（`activeIcon`）。
+- 音量、进度等连续数值用不传 `marks` 的 `Slider`（`minValue` / `maxValue` / `step`）。
+- 速度、强度这类有固定步长的小范围数值用 `TickSlider`，右侧实时显示数值（`formatValue`）。
+- 可拖拽调整尺寸的分隔条、抽屉抓手用 `SliderHandle`（只有外观，拖动逻辑自己处理）。
 
 **不要**
 
-- 连续数值（音量、速度）请等连续型 Slider 变体，不要用分档模拟。
+- 不要用 className 改轨道 / 手柄颜色和尺寸。
+- `TickSlider` 的刻度数 = (max - min) / step + 1，超过 20 根会显得拥挤，此时改用连续 `Slider`。
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `marks` | `{ label: ReactNode; activeIcon?: ReactNode }[]` | — | 档位与下方标签 | — |
-| `value` | `number` | — | 当前档位序号（受控，从 0 开始） | — |
-| `onChange` | `(index: number) => void` | — | 切换档位 | — |
-| `aria-label` | `string` | — | 无障碍名称（必填） | — |
+| `marks` | `{ label: ReactNode; activeIcon?: ReactNode }[]` | — | Slider：分档模式的档位与标签；不传为连续滑块 | — |
+| `value / defaultValue` | `number` | — | Slider：当前值（分档模式为档位序号，从 0 开始） | — |
+| `onChange / onChangeEnd` | `(value: number) => void` | — | Slider / TickSlider：值变化 / 拖动结束 | — |
+| `minValue / maxValue / step` | `number` | `0 / 100 / 1` | Slider 连续模式的范围与步长（TickSlider 默认 0.5 / 2 / 0.1） | — |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | Slider 连续模式方向 | arrow |
+| `aria-label` | `string` | — | 无障碍名称（Slider 必填） | — |
+| `label` | `ReactNode` | — | TickSlider：左侧标题（如 Speed） | — |
+| `infoIcon` | `ReactNode \| false` | — | TickSlider：标题后的信息图标，默认 InfoCircleLine，false 隐藏 | — |
+| `formatValue` | `(value: number) => string` | `v => `${v.toFixed(1)}x`` | TickSlider：右侧数值格式 | — |
+| `arrow` | `"horizontal" \| "vertical"` | `"horizontal"` | SliderHandle：方向（120×4 / 4×120），hover 态自动处理 | arrow |
+| `isDisabled` | `boolean` | `false` | 禁用 | — |
 
 **Credits 档位**
 
 ```tsx
 <Slider aria-label="Monthly credits" marks={[{ label: "8,000" }, { label: "16,000" }, { label: "24,000" }]} value={tier} onChange={setTier} />
+```
+
+**连续数值**
+
+```tsx
+<Slider aria-label="Volume" defaultValue={50} />
+```
+
+**速度（带刻度）**
+
+```tsx
+<TickSlider label="Speed" value={speed} onChange={setSpeed} />
+```
+
+**拖拽手柄**
+
+```tsx
+<SliderHandle arrow="vertical" />
 ```
 
 ## Stepper
@@ -315,15 +354,17 @@ Figma：[Pricing / 3508:32930](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw
 
 ## SelectionGroup
 
-一组互斥选项的分段控件，选中项为白色胶囊（如 Monthly / Yearly、Basic / Standard / Pro / Team）。
+一组选项，四种形态对应 Figma `type`：segmentedOption 分段胶囊（Monthly / Yearly）、selectableCard 平分宽度的卡片（Agent 面板的 Ratio / Resolution / Audio）、radio 单选、checkbox 多选。
 
-Figma：[SelectionGroup / 14192:21950](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14192-21950)
+Figma：[Radio / 683:1175](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=683-1175)
 
 **何时使用**
 
-- 2–5 个互斥选项、切换后立即生效时使用。
-- 必须传 `aria-label` 说明这组选项是什么。
-- 移动端底部平分宽度的切换用 `variant="plain"`。
+- 2–5 个互斥选项、切换后立即生效时用 segmentedOption（宽度随内容）。
+- 选项需要撑满面板宽度、或带 24px 图标（比例、分辨率、开关项）时用 selectableCard。
+- 需要读清楚每个选项的文字、表单里的单选 / 多选用 radio / checkbox。
+- 必须传 `aria-label`，或用 `aria-labelledby` 关联可见标题（如面板里的「Ratio」）。
+- 移动端底部平分宽度的套餐切换用 `variant="plain"`。
 
 **不要**
 
@@ -333,16 +374,30 @@ Figma：[SelectionGroup / 14192:21950](https://www.figma.com/design/pOmJayvXkysQ
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `options` | `{ id: string; label: ReactNode; isDisabled?: boolean }[]` | — | 选项列表 | — |
-| `value / onChange` | `string / (value) => void` | — | 受控选中项 | — |
-| `variant` | `"filled" \| "plain"` | `"filled"` | filled 有 surface/tertiary 底；plain 无底、选项平分宽度 | type |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 选项高度 28 / 32 / 36px（plain 固定 36px） | — |
-| `aria-label` | `string` | — | 必填，读屏用 | — |
+| `type` | `"segmentedOption" \| "selectableCard" \| "radio" \| "checkbox"` | `"segmentedOption"` | 选项形态 | type |
+| `options` | `{ id; label; icon?; labelIcon?; isDisabled? }[]` | — | 选项列表。icon：分段 14px 在文字左侧 / 卡片 24px 在文字上方；labelIcon：卡片文字左侧 12px（Figma showLabelIcon） | showIcon / showLabelIcon |
+| `value / defaultValue / onChange` | `K / K[]（checkbox）` | — | 选中项（受控 / 非受控）；checkbox 为数组 | state=selected |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 仅 segmentedOption：选项高度 24 / 28 / 32px（lg 为 Body/16） | .SegmentedOption size |
+| `variant` | `"filled" \| "plain"` | `"filled"` | 仅 segmentedOption：filled 有 surface/tertiary 底；plain 无底、选项平分宽度、固定 36px | — |
+| `isDisabled` | `boolean` | `false` | 整组禁用；单个选项用 option.isDisabled | state=disabled |
+| `aria-label / aria-labelledby` | `string` | — | 读屏用的组名（二选一，必填） | — |
 
 **月付 / 年付**
 
 ```tsx
 <SelectionGroup aria-label="Billing" size="sm" value={billing} onChange={setBilling} options={[{ id: "monthly", label: "Monthly" }, { id: "yearly", label: "Yearly" }]} />
+```
+
+**Agent 面板：Ratio**
+
+```tsx
+<SelectionGroup type="selectableCard" aria-label="Ratio" value={ratio} onChange={setRatio} options={[{ id: "auto", label: "Auto", icon: <RadioAutoLineIcon /> }, { id: "3:4", label: "3:4", icon: <Ratio3x4LineIcon /> }]} />
+```
+
+**Agent 面板：Resolution / Audio**
+
+```tsx
+<SelectionGroup type="selectableCard" aria-label="Audio" value={audio} onChange={setAudio} options={[{ id: "on", label: "On" }, { id: "off", label: "Off" }]} />
 ```
 
 ## Accordion
@@ -379,29 +434,64 @@ Figma：[FAQ / 13570:37090](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/
 
 ## Modal
 
-居中弹出的对话框：半透明遮罩 + 毛玻璃面板。面板内容由业务自行排版（如站内通知弹窗）。
+居中弹出的对话框：遮罩 + surface 面板。4 种类型（default 确认 / secondary 欢迎插画 / tertiary 带分割线的业务面板 / tutorial 教程），内容用 ModalHeader、ModalBody、ModalFooter、ModalImage、ModalChecklist 组合。
 
-Figma：[Modal / 14194:67339](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14194-67339)
+Figma：[Modal / 692:2182](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=692-2182)
 
 **何时使用**
 
 - 需要用户立刻注意、或完成一个短任务时使用。
-- 必须提供关闭方式（关闭按钮 / Esc / 点遮罩）。
-- 没有可见标题时传 `aria-label`。
+- 二次确认（如停止生成）用 `type="default"`，底部两个 lg 按钮：左 outline 取消，右 primary / primary-danger 确认。
+- 欢迎、奖励类弹窗用 `secondary`（插画 + 居中文案）；带工具栏的业务面板用 `tertiary`；纯说明用 `tutorial`。
+- 必须提供关闭方式（关闭按钮 / Esc / 点遮罩）。有 `ModalHeader` 时标题自动作为对话框名称，否则传 `aria-label`。
 
 **不要**
 
 - 不要弹窗套弹窗。
 - 长表单、复杂流程用 Drawer 或独立页面。
+- 不要用 className 改面板颜色、圆角、宽度；需要新宽度先在设计系统中新增类型。
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
 | `isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态 | — |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 面板最大宽度 400 / 480 / 640px | — |
+| `type` | `"default" \| "secondary" \| "tertiary" \| "tutorial"` | — | 弹窗类型：宽度 480 / 480 / 620 / 420px、关闭按钮位置与插槽内边距。不传 = 自定义内容（旧用法） | type |
+| `isClosable` | `boolean` | `tutorial 以外为 true` | 右上角关闭按钮（ghost md CloseLine） | — |
 | `isDismissable` | `boolean` | `true` | 点遮罩关闭 | — |
-| `aria-label / aria-labelledby` | `string` | — | 对话框名称（读屏） | — |
+| `isKeyboardDismissDisabled` | `boolean` | `false` | 禁止 Esc 关闭 | — |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 仅自定义内容：面板最大宽度 400 / 480 / 640px（毛玻璃面板） | — |
+| `portalContainer` | `HTMLElement` | — | 浮层渲染容器，默认 document.body | — |
+| `ModalHeader.title / startContent / endContent` | `ReactNode` | — | 头部标题、标题后内容（信息按钮）、右侧内容 | header |
+| `ModalBody.children` | `ReactNode` | — | 内容区，过长时内部滚动 | content |
+| `ModalFooter.children` | `ReactNode` | — | 底部按钮（自动平分宽度） | footer |
+| `ModalImage.src / alt` | `string` | — | tutorial 配图（16:9、radius/md） | image |
+| `ModalChecklist.items` | `ReactNode[]` | — | tutorial 要点列表（CheckCircleFill + Body/14-400） | textArea |
 
-**基础**
+**二次确认（default）**
+
+```tsx
+<Modal type="default" isOpen={open} onOpenChange={setOpen}>
+  <ModalHeader title="Stop Generation" />
+  <ModalBody>This task is already in progress…</ModalBody>
+  <ModalFooter>
+    <Button variant="outline" size="lg" slot="close">Cancel</Button>
+    <Button variant="primary-danger" size="lg" onPress={stop}>Stop Generation</Button>
+  </ModalFooter>
+</Modal>
+```
+
+**教程（tutorial）**
+
+```tsx
+<Modal type="tutorial" isOpen={open} onOpenChange={setOpen}>
+  <ModalHeader title="Video Upload Guide" />
+  <ModalBody>
+    <ModalImage src={cover} alt="" />
+    <ModalChecklist items={["Your video should have a clear subject."]} />
+  </ModalBody>
+</Modal>
+```
+
+**自定义内容（旧用法）**
 
 ```tsx
 <Modal isOpen={open} onOpenChange={setOpen} aria-label="Notice">
@@ -413,7 +503,7 @@ Figma：[Modal / 14194:67339](https://www.figma.com/design/pOmJayvXkysQFVncy6xOf
 
 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。
 
-Figma：[AnnouncementBanner / 14195:67379](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=14195-67379)
+Figma：[AnnouncementBanner / 14127:7953](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=14127-7953)
 
 **何时使用**
 
@@ -428,13 +518,21 @@ Figma：[AnnouncementBanner / 14195:67379](https://www.figma.com/design/pOmJayvX
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `children` | `ReactNode` | — | 公告文案 | Text |
-| `actionLabel` | `string` | — | 按钮文字 | ActionButton |
+| `children` | `ReactNode` | — | 公告文案（≥768px Body/16-500，移动端 Body/14-500） | message |
+| `actionLabel` | `string` | — | 行动按钮文字；不传则不显示按钮 | showAction |
 | `actionIcon` | `ReactNode` | — | 按钮文字后的图标（如 `<ArrowRightSmallLineIcon size={16} />`），hover 时右移（Figma 待补） | — |
 | `href / onAction` | `string / () => void` | — | 按钮跳转地址或回调 | — |
-| `onDismiss` | `() => void` | — | 关闭回调；不传则不显示关闭按钮 | DismissButton |
+| `onDismiss` | `() => void` | — | 关闭回调；不传则不显示关闭按钮 | dismissible |
 | `accessory` | `ReactNode` | — | 文案与按钮之间的附加信息（如倒计时），仅 ≥768px 显示 | — |
 | `tone` | `"accent" \| "dark"` | `"accent"` | accent = Figma 品牌绿；dark = 深色底（Figma 待补） | — |
+
+**产品公告**
+
+```tsx
+<AnnouncementBanner actionLabel="Learn more" href="/lip-sync" onDismiss={hide}>
+  Video lip sync is coming soon
+</AnnouncementBanner>
+```
 
 **活动公告**
 
@@ -442,4 +540,257 @@ Figma：[AnnouncementBanner / 14195:67379](https://www.figma.com/design/pOmJayvX
 <AnnouncementBanner actionLabel="Claim Deal" actionIcon={<ArrowRightSmallLineIcon size={16} />} href="/pricing?promotion_code=BLACKFRIDAY26" onDismiss={hide}>
   Black Friday Sale: Save up to 37% on DomoAI!
 </AnnouncementBanner>
+```
+
+**仅文案（不可关闭）**
+
+```tsx
+<AnnouncementBanner>Scheduled maintenance on Nov 30, 02:00–04:00 UTC.</AnnouncementBanner>
+```
+
+## TextArea
+
+多行文本输入（如生成提示词）。带标题、必填星号、帮助图标、头部操作、底部插槽、字数统计与拖动缩放；speech 变体用于配音段落。
+
+Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-1274)
+
+**何时使用**
+
+- 提示词输入用 `default`：`title` + `headerEnd={<TextAreaAction>Tutorial</TextAreaAction>}` + `footer`（AI optimize 等）+ `maxLength`。
+- 配音分段用 `speech`：`headerStart` 放说话人选择按钮，`headerEnd` 放关闭按钮。
+- 没有 `title` 时必须传 `aria-label`。
+
+**不要**
+
+- 单行输入用 Input。
+- 不要用 className 改底色、圆角或高度；初始高度用 `height`。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"default" \| "speech"` | `"default"` | 外观；speech 没有底部栏 | variant |
+| `title` | `ReactNode` | — | 标题（可见 label），Body/14-700 | showTitle |
+| `isRequired` | `boolean` | — | 标题后显示红色 *，并设置 required | showRequired |
+| `tip` | `string` | — | 标题后的 HelpFill 帮助图标说明 | showTip |
+| `headerStart` | `ReactNode` | — | 替换标题区（speech 的说话人选择） | — |
+| `headerEnd` | `ReactNode` | — | 头部右侧操作（Tutorial / 关闭） | showTutorial |
+| `footer` | `ReactNode` | — | 底部左侧插槽（AI optimize 等），仅 default | footerSlot / showFooter |
+| `maxLength` | `number` | — | 最大字数；传入后显示「当前/最大」统计 | — |
+| `counterFormatter` | `(length, maxLength) => ReactNode` | — | 自定义字数统计文案 | — |
+| `isResizable` | `boolean` | — | 右下角缩放手柄，拖动调整高度 | — |
+| `height` | `number` | `160` | 初始高度（px） | — |
+| `placeholder` | `string` | — | 占位文字 | — |
+| `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态（Figma 未设计，沿用 Input：红色描边 + 提示） | — |
+| `isDisabled` | `boolean` | — | 禁用（整体 50% 透明度） | — |
+| `value / defaultValue / onChange` | `string / (value: string) => void` | — | 受控 / 非受控值 | hasValue |
+
+**提示词**
+
+```tsx
+<TextArea title="Prompt" isRequired tip="Describe your video" headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>} footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>} maxLength={1000} isResizable placeholder="Describe your video…" />
+```
+
+**配音段落**
+
+```tsx
+<TextArea variant="speech" aria-label="Speech" headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>} headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>} />
+```
+
+## InputTag
+
+标签输入框：输入文字后回车生成标签，空输入时 Backspace 删除最后一个，点击 × 删除。支持数量上限计数、右侧图标、辅助说明与错误提示。
+
+Figma：[InputTag / 1509:1654](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1509-1654)
+
+**何时使用**
+
+- 关键词、风格标签等「多个短文本」输入时使用。
+- 需要限制数量时传 `maxTags`，右侧会显示计数，到达上限后不能再添加。
+- 没有可见 label 时必须传 `aria-label`。
+
+**不要**
+
+- 从固定选项里多选用 SelectionGroup / Dropdown，不要用 InputTag。
+- 不要用 className 改输入框底色、圆角或高度。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"filled" \| "subtle"` | `"filled"` | 外观 | variant |
+| `value / defaultValue / onChange` | `string[] / (value: string[]) => void` | — | 受控 / 非受控标签列表 | tagSlot |
+| `placeholder` | `string` | — | 没有标签时的占位文字 | — |
+| `maxTags` | `number` | — | 最多标签数；传入后显示「当前/最大」计数 | showCounter |
+| `allowsDuplicates` | `boolean` | `false` | 是否允许重复标签 | — |
+| `endIcon` | `ReactNode` | — | 右侧 18px 图标 | showEndIcon |
+| `helpText` | `ReactNode` | — | 辅助说明 | showHelpText |
+| `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态：红色描边与提示 | state=error |
+| `isDisabled` | `boolean` | — | 禁用（整体 50% 透明度） | state=disabled |
+
+**基础**
+
+```tsx
+<InputTag aria-label="Tags" placeholder="Enter your tag" maxTags={3} helpText="Press Enter to add a tag" />
+```
+
+**初始标签**
+
+```tsx
+<InputTag aria-label="Tags" defaultValue={["cat", "neon"]} endIcon={<DownSmallLineIcon />} />
+```
+
+**错误**
+
+```tsx
+<InputTag aria-label="Tags" isInvalid errorMessage="Something went wrong, please try again." />
+```
+
+## Toast
+
+操作结果的即时反馈，自动消失。在应用根部渲染一次 `<ToastProvider />`，之后在任意位置调用 `toast.success / failed / tips(...)`。基于 HeroUI Toast 队列：最多同时显示 3 条，悬停暂停计时。
+
+Figma：[Toast / 664:4866](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-4866)
+
+**何时使用**
+
+- 在根 layout 的 `<body>` 末尾放一次 `<ToastProvider />`（client 组件），不要在每个页面重复放。
+- 操作成功用 `toast.success`，失败用 `toast.failed`，一般信息用 `toast.tips`。
+- 标题一句话说明结果，需要补充时用 `description`；最多一个 `action` 按钮（如 Retry、View）。
+- 需要用户处理的 Toast 设 `timeout: 0` 并保留关闭按钮；长任务可先 `tips` 再用 `toast.update(id, "success", …)` 原位更新。
+
+**不要**
+
+- 不要用 Toast 承载需要用户确认的关键信息，用 Modal。
+- 不要用 Toast 显示页面内常驻提示，用 Alert。
+- Figma 的 `credits` 类型属于业务类型，设计系统不提供（决策 D4）。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `toast(title, options)` | `(title: ReactNode, options?: ToastOptions) => string` | — | 弹出 tips 类型，返回 key；另有 `toast.success` / `toast.failed` / `toast.tips` / `toast.show(type, …)` | type |
+| `options.description` | `ReactNode` | — | 第二行描述（Body/14-400 foreground/muted） | showDescription |
+| `options.action` | `{ label: ReactNode; onPress: () => void \| boolean }` | — | 右侧 outline xs 按钮；点击后默认关闭，onPress 返回 false 保持打开 | showButton |
+| `options.isClosable` | `boolean` | `true` | 显示关闭按钮 | showClose |
+| `options.timeout` | `number` | `4000` | 自动消失时间（ms），0 = 不自动消失 | — |
+| `options.onClose` | `() => void` | — | 关闭后回调 | — |
+| `toast.update(key, type, title, options)` | `function` | — | 原位更新一条 Toast | — |
+| `toast.close(key) / toast.clear()` | `function` | — | 关闭一条 / 全部 | — |
+| `ToastProvider.placement` | `"top" \| "top start" \| "top end" \| "bottom" \| "bottom start" \| "bottom end"` | `"top"` | 出现位置 | — |
+| `ToastProvider.maxVisibleToasts` | `number` | `3` | 同时可见条数 | — |
+| `ToastProvider.toaster` | `Toaster` | `toast` | 使用的队列；`createToaster()` 可创建独立队列 | — |
+| `ToastProvider.container` | `HTMLElement \| null` | — | 渲染到指定容器内（局部展示用），默认固定在视口 | — |
+
+**在根 layout 放置 Provider**
+
+```tsx
+// app/layout.tsx
+import { ToastProvider } from "@domoai/ui";
+
+<body>
+  {children}
+  <ToastProvider />
+</body>
+```
+
+**成功 / 失败 / 提示**
+
+```tsx
+toast.success("Action Succeed", { description: "Your video is ready." });
+toast.failed("Action Failed", { action: { label: "Retry", onPress: retry } });
+toast.tips("This is an information");
+```
+
+**原位更新**
+
+```tsx
+const id = toast.tips("Uploading…", { timeout: 0, isClosable: false });
+await upload();
+toast.update(id, "success", "Upload complete", { timeout: 4000 });
+```
+
+## Alert
+
+页面内的静态提示条：图标 + 一段说明文字。`warning` 用于限制 / 风险提醒，`tip` 用于中性补充说明。
+
+Figma：[Alert / 1954:8179](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1954-8179)
+
+**何时使用**
+
+- 放在相关内容附近（表单、套餐卡、支付方式下方），说明限制条件或注意事项。
+- 需要用户注意但不阻断操作时用 `warning`；一般性补充说明用 `tip`。
+- 文字控制在 1–2 行，长说明放到帮助文档链接里。
+
+**不要**
+
+- 不要用 Alert 反馈操作结果（成功 / 失败），那类即时反馈用 Toast。
+- 不要用 Alert 做全站公告，用 AnnouncementBanner。
+- 不要用 className 改底色或文字颜色。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `type` | `"tip" \| "warning"` | `"warning"` | warning：warning/soft 底 + 黄色图标与文字；tip：default 灰底 + 白色图标与文字 | type |
+| `children` | `ReactNode` | — | 提示文字（Body/12-400，可换行） | — |
+| `icon` | `ReactNode \| null` | `<TipsFillIcon />` | 替换左侧 14px 图标；传 null 隐藏 | — |
+| `className` | `string` | — | 仅用于布局，默认撑满父容器宽度 | — |
+
+**警示**
+
+```tsx
+<Alert type="warning">Due to Alipay restrictions, you can only upgrade plans after the current subscription ends and is canceled.</Alert>
+```
+
+**提示**
+
+```tsx
+<Alert type="tip">Relax Mode doesn't use credits — it just takes longer.</Alert>
+```
+
+## Skeleton
+
+内容加载占位。基础 `Skeleton` 色块 + 4 个预设组合：SkeletonCard、SkeletonTextContent、SkeletonUserProfile、SkeletonListItems。默认带扫光动画。
+
+Figma：[Skeleton / 11063:228333](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=11063-228333)
+
+**何时使用**
+
+- 优先用预设组合；预设不合适时用基础 `Skeleton` 按真实布局拼，尺寸用 className 设置。
+- 骨架的尺寸和排布尽量贴近加载完成后的内容，避免加载完成时跳动。
+- 文本行用 `radius="xs"`，图片 / 图标用 `md`，头像用 `full`。
+- 同一区域内的骨架用同一种 `animationType`。
+
+**不要**
+
+- 不要用 className 改骨架颜色。
+- 加载时间很短（< 300ms）时不要闪一下骨架，直接展示内容。
+- 不要用骨架代替按钮的 loading 状态（Button 用 `isPending`）。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `Skeleton.animationType` | `"shimmer" \| "pulse" \| "none"` | `"shimmer"` | 扫光（Figma type=start → end 两帧之间的动画）/ 呼吸 / 静止 | type |
+| `Skeleton.radius` | `"xs" \| "md" \| "full"` | `"md"` | 圆角 2px / 8px / 全圆 | — |
+| `Skeleton.className` | `string` | — | 宽高与布局，如 `h-[66px] w-full` | — |
+| `SkeletonCard` | `{ animationType?, className? }` | — | 卡片：66px 图片 + 3 行胶囊文本，内边距 8，宽度跟随父容器（Figma 130px） | — |
+| `SkeletonTextContent.lines` | `number` | `5` | 段落行数（6px 高、行距 6、圆角 2） | — |
+| `SkeletonUserProfile` | `{ animationType?, className? }` | — | 24px 圆形头像 + 两行文本 | — |
+| `SkeletonListItems.rows` | `number` | `3` | 列表行数（24px 图标 + 两行文本，行距 8） | — |
+| `aria-label` | `string` | `"Loading"` | 预设组合根节点为 role=status，读屏文字 | — |
+
+**预设组合**
+
+```tsx
+<SkeletonCard className="w-[130px]" />
+<SkeletonTextContent />
+<SkeletonUserProfile />
+<SkeletonListItems rows={3} />
+```
+
+**自定义拼装**
+
+```tsx
+<div className="flex flex-col gap-2">
+  <Skeleton className="aspect-video w-full" />
+  <Skeleton radius="xs" className="h-1.5 w-2/3" />
+</div>
+```
+
+**关闭动画**
+
+```tsx
+<SkeletonListItems animationType="none" />
 ```

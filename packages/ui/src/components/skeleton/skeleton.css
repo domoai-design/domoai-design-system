@@ -1,0 +1,19 @@
+/*
+ * Skeleton — Figma: Skeleton 页 #11063:228333
+ * 在 HeroUI `.skeleton` 上覆盖：色块改为 surface/tertiary，扫光改为 Figma 的白 0 → 5% → 0 渐变（surface/muted）。
+ * 选择器统一写成 `.skeleton.domo-skeleton…`，保证优先级高于 HeroUI 默认样式。
+ */
+@layer components {
+  .skeleton.domo-skeleton {
+    background-color: var(--surface-tertiary);
+  }
+
+  .skeleton.domo-skeleton--radius-xs { border-radius: var(--radius-xs); }
+  .skeleton.domo-skeleton--radius-md { border-radius: var(--radius-md); }
+  .skeleton.domo-skeleton--radius-full { border-radius: var(--radius-full); }
+
+  /* 扫光：对应 Figma type=start（高光在左侧外）→ type=end（高光在右侧外） */
+  .skeleton--shimmer.domo-skeleton::after {
+    background-image: linear-gradient(90deg, transparent 0%, var(--surface-muted) 50%, transparent 100%);
+  }
+}

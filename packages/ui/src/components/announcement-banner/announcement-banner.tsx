@@ -6,8 +6,11 @@ import { Button as AriaButton, Link as AriaLink } from "react-aria-components";
 import { tv, type VariantProps } from "../../lib/cn.ts";
 
 /**
- * AnnouncementBanner — Figma: AnnouncementBanner（DomoAI Design System V3.0，实例 Web UI #14195:67379）。
+ * AnnouncementBanner — Figma: AnnouncementBanner 页 #14125:269781 / 组件 #14127:7953
+ * （属性 message / showAction / dismissible；Web UI 实例 #14195:67379）。
  * 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 右侧关闭按钮。是否吸顶由页面决定。
+ * Figma 属性对应：message → children；showAction → 传 `actionLabel`；dismissible → 传 `onDismiss`。
+ * 设计评审后代码已调整 accent 版的字号与按钮尺寸（REPORT N29，以代码为准）。
  *
  * - tone="accent"（Figma 原稿）：品牌绿底、黑字、黑色胶囊按钮
  * - tone="dark"（新增，Figma 待补）：深色底、白字、品牌绿按钮，用于深色主视觉的活动
@@ -46,19 +49,21 @@ export const announcementBannerStyles = tv({
 export type AnnouncementBannerTone = NonNullable<VariantProps<typeof announcementBannerStyles>["tone"]>;
 
 export interface AnnouncementBannerProps {
-  /** 公告文案（一句话） */
+  /** 公告文案（一句话），对应 Figma `message`。 */
   children: ReactNode;
-  /** 行动按钮文字，如 "Claim Deal" */
-  actionLabel: string;
+  /** 行动按钮文字，如 "Claim Deal"；不传则不显示按钮（对应 Figma `showAction`）。 */
+  actionLabel?: string;
   /** 按钮文字后的图标（如 ArrowRightSmallLineIcon，16px），hover 时右移一点 */
   actionIcon?: ReactNode;
   /** 行动按钮跳转地址（与 onAction 二选一） */
   href?: string;
+  /** 行动按钮点击回调 */
   onAction?: () => void;
-  /** 关闭回调；不传则不显示关闭按钮。关闭后多久再出现由业务决定 */
+  /** 关闭回调；不传则不显示关闭按钮（对应 Figma `dismissible`）。关闭后多久再出现由业务决定 */
   onDismiss?: () => void;
   /** 文案与按钮之间的附加信息（如倒计时），仅 ≥768px 显示 */
   accessory?: ReactNode;
+  /** 底色：`accent` 品牌绿（Figma 原稿，默认）/ `dark` 深色底（Figma 待补）。 */
   tone?: AnnouncementBannerTone;
   /** 仅用于布局 */
   className?: string;
@@ -72,7 +77,7 @@ export interface AnnouncementBannerProps {
  */
 export function AnnouncementBanner({ children, actionLabel, actionIcon, href, onAction, onDismiss, accessory, tone, className }: AnnouncementBannerProps) {
   const s = announcementBannerStyles({ tone });
-  const label = (
+  const label = actionLabel && (
     <>
       {actionLabel}
       {actionIcon && <span className={s.actionIcon()}>{actionIcon}</span>}
@@ -82,7 +87,7 @@ export function AnnouncementBanner({ children, actionLabel, actionIcon, href, on
     <div role="region" aria-label="Announcement" className={s.base({ className })} data-tone={tone ?? "accent"}>
       <p className={s.message()}>{children}</p>
       {accessory && <div className={s.accessory()}>{accessory}</div>}
-      {href ? (
+      {!label ? null : href ? (
         <AriaLink href={href} className={s.action()} onPress={onAction}>
           {label}
         </AriaLink>

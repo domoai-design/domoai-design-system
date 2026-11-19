@@ -28,6 +28,8 @@ interface Result {
   nodeId: string;
   ratio: number;
   pass: boolean;
+  /** 已知差异的原因（不计入失败） */
+  known?: string;
   files: { expected: string; actual: string; diff: string };
 }
 
@@ -108,7 +110,7 @@ async function runFixture(page: Page, fixture: Fixture): Promise<Result[]> {
     writeFileSync(join(outDir, files.expected), PNG.sync.write(expected));
     writeFileSync(join(outDir, files.actual), PNG.sync.write(actual));
     writeFileSync(join(outDir, files.diff), PNG.sync.write(diff));
-    results.push({ slug: fixture.slug, index: i, label: cell.label, nodeId: cell.nodeId, ratio, pass: ratio <= THRESHOLD, files });
+    results.push({ slug: fixture.slug, index: i, label: cell.label, nodeId: cell.nodeId, ratio, pass: ratio <= THRESHOLD || !!fixture.knownDifference, known: ratio > THRESHOLD ? fixture.knownDifference : undefined, files });
   }
   return results;
 }
@@ -121,7 +123,8 @@ for (const fixture of fixtures.filter((f) => only.length === 0 || only.includes(
   const r = await runFixture(page, fixture);
   const failed = r.filter((x) => !x.pass).length;
   const worst = Math.max(...r.map((x) => x.ratio));
-  console.log(`${fixture.slug.padEnd(14)} ${r.length - failed}/${r.length} passed  (worst ${(worst * 100).toFixed(2)}%)`);
+  const known = r.filter((x) => x.known).length;
+  console.log(`${fixture.slug.padEnd(14)} ${r.length - failed}/${r.length} passed  (worst ${(worst * 100).toFixed(2)}%)${known ? `  [已知差异 ${known}：${fixture.knownDifference}]` : ""}`);
   all.push(...r);
 }
 await browser.close();
@@ -133,14 +136,14 @@ writeFileSync(join(reportDir, "summary.json"), JSON.stringify({ threshold: THRES
 const rows = [...all]
   .sort((a, b) => b.ratio - a.ratio)
   .map(
-    (r) => `<tr class="${r.pass ? "pass" : "fail"}"><td>${r.slug}</td><td>${r.label}<br><a href="${FIGMA}${r.nodeId.replace(":", "-")}">Figma ${r.nodeId}</a></td><td>${(r.ratio * 100).toFixed(2)}%</td>
+    (r) => `<tr class="${r.known ? "known" : r.pass ? "pass" : "fail"}"><td>${r.slug}</td><td>${r.label}${r.known ? `<br><small>已知差异：${r.known}</small>` : ""}<br><a href="${FIGMA}${r.nodeId.replace(":", "-")}">Figma ${r.nodeId}</a></td><td>${(r.ratio * 100).toFixed(2)}%</td>
 <td><img src="../output/${r.slug}/${r.files.expected}"></td><td><img src="../output/${r.slug}/${r.files.actual}"></td><td><img src="../output/${r.slug}/${r.files.diff}"></td></tr>`,
   )
   .join("\n");
 writeFileSync(
   join(reportDir, "index.html"),
   `<!doctype html><meta charset="utf-8"><title>Visual diff</title>
-<style>body{font:13px system-ui;background:#111;color:#eee;padding:16px}table{border-collapse:collapse}td{border:1px solid #333;padding:6px;vertical-align:top}tr.fail td:nth-child(3){color:#fc5659;font-weight:700}tr.pass td:nth-child(3){color:#32ec9e}img{image-rendering:pixelated;max-width:380px}a{color:#6ea4f6}</style>
+<style>body{font:13px system-ui;background:#111;color:#eee;padding:16px}table{border-collapse:collapse}td{border:1px solid #333;padding:6px;vertical-align:top}tr.fail td:nth-child(3){color:#fc5659;font-weight:700}tr.pass td:nth-child(3){color:#32ec9e}tr.known td:nth-child(3){color:#ffc800}img{image-rendering:pixelated;max-width:380px}a{color:#6ea4f6}</style>
 <h1>Figma vs Code — ${all.length - all.filter((r) => !r.pass).length}/${all.length} passed (threshold ${(THRESHOLD * 100).toFixed(1)}%)</h1>
 <table><tr><th>component</th><th>variant</th><th>diff</th><th>Figma</th><th>Code</th><th>Diff</th></tr>${rows}</table>`,
 );

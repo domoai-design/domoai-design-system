@@ -1,0 +1,194 @@
+"use client";
+
+import { HelpFillIcon, ResizerLineIcon } from "@domoai/icons";
+import { FieldError, Label, TextArea as HeroTextArea, TextField, type TextFieldProps } from "@heroui/react";
+import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
+import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
+import { cn, tv, type VariantProps } from "../../lib/cn.ts";
+
+export const textAreaStyles = tv({
+  base: "domo-textarea__box",
+  variants: {
+    variant: {
+      default: "domo-textarea__box--default",
+      speech: "domo-textarea__box--speech",
+    },
+  },
+  defaultVariants: { variant: "default" },
+});
+
+export type TextAreaVariant = NonNullable<VariantProps<typeof textAreaStyles>["variant"]>;
+
+/** Figma 组件高度 160px；拖动缩放时不小于 MIN_HEIGHT。 */
+const DEFAULT_HEIGHT = 160;
+const MIN_HEIGHT = 120;
+
+export interface TextAreaProps extends Omit<TextFieldProps, "children" | "className" | "variant"> {
+  /** 外观，对应 Figma `variant`：default（标题 + 输入 + 底部操作栏）/ speech（配音段落：顶部说话人选择 + 关闭，无底部栏）。 */
+  variant?: TextAreaVariant;
+  /** 占位文字。 */
+  placeholder?: string;
+  /** 标题（Figma `showTitle`），Body/14-700。传了标题时会作为输入框的可见 label；不传时必须提供 `aria-label`。 */
+  title?: ReactNode;
+  /** 标题后的帮助图标说明文字（Figma `showTip`），显示为 14px HelpFill 图标，悬停显示原生 title 提示。 */
+  tip?: string;
+  /** 必填（Figma `showRequired`）：标题后显示红色「*」，并设置原生 required。 */
+  isRequired?: boolean;
+  /** 替换左侧标题区的内容（speech 变体放说话人选择按钮）。传入后不再渲染 title / isRequired 星号 / tip。 */
+  headerStart?: ReactNode;
+  /** 头部右侧内容（Figma `showTutorial`）：default 放 <TextAreaAction>Tutorial</TextAreaAction>，speech 放关闭按钮。 */
+  headerEnd?: ReactNode;
+  /** 底部左侧插槽（Figma `footerSlot`），如「AI optimize」按钮。只在 default 变体渲染。 */
+  footer?: ReactNode;
+  /** 最大字数。传入后底部显示字数统计「当前/最大」（Code/12-400）。 */
+  maxLength?: number;
+  /** 自定义字数统计文案，默认 `${length}/${maxLength}`。 */
+  counterFormatter?: (length: number, maxLength: number) => ReactNode;
+  /** 显示右下角缩放手柄（ResizerLine），拖动可调整高度。只在 default 变体生效。 */
+  isResizable?: boolean;
+  /** 初始高度（px），默认 160（Figma）。 */
+  height?: number;
+  /** 错误提示，配合 `isInvalid` 或表单校验使用（Figma 未设计，样式沿用 Input）。 */
+  errorMessage?: ReactNode | ((validation: unknown) => ReactNode);
+  /** 仅用于布局（宽度、margin）。 */
+  className?: string;
+}
+
+/**
+ * DomoAI TextArea（多行输入框，如生成提示词）。
+ * 底部栏（Figma `showFooter`）在 default 变体且传了 footer / maxLength / isResizable 任一项时显示。
+ *
+ * @example
+ * <TextArea
+ *   title="Prompt" isRequired tip="Describe what you want to see"
+ *   headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
+ *   footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}
+ *   maxLength={1000} isResizable placeholder="Describe your video…"
+ * />
+ */
+export function TextArea({
+  variant = "default",
+  placeholder,
+  title,
+  tip,
+  isRequired,
+  headerStart,
+  headerEnd,
+  footer,
+  maxLength,
+  counterFormatter,
+  isResizable,
+  height: initialHeight = DEFAULT_HEIGHT,
+  errorMessage,
+  className,
+  onChange,
+  ...rest
+}: TextAreaProps) {
+  const [innerLength, setInnerLength] = useState(() => (rest.defaultValue ?? "").length);
+  const length = rest.value !== undefined ? rest.value.length : innerLength;
+  const [height, setHeight] = useState(initialHeight);
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const drag = useRef<{ y: number; h: number } | null>(null);
+
+  const hasTitle = title != null || isRequired || tip != null;
+  const hasHeader = headerStart != null || headerEnd != null || hasTitle;
+  const hasFooter = variant === "default" && (footer != null || maxLength != null || isResizable);
+
+  // 点击框内空白处（标题栏、底部栏之间）聚焦输入框
+  const focusOnBlank = (e: MouseEvent<HTMLDivElement>) => {
+    if (e.target === e.currentTarget) {
+      e.preventDefault();
+      textareaRef.current?.focus();
+    }
+  };
+
+  const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    drag.current = { y: e.clientY, h: height };
+  };
+  const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!drag.current) return;
+    setHeight(Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y));
+  };
+  const onResizeEnd = () => {
+    drag.current = null;
+  };
+
+  return (
+    <TextField
+      {...rest}
+      isRequired={isRequired}
+      maxLength={maxLength}
+      onChange={(v) => {
+        setInnerLength(v.length);
+        onChange?.(v);
+      }}
+      className={cn("domo-textarea", className)}
+    >
+      <div className={textAreaStyles({ variant })} style={{ height }} onMouseDown={focusOnBlank}>
+        {hasHeader ? (
+          <div className="domo-textarea__header" onMouseDown={focusOnBlank}>
+            {headerStart ??
+              (hasTitle ? (
+                <div className="domo-textarea__title-group">
+                  {title != null ? <Label className="domo-textarea__title">{title}</Label> : null}
+                  {isRequired ? (
+                    <span className="domo-textarea__required" aria-hidden>
+                      *
+                    </span>
+                  ) : null}
+                  {tip != null ? (
+                    <span className="domo-textarea__tip" title={tip}>
+                      <HelpFillIcon title={tip} />
+                    </span>
+                  ) : null}
+                </div>
+              ) : null)}
+            {headerEnd != null ? <div className="domo-textarea__header-end">{headerEnd}</div> : null}
+          </div>
+        ) : null}
+        <HeroTextArea ref={textareaRef} className="domo-textarea__input" placeholder={placeholder} />
+        {hasFooter ? (
+          <div className="domo-textarea__footer" onMouseDown={focusOnBlank}>
+            {footer}
+            <span className="domo-textarea__counter">
+              {maxLength != null ? (counterFormatter ? counterFormatter(length, maxLength) : `${length}/${maxLength}`) : null}
+            </span>
+            {isResizable ? (
+              <div
+                className="domo-textarea__resizer"
+                aria-hidden
+                onPointerDown={onResizeStart}
+                onPointerMove={onResizeMove}
+                onPointerUp={onResizeEnd}
+                onPointerCancel={onResizeEnd}
+              >
+                <ResizerLineIcon />
+              </div>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
+      <FieldError className="domo-textarea__error">{errorMessage as never}</FieldError>
+    </TextField>
+  );
+}
+
+export interface TextAreaActionProps extends Omit<AriaButtonProps, "className" | "children"> {
+  /** 文字左侧 14px 图标（foreground-secondary），如 HelpFill。 */
+  icon?: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * TextArea 头部的轻量文字按钮（Figma 中为 24px 高的 ghost 按钮「Tutorial」，Button 组件没有该尺寸）。
+ */
+export function TextAreaAction({ icon, children, ...rest }: TextAreaActionProps) {
+  return (
+    <AriaButton {...rest} className="domo-textarea-action">
+      {icon}
+      {children}
+    </AriaButton>
+  );
+}

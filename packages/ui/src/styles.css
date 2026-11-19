@@ -11,6 +11,11 @@
 @import "./components/input/input.css";
 @import "./components/dropdown/dropdown.css";
 @import "./components/modal/modal.css";
+@import "./components/textarea/textarea.css";
+@import "./components/input-tag/input-tag.css";
+@import "./components/toast/toast.css";
+@import "./components/alert/alert.css";
+@import "./components/skeleton/skeleton.css";
 
 /* 让 Tailwind 扫描组件源码中的类名 */
 @source "./";
