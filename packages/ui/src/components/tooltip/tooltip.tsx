@@ -18,7 +18,7 @@ type HeroContentProps = ComponentProps<typeof HeroTooltip.Content>;
 export const tooltipStyles = tv({
   slots: {
     content: "domo-tooltip",
-    text: "min-w-0",
+    text: "domo-tooltip__text min-w-0",
   },
 });
 

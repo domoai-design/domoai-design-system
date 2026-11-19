@@ -23,6 +23,8 @@ const cells: Cell[] = PARTS.map(([part, selector, [x, y, w, h]], i) => ({
   state: "default",
   props: { frame: FRAME, render: i === 0 },
   selector: `[data-cell="0"] ${selector}`,
+  // Figma 底部按钮是 Button md（36）实例，但高度被改成了 40；代码用标准 36，footer 因此矮 4px
+  ...(part === "footer" ? { knownDifference: "Figma 底部按钮实例高度被改成 40（Button md 标准 36）" } : {}),
 }));
 
 export const fixture: Fixture = {
@@ -33,5 +35,6 @@ export const fixture: Fixture = {
   width: 375,
   height: 700,
   background: "transparent",
+  tolerance: { threshold: 0.03, reason: "Body/16-700 标题基线取整，比 Figma 高约 1px（Figma 标题框高 28、行高 24）；位置与尺寸已核对一致" },
   cells,
 };

@@ -41,8 +41,9 @@ export const audioPlayerStyles = tv({
     hoverBar:
       "pointer-events-none absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-surface-tertiary",
     fill: "pointer-events-none absolute left-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-foreground",
+    // React Aria 的 SliderThumb 自带 translate(-50%, -50%)，top 取轨道中线即可垂直居中
     thumb:
-      "top-[5px] size-2.5 cursor-grab rounded-full bg-foreground outline-none data-[dragging]:cursor-grabbing data-[focus-visible]:focus-ring",
+      "top-1/2 size-2.5 cursor-grab rounded-full bg-foreground outline-none data-[dragging]:cursor-grabbing data-[focus-visible]:focus-ring",
     tooltip:
       "pointer-events-none absolute bottom-full left-1/2 mb-1 -translate-x-1/2 whitespace-nowrap rounded-full bg-foreground px-1 py-0.5 typo-code-10-400 text-foreground-inverse",
   },

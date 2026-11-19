@@ -23,7 +23,7 @@ const PARTS: [string, string, string, Frame][] = [
   ["tertiary", "header", '[data-slot="header"]', [0, 0, 620, 72]],
   ["tertiary", "footer", '[data-slot="footer"]', [0, 388, 620, 84]],
   ["tutorial", "header", '[data-slot="header"]', [0, 0, 420, 56]],
-  ["tutorial", "textArea", '[data-slot="textArea"]', [16, 250, 388, 76]],
+  ["tutorial", "textArea", '[data-slot="textArea"]', [16, 306, 388, 76]],
 ];
 
 /** 每个 type 第一次出现的格子负责渲染弹窗，其余格子的 selector 指向它 */
@@ -53,5 +53,6 @@ export const fixture: Fixture = {
   width: 2294,
   height: 656,
   background: "transparent",
+  tolerance: { threshold: 0.05, reason: "Body/16 多行正文基线取整，比 Figma 高 0.3–0.9px；面板尺寸、内边距、按钮位置已核对一致" },
   cells,
 };

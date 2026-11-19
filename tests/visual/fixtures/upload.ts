@@ -147,6 +147,14 @@ const cells: Cell[] = [
   }),
 ];
 
+/** 已知差异（Figma 自身问题，代码不跟随） */
+const KNOWN: Record<string, string> = {
+  "2658:6707": "Figma 移动端已上传的按钮右侧贴边（右 padding 0），代码保留 4px 内边距",
+  "12906:88439": "Figma 移动端已上传的按钮右侧贴边（右 padding 0），代码保留 4px 内边距",
+  "1784:2122": "Figma 背景模糊元素在透明画布上被渲染成不透明深灰（角标、按钮），页面上不可见；播放进度 00:01 与播放线位置（约 14%）自相矛盾",
+};
+for (const cell of cells) if (KNOWN[cell.nodeId]) cell.knownDifference = KNOWN[cell.nodeId];
+
 export const fixture: Fixture = {
   slug: "upload",
   title: "Upload",

@@ -26,4 +26,9 @@
       height: 16px;
     }
   }
+
+  /* Figma 自动宽度文字框向上取整到整像素（图标和面板宽度随之取整）；用 fit-content 保留长文本换行 */
+  .domo-tooltip__text {
+    width: calc-size(fit-content, round(up, size, 1px));
+  }
 }

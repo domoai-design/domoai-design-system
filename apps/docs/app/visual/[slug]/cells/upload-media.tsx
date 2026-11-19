@@ -3,8 +3,9 @@
 import { UploadMedia } from "@domoai/ui";
 import type { Cell } from "@domoai/visual-tests/fixtures";
 
-// Figma 用的是人像图 / 视频首帧，这里用文档站已有的占位图（替换为同一素材后图片区域才能对齐）
-const IMG = "/visual/thumbnail-placeholder.png";
+// 与 Figma 组件用的是同一素材：人像图（image fill 69b492a6）与视频首帧（video fill e6d69894 的封面）
+const IMG = "/visual/upload-sample-image.jpg";
+const POSTER = "/visual/upload-sample-video-poster.jpg";
 
 export function Render({ cell }: { cell: Cell }) {
   const { type, platform, hoverAt } = cell.props as {
@@ -18,7 +19,7 @@ export function Render({ cell }: { cell: Cell }) {
         <UploadMedia
           type="video"
           src=""
-          poster={IMG}
+          poster={POSTER}
           platform={platform}
           label="Video 1"
           onRemove={() => {}}

@@ -44,6 +44,9 @@ function arrowRect(placement: string): Rect {
   }
 }
 
+/** Figma 把底部 Prev / Next 按钮实例的左右内边距从 sm 标准的 12 改成了 16（宽 60 / 62）；代码沿用 Button sm 标准 */
+const POPOVER_FOOTER_KNOWN = "Figma 按钮实例覆盖了内边距（16，标准 sm 为 12），代码用标准 Button sm";
+
 const cells: Cell[] = [];
 for (const [figma, nodeId, placement, fx, fy] of VARIANTS) {
   const id = placement.replace(" ", "-");
@@ -64,6 +67,7 @@ for (const [figma, nodeId, placement, fx, fy] of VARIANTS) {
       state: "default",
       props: { placement, frame, id, render: i === 0 },
       selector: `[data-visual-popover="${id}"] ${selector}`,
+      ...(part === "footer" ? { knownDifference: POPOVER_FOOTER_KNOWN } : {}),
     });
   });
 }

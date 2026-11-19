@@ -126,7 +126,8 @@ export const uploadStyles = tv({
     picker:
       "absolute inset-0 cursor-pointer rounded-xl outline-none data-[disabled]:cursor-default data-[focus-visible]:focus-ring",
     content: "pointer-events-none flex flex-col items-center gap-1",
-    icon: "size-9 shrink-0 text-foreground",
+    // Figma：默认 foreground/secondary，悬停 / 拖入时变 foreground（与标题一致）
+    icon: "size-9 shrink-0 text-foreground-secondary transition-colors group-hover/upload:text-foreground group-data-[drop-target]/upload:text-foreground",
     title:
       "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-hover/upload:text-foreground group-data-[drop-target]/upload:text-foreground",
     actions: "relative z-[1] flex items-start justify-center gap-1",
@@ -480,6 +481,7 @@ export function Upload({
           <Button
             variant="outline"
             size={buttonSize}
+            className="domo-upload__assets"
             startIcon={<AssetsLineIcon />}
             onPress={onAssetsPress}
             isDisabled={isDisabled}

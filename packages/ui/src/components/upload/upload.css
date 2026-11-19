@@ -45,6 +45,17 @@
     }
   }
 
+  /* 空状态的 Assets 按钮：Figma 在所有变体（含悬停态）里把文字与图标设为 foreground/secondary，弱于普通 outline 按钮；
+     按钮自身悬停时恢复 foreground */
+  .button.domo-upload__assets {
+    --button-fg: var(--foreground-secondary);
+
+    &:hover,
+    &[data-hovered="true"] {
+      --button-fg: var(--foreground);
+    }
+  }
+
   /* 上传中：32px 圆环，4px 粗，surface/tertiary 底环 + 白色弧段（Figma 弧段从 12 点到 3 点方向） */
   .domo-upload__spinner {
     width: 32px;
