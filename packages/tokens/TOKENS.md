@@ -219,7 +219,6 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 | `space/96` | 96 | 24 | `p-24` |
 | `space/128` | 128 | 32 | `p-32` |
 | `space/160` | 160 | 40 | `p-40` |
-| `space/-16` | -16 | -4 | `-m-4` |
 
 ## 阴影 / 模糊
 
@@ -273,7 +272,6 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 |---|---|---|
 | `radius/6` | `rounded-sm-plus` | 与 xs/sm/md 命名体系统一 |
 | `extended/red/foreground` | `extended-red-soft-foreground` | 实际语义是 soft 背景上的文字色 |
-| `space/-16` | `-m-4（Tailwind 4px 刻度）` | 间距统一走 4px 刻度 |
 | `*/default（如 accent/default）` | `去掉 -default（accent）` | 与 HeroUI v3 主题变量命名一致 |
 | `border/focus` | `focus` | 与 HeroUI v3 主题变量命名一致 |
 | `surface/backdrop` | `backdrop` | 与 HeroUI v3 主题变量命名一致 |

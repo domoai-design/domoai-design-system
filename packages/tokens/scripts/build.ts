@@ -178,7 +178,7 @@ const md: string[] = [
   "|---|---|---|---|",
   ...space.map((px) => {
     const u = px === 1 ? "px" : String(Math.abs(px) / 4);
-    return `| \`space/${px}\` | ${px} | ${px < 0 ? "-" : ""}${u} | \`${px < 0 ? `-m-${u}` : `p-${u}`}\` |`;
+    return `| \`space/${px}\` | ${px} | ${u} | \`p-${u}\` |`;
   }),
   "",
   "## 阴影 / 模糊",

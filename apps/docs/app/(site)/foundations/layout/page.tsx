@@ -80,20 +80,22 @@ export default function LayoutPage() {
         Figma 变量 <Code>space/12</Code> 里的数字就是像素（12px）。代码用 Tailwind 的 4px 刻度：类名里的数字 × 4 = 像素，所以 12px 写作{" "}
         <Code>p-3</Code>、<Code>gap-3</Code>（3 × 4 = 12）。1px 写作 <Code>p-px</Code>，2px 写作 <Code>p-0.5</Code>。
       </P>
+      <P>
+        负间距不单独设变量：需要元素重叠时（如卡片压在输入框下方），用对应的正间距取负，例如 <Code>-mt-4</Code> = -16px。
+      </P>
       <Table
         head={["Figma 变量", "像素", "代码写法", "CSS 变量", "示意"]}
         rows={space.map((px) => {
-          const abs = Math.abs(px);
-          const n = abs === 1 ? "px" : String(abs / 4);
-          const names = px < 0 ? [`-m-${n}`] : px === 0 ? ["p-0", "gap-0"] : [`p-${n}`, `gap-${n}`];
+          const n = px === 1 ? "px" : String(px / 4);
+          const names = [`p-${n}`, `gap-${n}`];
           return [
             <FigmaName key="f">space/{px}</FigmaName>,
             <span key="p" className="typo-body-14-500 whitespace-nowrap text-foreground">
               {px}px
             </span>,
             <ClassNames key="c" names={names} />,
-            <CssVar key="v" name={`${PRIMITIVE}-space-${px < 0 ? `negative-${abs}` : px}`} />,
-            <div key="b" className="mt-1 h-3 rounded-xs bg-accent" style={{ width: abs }} />,
+            <CssVar key="v" name={`${PRIMITIVE}-space-${px}`} />,
+            <div key="b" className="mt-1 h-3 rounded-xs bg-accent" style={{ width: px }} />,
           ];
         })}
       />

@@ -72,9 +72,11 @@ export const borderWidth = { none: 0, xs: 0.5, sm: 1, md: 1.5, lg: 2 } as const;
 
 /**
  * 间距（px）。代码中使用 Tailwind 4px 基数的间距工具类：space/N → N/4，
- * 例如 space/12 → `p-3`，space/6 → `gap-1.5`，space/1 → `p-px`，space/-16 → `-m-4`。
+ * 例如 space/12 → `p-3`，space/6 → `gap-1.5`，space/1 → `p-px`。
+ * 负间距不设变量（2026-11-19 决定）：需要元素重叠时用对应正间距取负，如 `-mt-4`（-16px）。
+ * Figma 的 space/-16 只在 ChatBox 的 ComposerContainer 用过，属于该组件的特殊样式，Figma 侧待删除该变量。
  */
-export const space = [0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 160, -16] as const;
+export const space = [0, 1, 2, 4, 6, 8, 12, 16, 20, 24, 28, 32, 40, 48, 64, 80, 96, 128, 160] as const;
 
 export const fontFamily = {
   sans: { name: "Host Grotesk", fallback: "ui-sans-serif, system-ui, sans-serif", description: "全站主字体" },
@@ -111,8 +113,7 @@ export function primitiveTokens(): ValueToken[] {
     out.push({ css: `--primitive-border-width-${key}`, figma: `border-width/${key}`, value: `${px}px` });
   }
   for (const px of space) {
-    const key = px < 0 ? `negative-${-px}` : `${px}`;
-    out.push({ css: `--primitive-space-${key}`, figma: `space/${px}`, value: `${px}px` });
+    out.push({ css: `--primitive-space-${px}`, figma: `space/${px}`, value: `${px}px` });
   }
   for (const [key, f] of Object.entries(fontFamily)) {
     out.push({ css: `--primitive-font-family-${key}`, figma: `typography/font-family/${key}`, value: `"${f.name}"`, description: f.description });

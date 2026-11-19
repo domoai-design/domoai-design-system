@@ -35,7 +35,6 @@ export function colorUtility(t: AliasToken): string {
 export const renames: { figma: string; code: string; reason: string }[] = [
   { figma: "radius/6", code: "rounded-sm-plus", reason: "与 xs/sm/md 命名体系统一" },
   { figma: "extended/red/foreground", code: "extended-red-soft-foreground", reason: "实际语义是 soft 背景上的文字色" },
-  { figma: "space/-16", code: "-m-4（Tailwind 4px 刻度）", reason: "间距统一走 4px 刻度" },
   { figma: "*/default（如 accent/default）", code: "去掉 -default（accent）", reason: "与 HeroUI v3 主题变量命名一致" },
   { figma: "border/focus", code: "focus", reason: "与 HeroUI v3 主题变量命名一致" },
   { figma: "surface/backdrop", code: "backdrop", reason: "与 HeroUI v3 主题变量命名一致" },

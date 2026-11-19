@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { primitiveTokens, semanticTokens, semanticValueTokens } from "@domoai/tokens";
 import { fixtures } from "@domoai/visual-tests/fixtures";
 import { allItems } from "../../lib/catalog";
 import { H2, P, PageHeader } from "../../site/prose";
@@ -10,7 +11,7 @@ export default function Home() {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
           { k: "基础组件", v: `${allItems.length}`, d: "全部基于 HeroUI v3 定制，属性与 Figma 组件一致" },
-          { k: "设计 Token", v: "277 + 109", d: "原子 Token + 语义 Token，与 Figma 变量 1:1" },
+          { k: "设计 Token", v: `${primitiveTokens().length} + ${semanticTokens.length + semanticValueTokens.length}`, d: "原子 Token + 语义 Token，与 Figma 变量 1:1" },
           { k: "Figma 像素比对", v: `${fixtures.reduce((n, f) => n + f.cells.length, 0)}`, d: "逐个变体与 Figma 截图比对（pnpm test:visual）" },
         ].map((s) => (
           <div key={s.k} className="flex flex-col gap-1 rounded-2xl bg-background-secondary p-5">
