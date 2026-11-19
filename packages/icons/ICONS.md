@@ -4,9 +4,352 @@
 单色图标：`import { CubeLineIcon } from "@domoai/icons"`，颜色跟随 `text-*`，尺寸用 `size` 属性（默认 24）。
 品牌 / 模型 Logo（多色）：`import { ... } from "@domoai/icons/brand"`。DomoAI 自身的 Logo：`<DomoAILogo variant="full" | "icon" />`。
 
+命名：`XxxLine` 线性、`XxxFill` 面性（同一对共用基名）。选图标时按下表的关键词匹配用途，不要自己画或引入第三方图标。
+
 ## 单色图标（340）
 
-`AccountFillIcon` · `ActionsLineIcon` · `AddAssetLineIcon` · `AddAudioLineIcon` · `AddFileLineIcon` · `AddFolderLineIcon` · `AddImagesLineIcon` · `AddMessageLineIcon` · `AddStyleLineIcon` · `AddVideoLineIcon` · `AdjustFillIcon` · `AdjustLineIcon` · `AdvancedLineIcon` · `AgentBotFillIcon` · `AgentBotLineIcon` · `AgentFillIcon` · `AgentLineIcon` · `AgentPauseLineIcon` · `AllCategoriesLineIcon` · `AllTextLineIcon` · `AngryFillIcon` · `AnnouncementLineIcon` · `ApiLineIcon` · `ArrowDownLargeLineIcon` · `ArrowDownSmallLineIcon` · `ArrowLeftLargeLineIcon` · `ArrowLeftSmallLineIcon` · `ArrowRightLargeLineIcon` · `ArrowRightSmallLineIcon` · `ArrowTopRightLargeLineIcon` · `ArrowTopRightSmallLineIcon` · `ArrowUpLargeLineIcon` · `ArrowUpSmallLineIcon` · `AskLineIcon` · `AssetsEmptyLineIcon` · `AssetsFillIcon` · `AssetsLineIcon` · `AtLineIcon` · `AudioEmptyLineIcon` · `AutoLineIcon` · `BananaLineIcon` · `BillingSettingLineIcon` · `BranchLineIcon` · `BugLineIcon` · `CalendarLineIcon` · `CameraControlFillIcon` · `CameraControlLineIcon` · `CancelFillIcon` · `CancelLineIcon` · `ChallengeLineIcon` · `ChangeLineIcon` · `CharacterFillIcon` · `CharacterToVideoLineIcon` · `CheckCircleFillIcon` · `CheckCircleLineIcon` · `CheckLineIcon` · `CheckSmallLineIcon` · `ChecklistLineIcon` · `CircleDashedLineIcon` · `CircleLineIcon` · `CircleStopLineIcon` · `ClapperboardLineIcon` · `ClearLineIcon` · `ClipboardLineIcon` · `CloseCircleFillIcon` · `CloseCircleLineIcon` · `CloseLineIcon` · `CloseSmallLineIcon` · `CloudUploadLineIcon` · `CodeFileFillIcon` · `CodeFileLineIcon` · `CollapseLineIcon` · `ConnectFillIcon` · `ConnectLineIcon` · `ContentFillIcon` · `ContentLineIcon` · `CopyLineIcon` · `CreationsLineIcon` · `CreditLineIcon` · `CropLineIcon` · `CrosshairLineIcon` · `CrownLineIcon` · `CubeLineIcon` · `CutFillIcon` · `CutLineIcon` · `DashboardFillIcon` · `DashboardLineIcon` · `DescribeEmptyLineIcon` · `DescribeLineIcon` · `DiscordFillIcon` · `DiscountLineIcon` · `DocumentLineIcon` · `Dollar50LineIcon` · `DownLargeLineIcon` · `DownSmallFillIcon` · `DownSmallLineIcon` · `DownSmallPluralLineIcon` · `DownloadLineIcon` · `DragAddLineIcon` · `DurationLineIcon` · `EditingLineIcon` · `EducationPlanLineIcon` · `ElementFillIcon` · `ElementLineIcon` · `EmailLineIcon` · `ErrorFillIcon` · `ErrorLineIcon` · `ExchangeLineIcon` · `ExcitedFillIcon` · `ExpandLeftLineIcon` · `ExpandLineIcon` · `ExpandRightLineIcon` · `FaceLineIcon` · `FacebookFillIcon` · `FastLineIcon` · `FastRegenLineIcon` · `FeedbackLineIcon` · `FileInputLineIcon` · `FileLineIcon` · `FilePenLineIcon` · `FileTextLineIcon` · `FillScreenLineIcon` · `FilterFillIcon` · `FilterLineIcon` · `FoldLeftLineIcon` · `FoldRightLineIcon` · `FolderLineIcon` · `FolderTreeLineIcon` · `FrameLineIcon` · `FramesToVideoLineIcon` · `FusionStyleLineIcon` · `GenAltFillIcon` · `GenFillIcon` · `GenerateLineIcon` · `GhostFillIcon` · `GhostLineIcon` · `GiftLineIcon` · `GptLineIcon` · `GridFillIcon` · `GridLineIcon` · `HandLineIcon` · `HappyFillIcon` · `HelpFillIcon` · `HelpLineIcon` · `HistoryLineIcon` · `HomeFillIcon` · `HomeLineIcon` · `HotFillIcon` · `IdLineIcon` · `ImageEditingLineIcon` · `ImageEmptyLineIcon` · `ImageFillIcon` · `ImageLineIcon` · `ImageToVideoFillIcon` · `ImageToVideoLineIcon` · `ImportLineIcon` · `InboxLineIcon` · `IndifferentFillIcon` · `InfoCircleLineIcon` · `InfoLineIcon` · `InstagramLineIcon` · `InstallLineIcon` · `InviteLineIcon` · `InvoiceLineIcon` · `JsonLineIcon` · `LanguageLineIcon` · `LeftLargeLineIcon` · `LeftSmallFillIcon` · `LeftSmallLineIcon` · `LeftSmallPluralLineIcon` · `LibraryFillIcon` · `LibraryLineIcon` · `LikedEmptyLineIcon` · `LikedFillIcon` · `LikedLineIcon` · `LinkLineIcon` · `LipSyncVideoFillIcon` · `ListChecksLineIcon` · `LoaderLineIcon` · `LocationFillIcon` · `LocationLineIcon` · `LockFillIcon` · `LogInLineIcon` · `LogOutLineIcon` · `ManageLineIcon` · `MenuLineIcon` · `MessageCircleLineIcon` · `MessageLineIcon` · `MessageSquareLineIcon` · `MessageSquarePlusLineIcon` · `MessagesLineIcon` · `MinusLineIcon` · `ModelContextProtocolLineIcon` · `Month3LineIcon` · `MoreFramesLineIcon` · `MoreHorizontalLineIcon` · `MoreListLineIcon` · `MoreVerticalLineIcon` · `MoveFileLineIcon` · `MusicLineIcon` · `MuteLineIcon` · `NaturalLanguageFillIcon` · `NaturalLanguageLineIcon` · `NavigateLineIcon` · `NoPreviewLineIcon` · `OptimizeLineIcon` · `PaperclipLineIcon` · `PartnerFillIcon` · `PauseFillIcon` · `PictureLineIcon` · `PinAltFillIcon` · `PinFillIcon` · `PinLineIcon` · `PlayFillIcon` · `PlayfulFillIcon` · `PlusCircleFillIcon` · `PlusCircleLineIcon` · `PlusLineIcon` · `PlusSmallLineIcon` · `PreviewFillIcon` · `PreviewLineIcon` · `ProfileFillIcon` · `ProfileLineIcon` · `PromptLineIcon` · `PropsLineIcon` · `PublishLineIcon` · `QuantityLineIcon` · `QuestionMessageLineIcon` · `QuickAppsFillIcon` · `QuickAppsLineIcon` · `QuoteLineIcon` · `RadioAutoLineIcon` · `Ratio16x9LineIcon` · `Ratio1x1LineIcon` · `Ratio21x9LineIcon` · `Ratio3x4LineIcon` · `Ratio4x3LineIcon` · `Ratio9x16LineIcon` · `RedditFillIcon` · `ReduceFillIcon` · `ReeditLineIcon` · `ReferenceToVideoLineIcon` · `RegenLineIcon` · `RenameLineIcon` · `ReportFillIcon` · `ReportLineIcon` · `ResetLineIcon` · `ResizerLineIcon` · `Resolution480pLineIcon` · `Resolution720pLineIcon` · `RestylePhotoLineIcon` · `ResubscribeLineIcon` · `RetryLineIcon` · `RightLargeLineIcon` · `RightSmallFillIcon` · `RightSmallLineIcon` · `RightSmallPluralLineIcon` · `RuleLineIcon` · `SadFillIcon` · `SaveLineIcon` · `SearchLineIcon` · `SelectFillIcon` · `SelectLineIcon` · `SettingsLineIcon` · `ShareFileLineIcon` · `ShareLineIcon` · `ShieldCheckFillIcon` · `ShieldCheckLineIcon` · `SingLineIcon` · `SkillFillIcon` · `SkillLineIcon` · `SkillShortcutLineIcon` · `SlideHorizontallyLineIcon` · `SmallScreenLineIcon` · `SortAmountDownLineIcon` · `SortAmountUpLineIcon` · `SparklesFillIcon` · `SpeedLineIcon` · `SplitLineIcon` · `SponsorshipLineIcon` · `SquarePenLineIcon` · `SquareTerminalLineIcon` · `StudentCardLineIcon` · `StyleFillIcon` · `SubmissionSuccessfulLineIcon` · `SubscriptionLineIcon` · `SwitchHorizontalLineIcon` · `SwitchLineIcon` · `TagLineIcon` · `TalkingAvatarFillIcon` · `TalkingAvatarLineIcon` · `TeamLineIcon` · `TemporaryModeFillIcon` · `TemporaryModeLineIcon` · `TextToImageFillIcon` · `TextToSpeechFillIcon` · `TextToVideoFillIcon` · `ThinkLineIcon` · `ThumbsDownFillIcon` · `ThumbsDownLineIcon` · `ThumbsUpFillIcon` · `ThumbsUpLineIcon` · `TikTokFillIcon` · `TipsFillIcon` · `TipsLineIcon` · `ToneLineIcon` · `TrashLineIcon` · `TrendingLineIcon` · `TutorialLineIcon` · `TwitterFillIcon` · `UnlikedLineIcon` · `UnlockFillIcon` · `UnpinLineIcon` · `UpLargeLineIcon` · `UpSmallFillIcon` · `UpSmallLineIcon` · `UpSmallPluralLineIcon` · `UpgradeFillIcon` · `UpgradeLineIcon` · `UploadBoxLineIcon` · `UploadFileLineIcon` · `UploadLineIcon` · `Upscale1080pLineIcon` · `Upscale2kLineIcon` · `Upscale4kLineIcon` · `Upscale6kLineIcon` · `UpscaleLineIcon` · `VaryLineIcon` · `VideoEmptyLineIcon` · `VideoToCartoonLineIcon` · `VideoToVideoLineIcon` · `VoiceLineIcon` · `VolumeFillIcon` · `VolumeLineIcon` · `WaveformLineIcon` · `WithWatermarkLineIcon` · `WithoutWatermarkLineIcon` · `WrenchLineIcon` · `YouTubeFillIcon` · `ZoomInLineIcon`
+| 组件 | 中文关键词 | English keywords |
+|---|---|---|
+| `AccountFillIcon` | 账户、用户、个人中心 | account, user |
+| `ActionsLineIcon` | 操作、快捷操作、AI 操作、方框星星 | actions, quick actions, ai action |
+| `AddAssetLineIcon` | 添加素材、新增资产、导入素材、上传素材 | add asset, import, new asset |
+| `AddAudioLineIcon` | 添加音频、上传音频、添加音乐 | add audio, upload audio, add music |
+| `AddFileLineIcon` | 添加文件、新建文件、上传文件 | add file, new file |
+| `AddFolderLineIcon` | 新建文件夹、添加文件夹 | add folder, new folder |
+| `AddImagesLineIcon` | 添加图片、上传图片、多图 | add images, upload images |
+| `AddMessageLineIcon` | 新对话、新建消息、新聊天、气泡加号 | new message, new chat, add message |
+| `AddStyleLineIcon` | 添加风格、新建风格、自定义风格 | add style, custom style |
+| `AddVideoLineIcon` | 添加视频、上传视频 | add video, upload video |
+| `AdjustFillIcon` | 调节、参数、滑杆、设置、调整 | adjust, sliders, settings, parameters, tune |
+| `AdjustLineIcon` | 调节、参数、滑杆、设置、调整 | adjust, sliders, settings, parameters, tune |
+| `AdvancedLineIcon` | 高级、进阶、灯泡、灵感、创意 | advanced, lightbulb, idea |
+| `AgentBotFillIcon` | 智能体、机器人、AI 助手、Agent | agent bot, robot, ai assistant |
+| `AgentBotLineIcon` | 智能体、机器人、AI 助手、Agent | agent bot, robot, ai assistant |
+| `AgentFillIcon` | 智能体、Agent、AI 对话、气泡星星 | agent, ai chat, ai assistant, sparkle bubble |
+| `AgentLineIcon` | 智能体、Agent、AI 对话、气泡星星 | agent, ai chat, ai assistant, sparkle bubble |
+| `AgentPauseLineIcon` | 停止、暂停智能体、实心方块 | stop, agent pause, square |
+| `AllCategoriesLineIcon` | 全部分类、全部应用、四宫格圆点 | all categories, all apps, grid |
+| `AllTextLineIcon` | 全部、所有、All 文字 | all, all text |
+| `AngryFillIcon` | 生气、愤怒、表情 | angry, mad, emoji |
+| `AnnouncementLineIcon` | 公告、通知、喇叭、广播、宣传、活动通知 | announcement, megaphone, broadcast, notice |
+| `ApiLineIcon` | API、接口、开发者 | api, developer, interface |
+| `ArrowDownLargeLineIcon` | 向下箭头、大号、下移 | arrow down large |
+| `ArrowDownSmallLineIcon` | 向下箭头、下移、下降 | arrow down |
+| `ArrowLeftLargeLineIcon` | 左箭头、大号、返回 | arrow left large, back |
+| `ArrowLeftSmallLineIcon` | 左箭头、返回、后退 | arrow left, back |
+| `ArrowRightLargeLineIcon` | 右箭头、大号、前进 | arrow right large, next |
+| `ArrowRightSmallLineIcon` | 右箭头、前进、下一步、发送 | arrow right, next, forward |
+| `ArrowTopRightLargeLineIcon` | 右上箭头、大号、外部链接、跳转 | arrow up right large, external link |
+| `ArrowTopRightSmallLineIcon` | 右上箭头、外部链接、跳转、打开新窗口 | arrow up right, external link, open |
+| `ArrowUpLargeLineIcon` | 向上箭头、大号、上移 | arrow up large |
+| `ArrowUpSmallLineIcon` | 向上箭头、上移、提升 | arrow up |
+| `AskLineIcon` | 提问、询问、问答、双气泡、多条消息、群聊、讨论 | ask, question, conversation, messages, group chat, discussion |
+| `AssetsEmptyLineIcon` | 素材为空、空状态、无素材 | assets empty, no assets, empty state |
+| `AssetsFillIcon` | 素材、资产、我的作品、素材库 | assets, media, library |
+| `AssetsLineIcon` | 素材、资产、我的作品、素材库 | assets, media, library |
+| `AtLineIcon` | @、提及、艾特 | at, mention |
+| `AudioEmptyLineIcon` | 暂无音频、音频空状态、添加音频 | no audio, audio empty, empty state |
+| `AutoLineIcon` | 自动、无限、循环、自动模式 | auto, infinity, loop, automatic |
+| `BananaLineIcon` | 香蕉、Nano Banana、模型 | banana, nano banana, model |
+| `BillingSettingLineIcon` | 账单设置、支付设置、文件夹齿轮 | billing settings, payment settings, folder gear |
+| `BranchLineIcon` | 分支、分叉、版本 | branch, fork, version |
+| `BugLineIcon` | Bug、问题、缺陷、调试、虫子 | bug, debug, issue |
+| `CalendarLineIcon` | 日历、日期、日程 | calendar, date, schedule |
+| `CameraControlFillIcon` | 运镜、镜头控制、胶片、电影 | camera control, camera movement, film strip |
+| `CameraControlLineIcon` | 运镜、镜头控制、胶片、电影 | camera control, camera movement, film strip |
+| `CancelFillIcon` | 取消、禁止、停用、方框斜线 | cancel, disable, forbidden, slash |
+| `CancelLineIcon` | 取消、禁止、停用、方框斜线 | cancel, disable, forbidden, slash |
+| `ChallengeLineIcon` | 挑战、比赛、活动、奖杯 | challenge, contest, trophy |
+| `ChangeLineIcon` | 循环、重复、替换、换一换 | repeat, loop, change, replace |
+| `CharacterFillIcon` | 角色、人物、形象、人像 | character, person, avatar |
+| `CharacterToVideoLineIcon` | 角色生视频、人物视频、角色动画 | character to video, character animation |
+| `CheckCircleFillIcon` | 圆形对勾、成功、已完成、通过 | check circle, success, done |
+| `CheckCircleLineIcon` | 圆形对勾、成功、已完成、通过 | check circle, success, done |
+| `CheckLineIcon` | 对勾、勾选、完成、确认、大号 | check, done, confirm |
+| `CheckSmallLineIcon` | 对勾、勾选、完成、选中、确认 | check, done, selected, confirm |
+| `ChecklistLineIcon` | 清单、待办、任务列表、勾选列表 | checklist, todo, tasks |
+| `CircleDashedLineIcon` | 虚线圆、待处理、未开始 | circle dashed, pending, not started |
+| `CircleLineIcon` | 圆、圆圈、未选中、空心圆 | circle, unchecked, empty circle |
+| `CircleStopLineIcon` | 停止、终止生成、圆形方块 | stop, stop generating, circle stop |
+| `ClapperboardLineIcon` | 场记板、视频、电影、影视 | clapperboard, video, film, movie |
+| `ClearLineIcon` | 清除、清空、清理、扫帚 | clear, clean, broom |
+| `ClipboardLineIcon` | 剪贴板、粘贴、清单板 | clipboard, paste |
+| `CloseCircleFillIcon` | 圆形叉、错误、失败、清空输入 | close circle, clear, error |
+| `CloseCircleLineIcon` | 圆形叉、错误、失败、清空输入 | close circle, clear, error |
+| `CloseLineIcon` | 关闭、叉、取消、大号 | close, x, cancel |
+| `CloseSmallLineIcon` | 关闭、叉、取消、删除、清除 | close, x, cancel, dismiss |
+| `CloudUploadLineIcon` | 云上传、上传到云端、云 | cloud upload, cloud |
+| `CodeFileFillIcon` | 代码文件、JSON 文件、尖括号文件 | code file, json file |
+| `CodeFileLineIcon` | 代码文件、JSON 文件、尖括号文件 | code file, json file |
+| `CollapseLineIcon` | 收起面板、折叠、向左收起、侧边栏 | collapse panel, collapse, sidebar |
+| `ConnectFillIcon` | 连接、接入、插头、集成 | connect, plug, integration |
+| `ConnectLineIcon` | 连接、接入、插头、集成 | connect, plug, integration |
+| `ContentFillIcon` | 内容、内容管理、文章、文档 | content, article, document |
+| `ContentLineIcon` | 内容、内容管理、文章、文档 | content, article, document |
+| `CopyLineIcon` | 复制、拷贝、副本 | copy, duplicate |
+| `CreationsLineIcon` | 我的创作、生成记录、历史、最近 | creations, my works, history, recent |
+| `CreditLineIcon` | 积分、点数、额度、余额、硬币、金币 | credit, credits, points, coin, balance |
+| `CropLineIcon` | 裁剪、裁切 | crop |
+| `CrosshairLineIcon` | 准星、定位、瞄准、选取区域 | crosshair, target, focus |
+| `CrownLineIcon` | 皇冠、会员、VIP、高级、付费、专业版 | crown, vip, premium, pro |
+| `CubeLineIcon` | 立方体、3D、模型、方块、物体、盒子 | cube, 3d, model, box, object |
+| `CutFillIcon` | 剪切、剪刀、剪辑 | cut, scissors, trim |
+| `CutLineIcon` | 剪切、剪刀、剪辑 | cut, scissors, trim |
+| `DashboardFillIcon` | 仪表盘、数据看板、控制台、概览 | dashboard, overview, console |
+| `DashboardLineIcon` | 仪表盘、数据看板、控制台、概览 | dashboard, overview, console |
+| `DescribeEmptyLineIcon` | 描述为空、空状态、剪贴板 | describe empty, empty state, clipboard |
+| `DescribeLineIcon` | 描述、看图说话、图生文、反推提示词、文档笔 | describe, image to prompt, document pen |
+| `DiscordFillIcon` | Discord、社区、社交媒体 | discord, community, social |
+| `DiscountLineIcon` | 折扣、优惠、优惠券、百分号 | discount, coupon, percent, sale |
+| `DocumentLineIcon` | 文档、文件、文本 | document, doc, text file |
+| `Dollar50LineIcon` | 50 美元、金额、价格、优惠券 | 50 dollars, price, amount |
+| `DownLargeLineIcon` | 向下、展开、大号下箭头 | chevron down large |
+| `DownSmallFillIcon` | 实心向下三角、下拉、排序 | caret down, triangle down, sort |
+| `DownSmallLineIcon` | 向下、下拉、展开、下箭头 | chevron down, dropdown, expand |
+| `DownSmallPluralLineIcon` | 双向下、向下展开、下移 | chevrons down, double down, expand |
+| `DownloadLineIcon` | 下载、导出、保存到本地 | download, export |
+| `DragAddLineIcon` | 拖拽添加、拖入上传、叠放方框加号 | drag to add, drop to upload |
+| `DurationLineIcon` | 时长、时间、计时、秒数、时钟 | duration, time, clock |
+| `EditingLineIcon` | 编辑、AI 编辑、星星、套索、修改 | edit, ai edit, sparkle, lasso |
+| `EducationPlanLineIcon` | 教育计划、学生套餐、学士帽、毕业 | education plan, student, graduation cap |
+| `ElementFillIcon` | 元素、组件、模块、四宫格 | element, component, blocks, grid |
+| `ElementLineIcon` | 元素、组件、模块、四宫格 | element, component, blocks, grid |
+| `EmailLineIcon` | 邮件、邮箱、信封 | email, mail, envelope |
+| `ErrorFillIcon` | 错误、警告、感叹号、异常 | error, warning, alert |
+| `ErrorLineIcon` | 错误、警告、感叹号、异常 | error, warning, alert |
+| `ExchangeLineIcon` | 交换、互换、左右箭头 | exchange, swap, arrows left right |
+| `ExcitedFillIcon` | 兴奋、惊讶、震惊、表情 | excited, surprised, shocked, emoji |
+| `ExpandLeftLineIcon` | 展开左侧栏、打开侧边栏、左面板 | expand left, open left sidebar, panel left |
+| `ExpandLineIcon` | 展开面板、展开、向右展开、侧边栏 | expand panel, expand, sidebar |
+| `ExpandRightLineIcon` | 展开右侧栏、打开侧边栏、右面板 | expand right, open right sidebar, panel right |
+| `FaceLineIcon` | 人脸、面部识别、换脸、扫脸 | face, face scan, face swap, face id |
+| `FacebookFillIcon` | Facebook、脸书、社交媒体 | facebook, social |
+| `FastLineIcon` | 快速、极速、闪电、加速、快速模式 | fast, quick, lightning, turbo |
+| `FastRegenLineIcon` | 快速重新生成、闪电、极速 | fast regenerate, lightning |
+| `FeedbackLineIcon` | 反馈、意见、建议、问题反馈、气泡感叹号 | feedback, suggestion, bubble exclamation |
+| `FileInputLineIcon` | 文件输入、导入文件、文件箭头 | file input, import file |
+| `FileLineIcon` | 文件、文档、空白文件 | file, document, blank file |
+| `FilePenLineIcon` | 编辑文件、写文件、文件铅笔 | file pen, edit file |
+| `FileTextLineIcon` | 文本文件、文档、文字 | file text, document |
+| `FillScreenLineIcon` | 铺满屏幕、全屏、填充画面 | fill screen, fullscreen, cover |
+| `FilterFillIcon` | 筛选、过滤、漏斗 | filter, funnel |
+| `FilterLineIcon` | 筛选、过滤、漏斗 | filter, funnel |
+| `FoldLeftLineIcon` | 收起左侧栏、折叠侧边栏、左面板 | fold left, collapse left sidebar, panel left |
+| `FoldRightLineIcon` | 收起右侧栏、折叠侧边栏、右面板 | fold right, collapse right sidebar, panel right |
+| `FolderLineIcon` | 文件夹、目录、项目 | folder, directory |
+| `FolderTreeLineIcon` | 文件夹树、目录结构、层级 | folder tree, hierarchy, directory |
+| `FrameLineIcon` | 画框、多画面、叠放方框 | frame, frames, stacked squares |
+| `FramesToVideoLineIcon` | 帧生视频、首尾帧、多帧、关键帧转视频 | frames to video, keyframes, first last frame |
+| `FusionStyleLineIcon` | 融合风格、风格融合、混合风格、魔法特效 | fusion style, blend style, magic |
+| `GenAltFillIcon` | 生成、创建、新建、实心圆加号（备选） | generate, create, plus circle alt |
+| `GenFillIcon` | 生成、创建、新建、实心圆加号 | generate, create, new, plus circle |
+| `GenerateLineIcon` | 生成、发送、提交、向上箭头 | generate, send, submit, arrow up |
+| `GhostFillIcon` | 幽灵、隐身、匿名 | ghost, anonymous, hidden |
+| `GhostLineIcon` | 幽灵、隐身、匿名 | ghost, anonymous, hidden |
+| `GiftLineIcon` | 礼物、礼品、礼盒、奖励、福利 | gift, present, reward |
+| `GptLineIcon` | GPT、ChatGPT、OpenAI、模型 | gpt, chatgpt, openai, model |
+| `GridFillIcon` | 网格、宫格、平铺、列表视图 | grid, gallery, layout, tiles |
+| `GridLineIcon` | 网格、宫格、平铺、列表视图 | grid, gallery, layout, tiles |
+| `HandLineIcon` | 手、手掌、抓手、拖动、举手 | hand, palm, grab, drag |
+| `HappyFillIcon` | 开心、高兴、笑脸、表情 | happy, smile, emoji |
+| `HelpFillIcon` | 帮助、问号、疑问、说明、常见问题 | help, question, faq |
+| `HelpLineIcon` | 帮助、问号、疑问、说明、常见问题 | help, question, faq |
+| `HistoryLineIcon` | 历史记录、最近、浏览记录、时钟 | history, recent, clock |
+| `HomeFillIcon` | 首页、主页、房子、返回首页 | home, house, main |
+| `HomeLineIcon` | 首页、主页、房子、返回首页 | home, house, main |
+| `HotFillIcon` | 热门、火焰、爆款 | hot, fire, popular |
+| `IdLineIcon` | ID、身份、编号、证件 | id, identity |
+| `ImageEditingLineIcon` | 图片编辑、修图、改图、P图 | image editing, photo edit, retouch |
+| `ImageEmptyLineIcon` | 暂无图片、图片空状态、添加图片 | no image, image empty, empty state |
+| `ImageFillIcon` | 图片、图像、照片、相册 | image, picture, photo |
+| `ImageLineIcon` | 图片、图像、照片、相册 | image, picture, photo |
+| `ImageToVideoFillIcon` | 图生视频、图片转视频、图转视频、让图片动起来 | image to video, animate image, i2v |
+| `ImageToVideoLineIcon` | 图生视频、图片转视频、图转视频、让图片动起来 | image to video, animate image, i2v |
+| `ImportLineIcon` | 导入、托盘向下箭头 | import, tray arrow down |
+| `InboxLineIcon` | 通知、铃铛、提醒、消息中心、收件箱 | notification, bell, alert, inbox |
+| `IndifferentFillIcon` | 冷漠、无所谓、平静、中性表情 | indifferent, neutral, emoji |
+| `InfoCircleLineIcon` | 信息、说明、详情、提示 | info, information, about |
+| `InfoLineIcon` | 信息、说明、字母 i | info, information |
+| `InstagramLineIcon` | Instagram、ins、社交媒体 | instagram, social |
+| `InstallLineIcon` | 安装、下载安装、向下箭头 | install, download, arrow down |
+| `InviteLineIcon` | 邀请、邀请好友、添加成员、加人 | invite, add member, add user |
+| `InvoiceLineIcon` | 发票、账单、收据 | invoice, receipt, bill |
+| `JsonLineIcon` | JSON、代码、花括号、数据 | json, code, braces, data |
+| `LanguageLineIcon` | 语言、多语言、翻译、地球、国际化 | language, translate, globe, i18n |
+| `LeftLargeLineIcon` | 向左、返回、大号左箭头 | chevron left large, back |
+| `LeftSmallFillIcon` | 实心向左三角、上一个 | caret left, triangle left |
+| `LeftSmallLineIcon` | 向左、返回、上一个、左箭头 | chevron left, back, previous |
+| `LeftSmallPluralLineIcon` | 双左箭头、向左、快退、最前 | chevrons left, double left, first |
+| `LibraryFillIcon` | 库、资料库、收藏、合集、书架 | library, collection, saved |
+| `LibraryLineIcon` | 库、资料库、收藏、合集、书架 | library, collection, saved |
+| `LikedEmptyLineIcon` | 暂无收藏、收藏为空、爱心虚线框、空状态 | no favorites, liked empty, empty state |
+| `LikedFillIcon` | 喜欢、点赞、收藏、爱心 | like, heart, favorite |
+| `LikedLineIcon` | 喜欢、点赞、收藏、爱心 | like, heart, favorite |
+| `LinkLineIcon` | 链接、网址、超链接、复制链接 | link, url, hyperlink |
+| `LipSyncVideoFillIcon` | 对口型、唇形同步、口型视频 | lip sync, lipsync video |
+| `ListChecksLineIcon` | 任务清单、待办列表、勾选列表 | list checks, todo, checklist |
+| `LoaderLineIcon` | 加载中、等待、进行中 | loader, loading, spinner |
+| `LocationFillIcon` | 位置、地点、山、地形 | location, place, mountain, terrain |
+| `LocationLineIcon` | 位置、地点、山、地形 | location, place, mountain, terrain |
+| `LockFillIcon` | 锁定、上锁、私密、不可编辑 | lock, locked, private |
+| `LogInLineIcon` | 登录、进入、箭头进门 | log in, sign in, enter |
+| `LogOutLineIcon` | 退出登录、登出、箭头出门 | log out, sign out, exit |
+| `ManageLineIcon` | 管理、设置、螺母、六边形 | manage, settings, nut, hexagon |
+| `MenuLineIcon` | 菜单、导航、三条横线、汉堡菜单 | menu, hamburger, navigation |
+| `MessageCircleLineIcon` | 消息、聊天、圆形气泡 | message, chat, circle bubble |
+| `MessageLineIcon` | 消息、聊天、对话气泡、评论 | message, chat, speech bubble, comment |
+| `MessageSquareLineIcon` | 消息、评论、方形气泡 | message, comment, square bubble |
+| `MessageSquarePlusLineIcon` | 新消息、添加评论、方形气泡加号 | new message, add comment |
+| `MessagesLineIcon` | 对话、聊天、多条消息、讨论、评论 | messages, chat, conversation, comments |
+| `MinusLineIcon` | 减、减号、删除、缩小、移除 | minus, remove, subtract |
+| `ModelContextProtocolLineIcon` | MCP、模型上下文协议、连接器、插件 | mcp, model context protocol, connector |
+| `Month3LineIcon` | 三个月、季度、季付、日历 | 3 months, quarterly, calendar |
+| `MoreFramesLineIcon` | 多帧、多张图、关键帧、分镜 | more frames, multi frame, storyboard |
+| `MoreHorizontalLineIcon` | 更多、横向三点、操作菜单、省略号 | more, ellipsis, horizontal dots, meatballs |
+| `MoreListLineIcon` | 菜单、列表、三条线、更多 | menu, list, hamburger, more |
+| `MoreVerticalLineIcon` | 更多、竖向三点、操作菜单 | more, kebab, vertical dots |
+| `MoveFileLineIcon` | 移动文件、移动到文件夹、转移 | move file, move to folder |
+| `MusicLineIcon` | 音乐、歌曲、音符、背景音乐 | music, song, note, bgm |
+| `MuteLineIcon` | 静音、关闭声音 | mute, sound off |
+| `NaturalLanguageFillIcon` | 自然语言、说话、语音输入、人头声波 | natural language, speak, voice input |
+| `NaturalLanguageLineIcon` | 自然语言、说话、语音输入、人头声波 | natural language, speak, voice input |
+| `NavigateLineIcon` | 打开、跳转、外部链接、新窗口、方框箭头 | open, navigate, external link, new window |
+| `NoPreviewLineIcon` | 隐藏、不可见、闭眼、不预览 | hide, invisible, eye off |
+| `OptimizeLineIcon` | 优化、润色、魔法棒、提示词优化 | optimize, enhance, magic wand, improve prompt |
+| `PaperclipLineIcon` | 附件、回形针、上传附件 | attachment, paperclip |
+| `PartnerFillIcon` | 合作伙伴、用户、人像 | partner, user, person |
+| `PauseFillIcon` | 暂停 | pause |
+| `PictureLineIcon` | 图片、图像、照片、风景 | picture, image, photo |
+| `PinAltFillIcon` | 置顶、固定、图钉（另一款） | pin, pushpin |
+| `PinFillIcon` | 置顶、固定、图钉、钉住 | pin, pinned, sticky |
+| `PinLineIcon` | 置顶、固定、图钉、钉住 | pin, pinned, sticky |
+| `PlayFillIcon` | 播放、开始 | play, start |
+| `PlayfulFillIcon` | 俏皮、调皮、眨眼、表情 | playful, wink, emoji |
+| `PlusCircleFillIcon` | 圆形加号、添加、新增 | plus circle, add |
+| `PlusCircleLineIcon` | 圆形加号、添加、新增 | plus circle, add |
+| `PlusLineIcon` | 加、加号、新增、添加、创建 | plus, add, new, create |
+| `PlusSmallLineIcon` | 加、小号加号、新增、添加 | plus small, add |
+| `PreviewFillIcon` | 预览、查看、眼睛、可见、显示 | preview, view, eye, visible, show |
+| `PreviewLineIcon` | 预览、查看、眼睛、可见、显示 | preview, view, eye, visible, show |
+| `ProfileFillIcon` | 个人、头像、用户、我的、账户 | profile, user, account, me |
+| `ProfileLineIcon` | 个人、头像、用户、我的、账户 | profile, user, account, me |
+| `PromptLineIcon` | 提示词、文本、文字输入、文档 T | prompt, text, text input, document |
+| `PropsLineIcon` | 道具、物品、立方体、盒子 | props, item, cube, box |
+| `PublishLineIcon` | 发布、发送、纸飞机、投稿 | publish, send, paper plane, post |
+| `QuantityLineIcon` | 数量、生成张数、图层、层叠 | quantity, count, layers, stack |
+| `QuestionMessageLineIcon` | 提问、咨询、问号气泡 | question, ask, help bubble |
+| `QuickAppsFillIcon` | 快捷应用、应用、小工具、模板 | quick apps, apps, tools, templates |
+| `QuickAppsLineIcon` | 快捷应用、应用、小工具、模板 | quick apps, apps, tools, templates |
+| `QuoteLineIcon` | 引用、引号、回复 | quote, reply, quotation |
+| `RadioAutoLineIcon` | 自动比例、自适应尺寸、适配、比例自动 | auto ratio, auto fit, adaptive size |
+| `Ratio16x9LineIcon` | 比例 16:9、横屏、宽屏 | aspect ratio 16:9, landscape, widescreen |
+| `Ratio1x1LineIcon` | 比例 1:1、方形、正方形 | aspect ratio 1:1, square |
+| `Ratio21x9LineIcon` | 比例 21:9、超宽屏、电影 | aspect ratio 21:9, ultrawide, cinema |
+| `Ratio3x4LineIcon` | 比例 3:4、竖版 | aspect ratio 3:4 |
+| `Ratio4x3LineIcon` | 比例 4:3、横版 | aspect ratio 4:3 |
+| `Ratio9x16LineIcon` | 比例 9:16、竖屏、手机、短视频 | aspect ratio 9:16, portrait, vertical |
+| `RedditFillIcon` | Reddit、社交媒体、论坛 | reddit, social |
+| `ReduceFillIcon` | 减少、移除、实心圆减号 | reduce, remove, minus circle |
+| `ReeditLineIcon` | 重新编辑、再次编辑、铅笔 | re-edit, edit again, pencil |
+| `ReferenceToVideoLineIcon` | 参考生视频、参考图、主体参考、摄像机 | reference to video, r2v, video |
+| `RegenLineIcon` | 重新生成、再来一次、循环箭头星星 | regenerate, regen, retry, sparkle loop |
+| `RenameLineIcon` | 重命名、编辑名称、方框铅笔 | rename, edit name |
+| `ReportFillIcon` | 举报、反馈问题、投诉、对话气泡感叹号 | report, complaint, bubble exclamation |
+| `ReportLineIcon` | 举报、反馈问题、投诉、对话气泡感叹号 | report, complaint, bubble exclamation |
+| `ResetLineIcon` | 重置、恢复默认、撤销、逆时针箭头 | reset, restore, undo, rotate ccw |
+| `ResizerLineIcon` | 调整尺寸、拖拽缩放、拉伸 | resize, resizer, drag handle |
+| `Resolution480pLineIcon` | 480P、分辨率、清晰度、显示器 | resolution 480p, monitor |
+| `Resolution720pLineIcon` | 720P、分辨率、清晰度、显示器 | resolution 720p, monitor |
+| `RestylePhotoLineIcon` | 照片风格化、换风格、重绘照片 | restyle photo, stylize photo |
+| `ResubscribeLineIcon` | 重新订阅、续订、恢复订阅、卡片循环 | resubscribe, renew, card refresh |
+| `RetryLineIcon` | 重试、再试一次、刷新、循环箭头 | retry, reload, refresh |
+| `RightLargeLineIcon` | 向右、进入、大号右箭头 | chevron right large, next |
+| `RightSmallFillIcon` | 实心向右三角、播放、下一个 | caret right, triangle right |
+| `RightSmallLineIcon` | 向右、进入、下一个、右箭头 | chevron right, next, enter |
+| `RightSmallPluralLineIcon` | 双右箭头、向右、快进、最后 | chevrons right, double right, last |
+| `RuleLineIcon` | 规则、规范、手册、条款、说明书 | rule, rules, guidelines, handbook, terms |
+| `SadFillIcon` | 难过、伤心、哭、表情 | sad, cry, emoji |
+| `SaveLineIcon` | 保存、存储、收藏 | save, store |
+| `SearchLineIcon` | 搜索、查找、放大镜 | search, find, magnifier |
+| `SelectFillIcon` | 多选、选择、勾选框、批量选择 | select, multi select, checkbox, batch |
+| `SelectLineIcon` | 多选、选择、勾选框、批量选择 | select, multi select, checkbox, batch |
+| `SettingsLineIcon` | 设置、齿轮、偏好设置、配置 | settings, gear, preferences, config |
+| `ShareFileLineIcon` | 共享文件夹、分享文件、文件夹用户 | share file, shared folder |
+| `ShareLineIcon` | 分享、转发、弯箭头 | share, forward, curved arrow |
+| `ShieldCheckFillIcon` | 安全、已验证、认证、盾牌对勾 | shield check, verified, secure |
+| `ShieldCheckLineIcon` | 安全、已验证、认证、盾牌对勾 | shield check, verified, secure |
+| `SingLineIcon` | 唱歌、演唱、K歌、麦克风 | sing, karaoke, microphone |
+| `SkillFillIcon` | 技能、插件、拼图、扩展 | skill, plugin, puzzle, extension |
+| `SkillLineIcon` | 技能、插件、拼图、扩展 | skill, plugin, puzzle, extension |
+| `SkillShortcutLineIcon` | 斜杠命令、快捷指令、技能快捷方式 | slash command, shortcut, skill shortcut |
+| `SlideHorizontallyLineIcon` | 左右滑动、横向滑动、拖动对比、左右切换 | slide horizontally, swipe, compare slider |
+| `SmallScreenLineIcon` | 小屏、窗口化、退出全屏 | small screen, windowed, exit fullscreen |
+| `SortAmountDownLineIcon` | 降序、排序、从大到小 | sort descending, sort |
+| `SortAmountUpLineIcon` | 升序、排序、从小到大 | sort ascending, sort |
+| `SparklesFillIcon` | AI、魔法、星星、闪光、智能 | sparkles, ai, magic, stars |
+| `SpeedLineIcon` | 速度、倍速、计时器 | speed, playback speed, timer |
+| `SplitLineIcon` | 分割、拆分、分屏 | split, divide |
+| `SponsorshipLineIcon` | 赞助、资助、银行、美元 | sponsorship, funding, bank, dollar |
+| `SquarePenLineIcon` | 编辑、写作、新建、方框铅笔 | edit, write, compose, square pen |
+| `SquareTerminalLineIcon` | 终端、命令行、代码执行 | terminal, console, command line |
+| `StudentCardLineIcon` | 学生证、学生认证、证件卡 | student card, student id, verification |
+| `StyleFillIcon` | 风格、画风、星星、闪光、AI 风格 | style, sparkles, stars, ai style |
+| `SubmissionSuccessfulLineIcon` | 提交成功、已认证、徽章对勾 | submission successful, success, verified badge |
+| `SubscriptionLineIcon` | 订阅、会员、票券、会员卡 | subscription, ticket, membership card |
+| `SwitchHorizontalLineIcon` | 左右切换、交换、互换、切换方向 | switch horizontal, swap, exchange, arrows left right |
+| `SwitchLineIcon` | 切换、开关、转换 | switch, toggle |
+| `TagLineIcon` | 标签、分类、价签 | tag, label, category |
+| `TalkingAvatarFillIcon` | 数字人、说话头像、口播、虚拟主播 | talking avatar, talking head, digital human |
+| `TalkingAvatarLineIcon` | 数字人、说话头像、口播、虚拟主播 | talking avatar, talking head, digital human |
+| `TeamLineIcon` | 团队、成员、多人、协作 | team, members, group, people |
+| `TemporaryModeFillIcon` | 临时模式、无痕模式、隐身、不保存记录 | temporary mode, incognito, private |
+| `TemporaryModeLineIcon` | 临时模式、无痕模式、隐身、不保存记录 | temporary mode, incognito, private |
+| `TextToImageFillIcon` | 文生图、文字生成图片、对话气泡、图片 | text to image, t2i, chat bubble, image |
+| `TextToSpeechFillIcon` | 文字转语音、配音、朗读、语音合成 | text to speech, tts, voice over |
+| `TextToVideoFillIcon` | 文生视频、文字转视频、对话气泡、摄像机 | text to video, t2v, chat bubble, video |
+| `ThinkLineIcon` | 思考、推理、深度思考、大脑 | think, reasoning, brain |
+| `ThumbsDownFillIcon` | 踩、差评、不喜欢、大拇指向下 | thumbs down, dislike, bad |
+| `ThumbsDownLineIcon` | 踩、差评、不喜欢、大拇指向下 | thumbs down, dislike, bad |
+| `ThumbsUpFillIcon` | 点赞、赞、好评、大拇指向上 | thumbs up, like, good |
+| `ThumbsUpLineIcon` | 点赞、赞、好评、大拇指向上 | thumbs up, like, good |
+| `TikTokFillIcon` | TikTok、抖音、短视频、社交媒体 | tiktok, douyin, social |
+| `TipsFillIcon` | 提示、注意、感叹号、圆圈感叹号、小贴士 | tips, notice, exclamation circle, attention |
+| `TipsLineIcon` | 提示、注意、感叹号、圆圈感叹号、小贴士 | tips, notice, exclamation circle, attention |
+| `ToneLineIcon` | 语气、情绪、语调、表情 | tone, mood, emotion |
+| `TrashLineIcon` | 删除、垃圾桶、移除、回收站 | delete, trash, remove, bin |
+| `TrendingLineIcon` | 热门、趋势、火焰、流行 | trending, hot, fire, popular |
+| `TutorialLineIcon` | 教程、指南、书本、学习、说明文档 | tutorial, guide, book, learn, docs |
+| `TwitterFillIcon` | Twitter、X、推特、社交媒体 | twitter, x, social |
+| `UnlikedLineIcon` | 取消喜欢、取消收藏、不喜欢 | unlike, unfavorite |
+| `UnlockFillIcon` | 解锁、公开、可编辑 | unlock, unlocked, public |
+| `UnpinLineIcon` | 取消置顶、取消固定、图钉划掉 | unpin, pin off |
+| `UpLargeLineIcon` | 向上、收起、大号上箭头 | chevron up large |
+| `UpSmallFillIcon` | 实心向上三角、排序 | caret up, triangle up, sort |
+| `UpSmallLineIcon` | 向上、收起、上箭头 | chevron up, collapse |
+| `UpSmallPluralLineIcon` | 双向上、向上折叠、收起、上移 | chevrons up, double up, collapse |
+| `UpgradeFillIcon` | 升级、星星、闪耀、会员升级 | upgrade, star, sparkle, level up |
+| `UpgradeLineIcon` | 升级、星星、闪耀、会员升级 | upgrade, star, sparkle, level up |
+| `UploadBoxLineIcon` | 上传、导出、分享、方框向上箭头 | upload, export, share, box arrow up |
+| `UploadFileLineIcon` | 附件、上传附件、回形针 | attachment, upload file, paperclip |
+| `UploadLineIcon` | 上传、导入、托盘向上箭头 | upload, import, tray arrow up |
+| `Upscale1080pLineIcon` | 1080P、高清、放大、显示器 | upscale 1080p, full hd, monitor |
+| `Upscale2kLineIcon` | 2K、高清、放大、显示器 | upscale 2k, monitor |
+| `Upscale4kLineIcon` | 4K、超清、放大、显示器 | upscale 4k, ultra hd, monitor |
+| `Upscale6kLineIcon` | 6K、超清、放大、显示器 | upscale 6k, monitor |
+| `UpscaleLineIcon` | 高清、放大、超分、提升画质、增强 | upscale, enhance, hd, super resolution |
+| `VaryLineIcon` | 变体、魔法棒、星星、再生成相似 | vary, variation, magic wand |
+| `VideoEmptyLineIcon` | 暂无视频、视频空状态、添加视频 | no video, video empty, empty state |
+| `VideoToCartoonLineIcon` | 视频转动漫、卡通化、二次元、面具、画笔 | video to cartoon, anime, mask, brush |
+| `VideoToVideoLineIcon` | 视频转视频、视频风格化、视频重绘 | video to video, restyle video, v2v |
+| `VoiceLineIcon` | 语音、麦克风、录音、说话 | voice, microphone, mic, record |
+| `VolumeFillIcon` | 音量、声音、喇叭、扬声器 | volume, sound, speaker |
+| `VolumeLineIcon` | 音量、声音、喇叭、扬声器 | volume, sound, speaker |
+| `WaveformLineIcon` | 波形、音频、声音、声波 | waveform, audio, sound wave |
+| `WithWatermarkLineIcon` | 有水印、带水印、印章、盖章 | with watermark, stamp |
+| `WithoutWatermarkLineIcon` | 无水印、去水印、印章划掉 | without watermark, remove watermark, stamp off |
+| `WrenchLineIcon` | 工具、扳手、修复、调用工具 | tool, wrench, fix |
+| `YouTubeFillIcon` | YouTube、油管、视频平台、社交媒体 | youtube, video, social |
+| `ZoomInLineIcon` | 放大查看、缩放、放大镜、查看大图 | zoom in, magnify, enlarge |
 
 ## 品牌图标（0）
 
