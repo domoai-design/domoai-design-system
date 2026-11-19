@@ -39,16 +39,31 @@ export default function LayoutPage() {
         rows={Object.entries(blurs).map(([k, b]) => [<Code key="k">backdrop-blur-{k}</Code>, `${b.figma}（${b.radius}）`, `${b.radius * BLUR_RATIO}px`])}
       />
       <H2 id="spacing">间距</H2>
-      <P>Figma space/N（px）对应 Tailwind 4px 刻度 N/4，例如 space/12 → p-3、gap-3。</P>
-      <div className="flex flex-col gap-2">
-        {space.filter((px) => px > 0).map((px) => (
-          <div key={px} className="flex items-center gap-4">
-            <span className="w-24 shrink-0 typo-code-12-400 text-foreground-tertiary">space/{px}</span>
-            <div className="h-3 rounded-xs bg-accent" style={{ width: px }} />
-            <Code>{px === 1 ? "px" : px / 4}</Code>
-          </div>
-        ))}
-      </div>
+      <P>
+        Figma 变量 <Code>space/12</Code> 里的数字就是像素（12px）。代码用 Tailwind 的 4px 刻度：类名里的数字 × 4 = 像素，所以 12px 写作{" "}
+        <Code>p-3</Code>、<Code>gap-3</Code>（3 × 4 = 12）。1px 写作 <Code>p-px</Code>，2px 写作 <Code>p-0.5</Code>。
+      </P>
+      <Table
+        head={["Figma 变量", "像素", "代码写法", "示意"]}
+        rows={space
+          .filter((px) => px > 0)
+          .map((px) => {
+            const n = px === 1 ? "px" : String(px / 4);
+            return [
+              <span key="f" className="typo-code-12-400 text-foreground-secondary">
+                space/{px}
+              </span>,
+              <span key="p" className="typo-body-14-500 text-foreground">
+                {px}px
+              </span>,
+              <span key="c" className="flex flex-wrap gap-1">
+                <Code>p-{n}</Code>
+                <Code>gap-{n}</Code>
+              </span>,
+              <div key="b" className="mt-1 h-3 rounded-xs bg-accent" style={{ width: px }} />,
+            ];
+          })}
+      />
       <H2 id="breakpoints">断点与栅格</H2>
       <Table
         head={["前缀", "宽度", "设备"]}
