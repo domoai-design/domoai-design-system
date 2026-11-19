@@ -37,6 +37,7 @@
 | [UploadMedia](#uploadmedia) | 已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
 | [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
 | [Form](#form) | 表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。 | [Form](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934) |
+| [Navigation](#navigation) | 导航基础件：Web 侧栏 SidebarNavigation（NavigationItem、SidebarNavigationIcon、SidebarLogo、SidebarAvatar）、移动端顶栏 TopBarMobile、移动端底部标签栏 Tabber / TabberItem，以及头像 Avatar。 | [Navigation](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=954-8526) |
 
 ## Button
 
@@ -1539,4 +1540,131 @@ Figma：[Form / 7663:49934](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/
   <FormField label="Message"><TextArea name="message" height={120} placeholder="Say something" /></FormField>
   <Button type="submit">Submit</Button>
 </Form>
+```
+
+## Navigation
+
+导航基础件：Web 侧栏 SidebarNavigation（NavigationItem、SidebarNavigationIcon、SidebarLogo、SidebarAvatar）、移动端顶栏 TopBarMobile、移动端底部标签栏 Tabber / TabberItem，以及头像 Avatar。
+
+Figma：[Navigation / 954:8526](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=954-8526)
+
+**何时使用**
+
+- SidebarNavigation：Web 端（xl）页面的左侧导航都用它；`primaryArea` 放一级入口，`secondaryArea` 放 MCP / API / Help 等次级入口，`footer` 放升级入口与 SidebarAvatar。
+- SidebarNavigation：展开状态需要记忆时用受控的 `isExpanded` + `onExpandedChange`；内部的 NavigationItem / SidebarAvatar / Logo 会自动切换形态，不用逐个传。
+- NavigationItem：页面入口传 `href`（配合 RouterProvider 走客户端路由），当前页传 `isSelected`（输出 aria-current="page"）。
+- NavigationItem：一级入口图标用 `<SidebarNavigationIcon variant="…" />`，选中时自动换成 Fill 图标；其他入口传 Line 图标，需要时用 `selectedIcon` 指定 Fill 图标。
+- SidebarAvatar：已登录时配合 Dropdown 打开账户菜单（不传 href 即渲染为按钮）；未登录时 `isSignedIn={false}` 并传 `onSignIn`。
+- TopBarMobile：已登录（Figma variant=LoggedIn）的 actions 放积分入口、`<TopBarMobileAction>`（通知）和 `<Avatar size="sm">`。
+- TopBarMobile：未登录（variant=NotLoggedIn）的 actions 放语言切换 `<TopBarMobileAction>` 和 primary「Get Started」按钮。
+- TopBarMobileAction：顶栏里的纯图标操作都用它（图标自动为 foreground/secondary），必须写 aria-label。
+- Tabber：只在 mobile 布局使用，固定在页面底部；Web 端用 SidebarNavigation。
+- TabberItem：页面入口传 `href` + `isActive`（输出 aria-current），图标传 Line，`activeIcon` 传对应的 Fill。
+- TabberItem：中间的创作入口用 `isIconOnly` 并传 `onPress`；文字仍要写，作为读屏名称。
+- Avatar：移动端顶栏右上角用 `size="sm"`（32px）。
+- Avatar：侧栏底部的账户入口不要自己拼，用 `SidebarAvatar`（已处理登录 / 未登录、展开 / 收起）。
+- Avatar：头像旁边已经显示用户名时传 `alt=""`，避免读屏重复朗读。
+
+**不要**
+
+- NavigationItem：不要用 className 改导航项颜色、高度或圆角。
+- SidebarNavigation：不要把侧栏写死路由或在组件里判断当前路径；选中态由页面根据路由传 `isSelected`。
+- 不要在 Web 端（xl）使用 TopBarMobile；Web 端用 SidebarNavigation。
+- 不要在 Tabber 里放超过 5 个标签项。
+- 不要用 className 改标签项颜色或高度。
+- Avatar：不要用 className 改头像尺寸或圆角；需要新尺寸先在设计系统中新增。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `SidebarNavigation.isExpanded / defaultExpanded` | `boolean` | `true` | 展开 240px / 收起 68px（受控 / 非受控） | expand |
+| `SidebarNavigation.onExpandedChange` | `(isExpanded: boolean) => void` | — | 点击 Logo 区收起 / 展开按钮时触发 | — |
+| `SidebarNavigation.primaryArea` | `ReactNode` | — | 主导航，占满剩余高度、过多时滚动，项间距 2px | primary area（slot） |
+| `SidebarNavigation.secondaryArea` | `ReactNode` | — | 次级导航，项间距 2px | secondary area（slot） |
+| `SidebarNavigation.footer` | `ReactNode` | — | 底部：升级 / 积分入口与 SidebarAvatar（展开间距 8px，收起 16px） | — |
+| `SidebarNavigation.logoHref / logo` | `string / ReactNode` | — | 默认 Logo 的跳转地址 / 替换整个 Logo 区 | — |
+| `SidebarNavigation.aria-label` | `string` | `"Main"` | 导航地标的读屏名称 | — |
+| `NavigationItem.children` | `ReactNode` | — | 导航文字（circle 时作为读屏名称） | — |
+| `NavigationItem.icon / selectedIcon` | `ReactNode` | — | 18px 图标 / 选中时换用的图标 | — |
+| `NavigationItem.isSelected` | `boolean` | `false` | 当前页：品牌色 soft 底，输出 aria-current="page" | state=selected |
+| `NavigationItem.size` | `"rounded" \| "circle"` | `跟随侧栏` | 216×36 图标 + 文字 / 36×36 仅图标 | size |
+| `NavigationItem.href / onPress` | `string / (e: PressEvent) => void` | — | 传 href 渲染为链接，否则渲染为按钮 | — |
+| `NavigationItem.endContent` | `ReactNode` | — | 文字右侧 16px 内容（如展开箭头） | DownSmallLine / UpSmallLine（隐藏图层） |
+| `SidebarNavigationIcon.variant` | `"home" \| "agent" \| "video" \| "image" \| "quickapps" \| "assets"` | — | 一级入口图标（Icons 库 Line / Fill 对） | variant |
+| `SidebarNavigationIcon.isFull` | `boolean` | `跟随 NavigationItem 选中态` | Fill 图标 + accent/soft-foreground | isFull |
+| `SidebarLogo.isExpanded / onToggle / href` | `boolean / () => void / string` | `跟随侧栏` | Logo 区（侧栏自动渲染）：展开 = 完整 Logo + 收起按钮；收起 = 圆形 Logo，悬停显示展开按钮 | .Logo state expand / fold / fold-hover |
+| `SidebarAvatar.isSignedIn` | `boolean` | `true` | 已登录显示头像（+ 用户名），未登录显示 Sign In 按钮 | .Avatar state（Figma 名称与画面相反） |
+| `SidebarAvatar.isExpanded` | `boolean` | `跟随侧栏` | 展开：头像 + 用户名整行 / 宽按钮；收起：40px 头像 / 40px 图标按钮 | .Avatar #1666:2874 / #1666:3104 |
+| `SidebarAvatar.src / name` | `string` | — | 头像地址 / 用户名（同时作为读屏名称） | — |
+| `SidebarAvatar.href / onPress` | `string / (e: PressEvent) => void` | — | 已登录入口的跳转或点击（也可作为 Dropdown 的触发器） | — |
+| `SidebarAvatar.onSignIn / signInLabel` | `(e: PressEvent) => void / string` | `"Sign In"` | 未登录时的登录按钮 | — |
+| `TopBarMobile.actions` | `ReactNode` | — | 右侧操作组（间距 8px） | variant（LoggedIn / NotLoggedIn 由内容体现） |
+| `TopBarMobile.logo` | `ReactNode` | — | 替换左侧 Logo（默认 DomoAILogo full） | — |
+| `TopBarMobile.logoHref` | `string` | — | 默认 Logo 的跳转地址 | — |
+| `TopBarMobile.children` | `ReactNode` | — | 完全自定义内容（忽略 logo / actions） | Content（slot） |
+| `TopBarMobileAction` | `ButtonProps（无 variant / size）` | — | ghost 36px 纯图标按钮，图标 foreground/secondary；需 aria-label | — |
+| `Tabber.children` | `ReactNode` | — | 若干 TabberItem，自动等分宽度 | content（slot） |
+| `Tabber.aria-label` | `string` | `"Main"` | 导航地标的读屏名称 | — |
+| `TabberItem.children` | `ReactNode` | — | 标签文字（Body/10），isIconOnly 时作为读屏名称 | — |
+| `TabberItem.icon / activeIcon` | `ReactNode` | — | 图标 18px（纯图标 38px）/ 选中时换用的图标 | — |
+| `TabberItem.isActive` | `boolean` | `false` | 当前页：品牌色 + Body/10-700，输出 aria-current | active（default 取反） |
+| `TabberItem.isIconOnly` | `boolean` | `false` | 38px 纯图标大按钮，无选中样式 | only icon |
+| `TabberItem.showBadge / badgeLabel` | `boolean / string` | `false` | 图标右上角 6px 品牌色圆点 / 圆点的读屏文字 | showBadge |
+| `TabberItem.href` | `string` | — | 链接地址（不传则渲染为按钮，用 onPress） | — |
+| `TabberItem.onPress` | `(e: PressEvent) => void` | — | 点击回调（React Aria） | — |
+| `Avatar.src` | `string` | — | 头像图片地址，不传或加载失败时显示首字母 | — |
+| `Avatar.name` | `string` | — | 用户名：图片替代文本 + 无图时的首字母 | — |
+| `Avatar.alt` | `string` | — | 图片替代文本，默认取 name | — |
+| `Avatar.fallback` | `ReactNode` | — | 自定义无图时的内容 | — |
+| `Avatar.size` | `"sm" \| "md" \| "lg"` | `"md"` | 32 / 36 / 40px | — |
+
+**侧栏**
+
+```tsx
+<SidebarNavigation
+  logoHref="/"
+  primaryArea={
+    <>
+      <NavigationItem href="/" isSelected icon={<SidebarNavigationIcon variant="home" />}>Home</NavigationItem>
+      <NavigationItem href="/assets" icon={<SidebarNavigationIcon variant="assets" />}>Assets</NavigationItem>
+    </>
+  }
+  secondaryArea={<NavigationItem href="/help" icon={<HelpLineIcon />}>Help</NavigationItem>}
+  footer={<SidebarAvatar src={user.avatar} name={user.name} onPress={openAccountMenu} />}
+/>
+```
+
+**移动端顶栏（已登录）**
+
+```tsx
+<TopBarMobile
+  logoHref="/"
+  actions={
+    <>
+      <TopBarMobileAction aria-label="Inbox" onPress={openInbox}><InboxLineIcon /></TopBarMobileAction>
+      <Avatar src={user.avatar} name={user.name} size="sm" />
+    </>
+  }
+/>
+```
+
+**底部标签栏**
+
+```tsx
+<Tabber>
+  <TabberItem href="/" isActive icon={<HomeLineIcon />} activeIcon={<HomeFillIcon />}>Home</TabberItem>
+  <TabberItem isIconOnly icon={<PlusLineIcon />} onPress={create}>Create</TabberItem>
+  <TabberItem href="/inbox" showBadge badgeLabel="New messages" icon={<InboxLineIcon />}>Inbox</TabberItem>
+</Tabber>
+```
+
+**基础**
+
+```tsx
+<Avatar src={user.avatarUrl} name={user.name} />
+```
+
+**顶栏**
+
+```tsx
+<Avatar src={user.avatarUrl} name={user.name} size="sm" />
 ```

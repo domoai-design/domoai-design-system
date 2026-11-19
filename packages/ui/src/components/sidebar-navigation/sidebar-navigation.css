@@ -1,0 +1,21 @@
+/*
+ * SidebarNavigation 家族（Figma: Navigation 页）里对 Button 的局部覆盖。布局与颜色见各组件 tsx 中的 Tailwind 类。
+ * 选择器写成 `.button.domo-button.…`，优先级高于 button.css 的尺寸 / 样式类。
+ */
+@layer components {
+  /* .Logo（#1083:6194）收起按钮：ghost 纯图标按钮，Figma 把图标覆盖为 foreground/secondary */
+  .button.domo-button.domo-sidebar-logo__toggle {
+    --button-fg: var(--foreground-secondary);
+  }
+
+  /*
+   * .Avatar 未登录（#1666:2874 / #1666:3104）：outline-accent 按钮在 Figma 中被覆盖为 40px 高，
+   * 与已登录头像（36px 头像行内容 / 40px 圆形头像）对齐。展开时 lg（文字 Body/16、图标 20），收起时 md 纯图标（图标 18）。
+   */
+  .button.domo-button.domo-sidebar-avatar__sign-in {
+    height: 40px;
+  }
+  .button.domo-button.domo-button--icon-only.domo-sidebar-avatar__sign-in {
+    width: 40px;
+  }
+}

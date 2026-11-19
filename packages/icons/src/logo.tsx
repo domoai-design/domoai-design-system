@@ -1,5 +1,5 @@
 import type { ImgHTMLAttributes } from "react";
-import iconAsset from "../assets/brand/domoai-logo-icon.svg";
+import avatarAsset from "../assets/brand/domoai-logo-avatar.jpg";
 import fullAsset from "../assets/brand/domoai-logo-white.svg";
 
 /**
@@ -7,6 +7,7 @@ import fullAsset from "../assets/brand/domoai-logo-white.svg";
  * - variant="full"：机器人头像 + DomoAI 字样（白字，用于深色背景），原始尺寸 105×30
  * - variant="icon"：仅圆形头像，原始尺寸 28×28
  * 含位图（头像），以 <img> 引用静态文件，不内联到 JS 中。
+ * icon 直接用头像原图（320×320 JPEG）+ 圆形裁切：SVG 里嵌位图时，Chromium 缩放质量差，36px 下明显发糊。
  */
 export interface DomoAILogoProps extends Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "width" | "height"> {
   variant?: "full" | "icon";
@@ -20,6 +21,11 @@ export function DomoAILogo({ variant = "full", height, alt = "DomoAI", ...rest }
   const isFull = variant === "full";
   const h = height ?? (isFull ? 30 : 28);
   const w = Math.round(isFull ? (h * 105) / 30 : h);
+  if (isFull) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img {...rest} src={srcOf(fullAsset)} width={w} height={h} alt={alt} />;
+  }
+  // 圆形直径为画布的 27.15 / 28（与 Figma Logo 的 icon 变体一致）
   // eslint-disable-next-line @next/next/no-img-element
-  return <img {...rest} src={srcOf(isFull ? fullAsset : iconAsset)} width={w} height={h} alt={alt} />;
+  return <img {...rest} src={srcOf(avatarAsset)} width={w} height={h} alt={alt} style={{ clipPath: "circle(48.5%)", objectFit: "cover", ...rest.style }} />;
 }

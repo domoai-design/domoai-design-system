@@ -1,0 +1,9 @@
+/*
+ * TopBarMobile — Figma: Navigation 页 / TopBarMobile #6764:108028
+ * 顶栏里的 ghost 纯图标按钮（通知、语言）：Figma 把图标覆盖为 foreground/secondary。布局见 top-bar-mobile.tsx。
+ */
+@layer components {
+  .button.domo-button.domo-top-bar-mobile__action {
+    --button-fg: var(--foreground-secondary);
+  }
+}

@@ -1,0 +1,38 @@
+/*
+ * Avatar — 用户头像（尺寸取自 Figma Navigation 页：TopBarMobile 32px、.Avatar 36 / 40px）
+ * 在 HeroUI v3 `.avatar` 上覆盖：正圆、图片 cover 裁切（Figma 图片填充 FILL）、占位色与文字样式走 Token。
+ */
+@layer components {
+  .avatar.domo-avatar {
+    --avatar-radius: var(--radius-full);
+    width: var(--avatar-size);
+    height: var(--avatar-size);
+    border-radius: var(--radius-full);
+    background-color: var(--default);
+
+    & .avatar__image {
+      object-fit: cover;
+    }
+  }
+
+  .avatar.domo-avatar .domo-avatar__fallback {
+    background-color: var(--default);
+    color: var(--foreground-secondary);
+    @apply typo-body-14-500;
+  }
+
+  /* ── 尺寸 ─────────────────────────────────────────────── */
+  .avatar.domo-avatar--sm {
+    --avatar-size: 32px;
+
+    & .domo-avatar__fallback {
+      @apply typo-body-12-500;
+    }
+  }
+  .avatar.domo-avatar--md {
+    --avatar-size: 36px;
+  }
+  .avatar.domo-avatar--lg {
+    --avatar-size: 40px;
+  }
+}

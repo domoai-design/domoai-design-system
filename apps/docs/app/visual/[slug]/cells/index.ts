@@ -32,6 +32,7 @@ import { Render as UploadMediaCell } from "./upload-media";
 import { Render as SliderCell } from "./slider";
 import { Render as AudioPlayerCell } from "./audio-player";
 import { Render as FormCell } from "./form";
+import { Render as NavigationCell } from "./navigation";
 
 /**
  * Phase 2 起的组件视觉比对渲染器登记处。每个组件一个文件 cells/<slug>.tsx，
@@ -74,4 +75,13 @@ export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode>
   "slider-thumb": SliderCell,
   "audio-player": AudioPlayerCell,
   form: FormCell,
+  "sidebar-navigation": NavigationCell,
+  "navigation-item": NavigationCell,
+  "sidebar-navigation-icon": NavigationCell,
+  "nav-logo": NavigationCell,
+  avatar: NavigationCell,
+  "avatar-fold": NavigationCell,
+  "top-bar-mobile": NavigationCell,
+  tabber: NavigationCell,
+  "tabber-item": NavigationCell,
 };

@@ -32,6 +32,7 @@ import { sliderDocs } from "./slider";
 import { uploadDocs } from "./upload";
 import { audioPlayerDocs } from "./audio-player";
 import { formDocs } from "./form";
+import { navigationDocs } from "./navigation";
 
 import type { ComponentDocs } from "./types";
 
@@ -68,4 +69,5 @@ export const componentDocs: Record<string, ComponentDocs> = {
   upload: uploadDocs,
   "audio-player": audioPlayerDocs,
   form: formDocs,
+  navigation: navigationDocs,
 };

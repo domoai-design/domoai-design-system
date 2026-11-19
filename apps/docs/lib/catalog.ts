@@ -38,7 +38,7 @@ export const catalog: CatalogCategory[] = [
     ],
   },
   { title: "集合", items: [done("dropdown", "Dropdown", "下拉菜单")] },
-  { title: "导航", items: [done("tabs", "Tabs", "标签页"), done("breadcrumbs", "Breadcrumbs", "面包屑"), planned("navigation", "Navigation", "导航栏")] },
+  { title: "导航", items: [done("tabs", "Tabs", "标签页"), done("breadcrumbs", "Breadcrumbs", "面包屑"), done("navigation", "Navigation", "导航栏")] },
   {
     title: "浮层",
     items: [done("modal", "Modal", "对话框"), done("drawer", "Drawer", "抽屉"), done("popover", "Popover", "气泡卡片"), done("tooltip", "Tooltip", "文字提示"), done("toast", "Toast", "轻提示")],

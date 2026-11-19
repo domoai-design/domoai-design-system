@@ -34,3 +34,7 @@ export * from "./components/tooltip/index.ts";
 export * from "./components/upload/index.ts";
 export * from "./components/audio-player/index.ts";
 export * from "./components/form/index.ts";
+export * from "./components/avatar/index.ts";
+export * from "./components/sidebar-navigation/index.ts";
+export * from "./components/tabber/index.ts";
+export * from "./components/top-bar-mobile/index.ts";
