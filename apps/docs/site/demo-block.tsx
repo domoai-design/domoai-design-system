@@ -16,13 +16,11 @@ export function DemoBlock({ code, children, center = true, fullBleed = false, mi
   );
 }
 
-/** 不带预览的独立代码卡片（用法 import 片段等）。 */
+/** 不带预览的独立代码卡片（用法 import 片段等）：整块用卡片底色 background-secondary，与示例下方的代码区一致。 */
 export function CodeBlock({ code }: { code: string }) {
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="rounded-2xl bg-background">
-        <CodeView code={code} />
-      </div>
+      <CodeView code={code} />
     </div>
   );
 }
