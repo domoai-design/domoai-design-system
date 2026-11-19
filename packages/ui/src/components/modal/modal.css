@@ -1,20 +1,79 @@
-/* Modal 进出场动画（只用透明度与缩放，不涉及颜色） */
-@keyframes domo-fade-in {
-  from {
-    opacity: 0;
+/*
+ * Modal — Figma: Modal 页 #666:107 / Modal 组件集 #692:2182
+ * 在 HeroUI v3 `.modal__*` 基础上覆盖；选择器写成 `.modal__xxx.domo-modal…`，优先级高于 HeroUI 默认样式。
+ */
+@layer components {
+  /* 遮罩：surface/backdrop（HeroUI opaque 变体已是 bg-backdrop，这里显式写出） */
+  .modal__backdrop.domo-modal__backdrop {
+    background-color: var(--backdrop);
   }
-  to {
-    opacity: 1;
-  }
-}
 
-@keyframes domo-pop-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px) scale(0.98);
+  /* 定位容器：四周留 12px（space/12），所有视口都垂直居中 */
+  .modal__container.domo-modal__container {
+    width: 100%;
+    padding: 12px;
   }
-  to {
-    opacity: 1;
-    transform: none;
+
+  /* 面板：surface/default、1px border/secondary 内描边（INSIDE）、radius/2xl、shadow/200 */
+  .modal__dialog.domo-modal__dialog {
+    width: 100%;
+    max-height: 100%;
+    margin-block: auto;
+    padding: 0;
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-200);
+    color: var(--foreground);
+  }
+
+  .modal__dialog.domo-modal--default,
+  .modal__dialog.domo-modal--secondary {
+    max-width: 480px;
+  }
+  .modal__dialog.domo-modal--tertiary {
+    max-width: 620px;
+  }
+  .modal__dialog.domo-modal--tutorial {
+    max-width: 420px;
+  }
+
+  /*
+   * 自定义内容（不传 type，旧用法）：保留活动页通知弹窗（Web UI #14194:67339）的面板样式——
+   * surface/tertiary + blur/md 毛玻璃、1px border/secondary 描边、无阴影；宽度由 size 决定。
+   */
+  .modal__dialog.domo-modal--custom {
+    border: var(--primitive-border-width-sm) solid var(--border-secondary);
+    background-color: var(--surface-tertiary);
+    box-shadow: none;
+    backdrop-filter: blur(var(--blur-md));
+  }
+  .modal__dialog.domo-modal--custom.domo-modal--sm {
+    max-width: 400px;
+  }
+  .modal__dialog.domo-modal--custom.domo-modal--md {
+    max-width: 480px;
+  }
+  .modal__dialog.domo-modal--custom.domo-modal--lg {
+    max-width: 640px;
+  }
+
+  /* tertiary / tutorial 头部的底部分割线：Figma 为 INSIDE 描边，用内阴影实现，不增加高度 */
+  .domo-modal__header--divider {
+    box-shadow: inset 0 calc(var(--primitive-border-width-sm) * -1) 0 var(--border-secondary);
+  }
+
+  /* 关闭按钮：default / secondary 距右上 8px；tertiary 与头部内容对齐，距右上 24px */
+  .domo-modal__close {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+  }
+  .domo-modal--tertiary > .domo-modal__close {
+    top: 24px;
+    right: 24px;
   }
 }

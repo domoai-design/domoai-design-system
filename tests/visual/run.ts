@@ -4,11 +4,12 @@
  * 用法：先启动文档站（pnpm --filter @domoai/docs build && pnpm --filter @domoai/docs start），然后
  *   pnpm test:visual                 # 全部组件
  *   pnpm test:visual -- button       # 指定组件
- * 环境变量：VISUAL_BASE_URL（默认 http://localhost:3100）、VISUAL_THRESHOLD（单格允许的差异像素比例，默认 0.02）
+ * 环境变量：VISUAL_BASE_URL（默认 http://localhost:3100）、VISUAL_THRESHOLD（单格允许的差异像素比例，默认 0.02）、
+ *   VISUAL_REPORT_DIR（报告目录，默认 tests/visual/report；同时跑多组时各用各的，避免互相覆盖）
  * 输出：tests/visual/output/<slug>/*.png、tests/visual/report/index.html、tests/visual/report/summary.json
  */
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import pixelmatch from "pixelmatch";
 import { chromium, type Page } from "playwright";
@@ -134,14 +135,15 @@ for (const fixture of fixtures.filter((f) => only.length === 0 || only.includes(
 await browser.close();
 
 // ── report ───────────────────────────────────────────────────────────────────
-const reportDir = join(here, "report");
+const reportDir = process.env.VISUAL_REPORT_DIR ?? join(here, "report");
 mkdirSync(reportDir, { recursive: true });
+const outRel = relative(reportDir, join(here, "output"));
 writeFileSync(join(reportDir, "summary.json"), JSON.stringify({ threshold: THRESHOLD, total: all.length, failed: all.filter((r) => !r.pass).length, results: all }, null, 2));
 const rows = [...all]
   .sort((a, b) => b.ratio - a.ratio)
   .map(
     (r) => `<tr class="${r.known || r.tolerated ? "known" : r.pass ? "pass" : "fail"}"><td>${r.slug}</td><td>${r.label}${r.known ? `<br><small>已知差异：${r.known}</small>` : ""}${r.tolerated ? `<br><small>放宽通过（${r.tolerated}）</small>` : ""}<br><a href="${FIGMA}${r.nodeId.replace(":", "-")}">Figma ${r.nodeId}</a></td><td>${(r.ratio * 100).toFixed(2)}%</td>
-<td><img src="../output/${r.slug}/${r.files.expected}"></td><td><img src="../output/${r.slug}/${r.files.actual}"></td><td><img src="../output/${r.slug}/${r.files.diff}"></td></tr>`,
+<td><img src="${outRel}/${r.slug}/${r.files.expected}"></td><td><img src="${outRel}/${r.slug}/${r.files.actual}"></td><td><img src="${outRel}/${r.slug}/${r.files.diff}"></td></tr>`,
   )
   .join("\n");
 writeFileSync(
@@ -152,5 +154,5 @@ writeFileSync(
 <table><tr><th>component</th><th>variant</th><th>diff</th><th>Figma</th><th>Code</th><th>Diff</th></tr>${rows}</table>`,
 );
 const failed = all.filter((r) => !r.pass).length;
-console.log(`\n${all.length - failed}/${all.length} passed. Report: tests/visual/report/index.html`);
+console.log(`\n${all.length - failed}/${all.length} passed. Report: ${join(reportDir, "index.html")}`);
 process.exitCode = failed ? 1 : 0;

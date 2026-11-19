@@ -1,0 +1,103 @@
+/*
+ * Link — Figma: Button 页 / Link 组件集 #6474:51455
+ * 在 HeroUI v3 `.link` 上覆盖：Figma 没有下划线，hover 时颜色变亮、字重 400 → 500；
+ * disabled 用 hover 色 + 50% 透明度（HeroUI status-disabled = --disabled-opacity）。
+ */
+@layer components {
+  .link.domo-link {
+    gap: 4px; /* space/4 */
+    border-radius: var(--radius-sm);
+    color: var(--link-fg);
+    text-decoration: none;
+
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        color: var(--link-fg-hover);
+        text-decoration: none;
+      }
+    }
+    &:active,
+    &[data-pressed="true"] {
+      text-decoration: none;
+    }
+    &[aria-disabled="true"],
+    &[data-disabled="true"] {
+      color: var(--link-fg-hover);
+    }
+
+    & svg {
+      flex-shrink: 0;
+      width: var(--link-icon-size);
+      height: var(--link-icon-size);
+    }
+  }
+
+  .domo-link__label {
+    flex-shrink: 0;
+    /* Figma 自动宽度文字框会向上取整到整像素，后面的元素随之落在整像素上；这里同样取整 */
+    width: calc-size(max-content, round(up, size, 1px));
+  }
+
+  /* ── 颜色 ─────────────────────────────────────────────── */
+  .link.domo-link--default {
+    --link-fg: var(--foreground-tertiary);
+    --link-fg-hover: var(--foreground);
+  }
+  .link.domo-link--blue {
+    --link-fg: var(--link);
+    --link-fg-hover: var(--link-hover);
+  }
+
+  /* ── 尺寸（hover 字重 500） ───────────────────────────── */
+  .link.domo-link--xs {
+    --link-icon-size: 10px;
+    @apply typo-body-10-400;
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply typo-body-10-500;
+      }
+    }
+  }
+  .link.domo-link--sm {
+    --link-icon-size: 14px;
+    @apply typo-body-12-400;
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply typo-body-12-500;
+      }
+    }
+  }
+  .link.domo-link--md {
+    --link-icon-size: 16px;
+    @apply typo-body-14-400;
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply typo-body-14-500;
+      }
+    }
+  }
+  .link.domo-link--lg {
+    --link-icon-size: 20px;
+    @apply typo-body-16-400;
+    @media (hover: hover) {
+      &:hover,
+      &[data-hovered="true"] {
+        @apply typo-body-16-500;
+      }
+    }
+  }
+
+  /* 纯图标：图标比带文字时大一档（md 18 / lg 22），容器与图标同尺寸 */
+  .link.domo-link--icon-only {
+    gap: 0;
+    justify-content: center;
+    width: var(--link-icon-size);
+    height: var(--link-icon-size);
+  }
+  .link.domo-link--icon-only.domo-link--md { --link-icon-size: 18px; }
+  .link.domo-link--icon-only.domo-link--lg { --link-icon-size: 22px; }
+}

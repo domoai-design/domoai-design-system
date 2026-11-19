@@ -1,0 +1,59 @@
+"use client";
+
+import { Upload, type UploadFile, type UploadMediaKind, type UploadSize } from "@domoai/ui";
+import type { Cell } from "@domoai/visual-tests/fixtures";
+
+// Figma 用的是人像图 / 视频首帧，这里用文档站已有的占位图（替换为同一素材后图片区域才能对齐）
+const IMG = "/visual/thumbnail-placeholder.png";
+
+interface Props {
+  media: UploadMediaKind;
+  size: UploadSize;
+  state: "default" | "uploading" | "filled";
+  showIndex?: boolean;
+  label?: string;
+  hoverAt?: [number, number];
+}
+
+function filesFor({ media, state, label }: Props): UploadFile[] {
+  if (state === "default") return [];
+  if (state === "uploading")
+    return [{ id: "u", type: media === "r2v" ? "image" : media, status: "uploading" }];
+  if (media === "image") return [{ id: "i", type: "image", url: IMG }];
+  if (media === "video") return [{ id: "v", type: "video", poster: IMG, label }];
+  if (media === "audio") return [{ id: "a", type: "audio", duration: 3 }];
+  // r2v：与 Figma 一致的 3 图 + 1 视频 + 1 音频（角标文字照抄 Figma）
+  return [
+    { id: "1", type: "image", url: IMG, label: "Image 1" },
+    { id: "2", type: "image", url: IMG, label: "Image 1" },
+    { id: "3", type: "image", url: IMG, label: "Image 1" },
+    { id: "4", type: "video", poster: IMG, label: "Video 1" },
+    { id: "5", type: "audio", duration: 5, label: "Audio1" },
+  ];
+}
+
+export function Render({ cell }: { cell: Cell }) {
+  const p = cell.props as unknown as Props;
+  return (
+    <>
+      <Upload
+        media={p.media}
+        size={p.size}
+        files={filesFor(p)}
+        onFilesChange={() => {}}
+        showIndex={p.showIndex}
+        onTutorialPress={() => {}}
+        onAssetsPress={() => {}}
+        onEdit={() => {}}
+        onAddToAssets={() => {}}
+      />
+      {p.hoverAt ? (
+        <span
+          data-visual-target=""
+          className="pointer-events-none absolute size-px"
+          style={{ left: p.hoverAt[0], top: p.hoverAt[1] }}
+        />
+      ) : null}
+    </>
+  );
+}

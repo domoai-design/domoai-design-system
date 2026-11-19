@@ -1,0 +1,685 @@
+"use client";
+
+import {
+  AddAssetLineIcon,
+  AddAudioLineIcon,
+  AddFileLineIcon,
+  AddImagesLineIcon,
+  AddVideoLineIcon,
+  AssetsLineIcon,
+  ChangeLineIcon,
+  HelpFillIcon,
+  ImageLineIcon,
+  ImageToVideoLineIcon,
+  TextToSpeechFillIcon,
+  TrashLineIcon,
+} from "@domoai/icons";
+import { useCallback, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
+import {
+  Button as AriaButton,
+  DropZone,
+  FileTrigger,
+  Slider as AriaSlider,
+  SliderThumb,
+  SliderTrack,
+  isFileDropItem,
+  type DropZoneProps,
+} from "react-aria-components";
+import { tv } from "../../lib/cn.ts";
+import { Button } from "../button/button.tsx";
+import { MediaTile, UploadAction, uploadActionStyles } from "./upload-media.tsx";
+
+/**
+ * Upload — Figma: Upload 页 #1545:1081 / Upload 组件集 #1545:2447
+ * （media image / audio / video / r2v × state default / hover / uploading / filled × size desktop / mobile；
+ *  showTutorial、actionSlot、showAssets、showIndex）。
+ *
+ * - 拖拽 / 点击 / 粘贴选择文件：React Aria `DropZone` + `FileTrigger`。
+ * - state 不是 prop：没有文件 → default（hover / 拖入时高亮）；文件 `status: "uploading"` → uploading；否则 → filled。
+ * - 受控 API：`files` + `onFilesChange`（也支持 `defaultFiles`）。组件只负责选文件、预览、删除，不做网络上传；
+ *   上传进度由使用方写回 `status` / `progress`。
+ */
+
+export type UploadFileType = "image" | "video" | "audio";
+export type UploadMediaKind = "image" | "video" | "audio" | "r2v";
+export type UploadSize = "desktop" | "mobile";
+
+export interface UploadFile {
+  /** 唯一 ID（组件新建的文件自动生成）。 */
+  id: string;
+  /** 文件类型。 */
+  type: UploadFileType;
+  /** 预览地址（blob: 或远程 URL）。组件新建的文件为 URL.createObjectURL，删除时自动释放。 */
+  url?: string;
+  /** 视频封面。 */
+  poster?: string;
+  /** 原始文件（组件新建时带上）。 */
+  file?: File;
+  /** 文件名。 */
+  name?: string;
+  /** 上传状态：uploading 显示转圈与进度；不传视为已完成。 */
+  status?: "uploading" | "done";
+  /** 上传进度 0–100（uploading 时显示在文字后）。 */
+  progress?: number;
+  /** 角标文字，覆盖默认的 "Image 1" / "Video 1" / "Audio1"。 */
+  label?: ReactNode;
+  /** 音频时长（秒），不传时读取元数据。 */
+  duration?: number;
+  /** 音频波形峰值（0–1），不传时用示意波形。 */
+  waveform?: number[];
+}
+
+export interface UploadProps {
+  /** 素材类型，对应 Figma `media`（Figma 值 `Video` 在代码里统一为小写 `video`）。r2v = 参考生视频的多素材上传。默认 image。 */
+  media?: UploadMediaKind;
+  /** 尺寸，对应 Figma `size`：desktop 撑满父容器宽度（Figma 420 / 444px）/ mobile 136×136。默认 desktop。 */
+  size?: UploadSize;
+  /** 已选文件（受控）。 */
+  files?: UploadFile[];
+  /** 初始文件（非受控）。 */
+  defaultFiles?: UploadFile[];
+  /** 文件列表变化：选择、拖入、粘贴、替换、删除都会触发。 */
+  onFilesChange?: (files: UploadFile[]) => void;
+  /** 允许的 MIME 类型或扩展名（如 `["image/png", ".jpg"]`、`["image/*"]`），默认按 media 推断。 */
+  accept?: string[];
+  /** 最多文件数。默认 r2v 50，其余 1（单文件时新选的文件会替换旧文件）。 */
+  maxFiles?: number;
+  /** 显示右上角 Tutorial 按钮，对应 Figma `showTutorial`。默认在传了 onTutorialPress 时显示。 */
+  showTutorial?: boolean;
+  /** 点击 Tutorial。 */
+  onTutorialPress?: () => void;
+  /** Tutorial 按钮文字，默认 "Tutorial"（mobile 只显示图标）。 */
+  tutorialLabel?: string;
+  /** 显示 Assets 按钮，对应 Figma `showAssets`。默认在传了 onAssetsPress 时显示。 */
+  showAssets?: boolean;
+  /** 点击 Assets（从素材库选择）。 */
+  onAssetsPress?: () => void;
+  /** Assets 按钮文字，默认 "Assets"。 */
+  assetsLabel?: string;
+  /** 空状态按钮区的额外内容，对应 Figma `actionSlot`（放在 Assets 按钮之后）。 */
+  actionSlot?: ReactNode;
+  /** 显示序号，对应 Figma `showIndex`：图片 / 视频角标显示 "Image 1"，音频左上角显示序号。默认 true。 */
+  showIndex?: boolean;
+  /** 序号（多个 Upload 并排时使用），默认 1。 */
+  index?: number;
+  /** 空状态文字，覆盖默认的 "Click / Paste / Drop Image" 等。 */
+  title?: ReactNode;
+  /** 空状态图标，覆盖默认图标。 */
+  icon?: ReactNode;
+  /** 上传中文字，默认 "Uploading..."。 */
+  uploadingText?: string;
+  /** 编辑回调（图片 / 视频右下角编辑按钮）；传入才显示。 */
+  onEdit?: (file: UploadFile) => void;
+  /** 加入素材库回调（音频操作栏中间按钮）；传入才显示。 */
+  onAddToAssets?: (file: UploadFile) => void;
+  /** 禁用（不接受选择与拖入）。 */
+  isDisabled?: boolean;
+  /** 上传区的无障碍名称，默认按 media 生成（如 "Upload image"）。 */
+  "aria-label"?: string;
+  /** 仅用于布局（宽度、外边距）。 */
+  className?: string;
+}
+
+export const uploadStyles = tv({
+  slots: {
+    base: "group/upload relative flex shrink-0 flex-col items-center justify-center rounded-xl outline-none data-[disabled]:opacity-(--disabled-opacity)",
+    picker:
+      "absolute inset-0 cursor-pointer rounded-xl outline-none data-[disabled]:cursor-default data-[focus-visible]:focus-ring",
+    content: "pointer-events-none flex flex-col items-center gap-1",
+    icon: "size-9 shrink-0 text-foreground",
+    title:
+      "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-hover/upload:text-foreground group-data-[drop-target]/upload:text-foreground",
+    actions: "relative z-[1] flex items-start justify-center gap-1",
+    tutorial:
+      "absolute right-1 top-1 z-[1] flex h-7 cursor-pointer items-center justify-center gap-1 rounded-full text-foreground-secondary outline-none transition-colors data-[hovered]:bg-default-hover data-[hovered]:text-foreground data-[focus-visible]:focus-ring",
+    spinnerBox: "flex size-10 items-center justify-center",
+    index:
+      "absolute left-1 top-1 flex items-center justify-center rounded-md bg-surface-inverse typo-body-14-500 text-foreground backdrop-blur-sm",
+    toolbar: "absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 items-center gap-1",
+    grid: "grid w-full grid-cols-3 gap-1.5",
+    tile: "relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-surface-inverse",
+  },
+  variants: {
+    size: {
+      desktop: { base: "w-full", tutorial: "px-2 typo-body-12-500", index: "size-[22px]" },
+      mobile: { base: "size-[136px]", tutorial: "w-7", index: "size-[18px]" },
+    },
+  },
+});
+
+/* ── 默认文案 / 图标 / 格式 ─────────────────────────────────────────────── */
+
+const TYPE_NAME: Record<UploadFileType, string> = {
+  image: "Image",
+  video: "Video",
+  audio: "Audio",
+};
+
+const DEFAULT_ACCEPT: Record<UploadMediaKind, string[]> = {
+  image: ["image/*"],
+  video: ["video/*"],
+  audio: ["audio/*"],
+  r2v: ["image/*", "video/*", "audio/*"],
+};
+
+function defaultTitle(media: UploadMediaKind, size: UploadSize, max: number) {
+  if (media === "r2v")
+    return size === "desktop"
+      ? `Click / Paste / Drop\nImage, Video or Audio (Max ${max})`
+      : "Add Files";
+  const name = TYPE_NAME[media];
+  return size === "desktop" ? `Click / Paste / Drop ${name}` : `Add ${name}`;
+}
+
+function DefaultIcon({ media, className }: { media: UploadMediaKind; className: string }) {
+  if (media === "video") return <AddVideoLineIcon size={36} className={className} />;
+  if (media === "audio") return <AddAudioLineIcon size={36} className={className} />;
+  if (media === "r2v") return <AddFileLineIcon size={36} className={className} />;
+  return <AddImagesLineIcon size={36} className={className} />;
+}
+
+/** Figma 音频波形（desktop 70 根）的高度 / 40，作为没有真实波形时的示意。 */
+export const SAMPLE_WAVEFORM = [
+  6, 14, 30, 28, 6, 6, 6, 10, 14, 18, 22, 28, 14, 14, 22, 30, 32, 40, 30, 20, 20, 18, 16, 22, 10,
+  24, 20, 20, 10, 4, 12, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
+  4, 4, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4, 4, 4, 4,
+].map((h) => h / 40);
+
+function resample(peaks: number[], n: number) {
+  if (peaks.length === 0) return Array.from({ length: n }, () => 0);
+  return Array.from({ length: n }, (_, i) => peaks[Math.floor((i * peaks.length) / n)] ?? 0);
+}
+
+function formatTime(seconds: number) {
+  const s = Math.max(0, Math.floor(Number.isFinite(seconds) ? seconds : 0));
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function fileTypeOf(file: File): UploadFileType | null {
+  if (file.type.startsWith("image/")) return "image";
+  if (file.type.startsWith("video/")) return "video";
+  if (file.type.startsWith("audio/")) return "audio";
+  return null;
+}
+
+function matchesAccept(file: File, accept: string[]) {
+  const name = file.name.toLowerCase();
+  return accept.some((rule) => {
+    const r = rule.trim().toLowerCase();
+    if (r.startsWith(".")) return name.endsWith(r);
+    if (r.endsWith("/*")) return file.type.toLowerCase().startsWith(r.slice(0, -1));
+    return file.type.toLowerCase() === r;
+  });
+}
+
+let idSeed = 0;
+const newId = () => `upload-${Date.now().toString(36)}-${(idSeed++).toString(36)}`;
+
+/* ── 小部件 ─────────────────────────────────────────────────────────────── */
+
+function Spinner({
+  text,
+  progress,
+  gapClass,
+}: {
+  text: string;
+  progress?: number;
+  gapClass: string;
+}) {
+  const s = uploadStyles();
+  const hasProgress = typeof progress === "number";
+  return (
+    <div
+      role="progressbar"
+      aria-label={text}
+      aria-valuemin={hasProgress ? 0 : undefined}
+      aria-valuemax={hasProgress ? 100 : undefined}
+      aria-valuenow={hasProgress ? Math.round(progress) : undefined}
+      className={`flex flex-col items-center ${gapClass}`}
+    >
+      <span className={s.spinnerBox()}>
+        <span className="domo-upload__spinner" />
+      </span>
+      <span className="typo-body-14-400 text-foreground-secondary">
+        {text}
+        {hasProgress ? ` ${Math.round(progress)}%` : ""}
+      </span>
+    </div>
+  );
+}
+
+/** r2v 空状态的三张倾斜图标卡（视频 / 图片 / 音频），悬停时散开。 */
+function R2vIcons() {
+  // Figma 白 15%（未绑变量）→ default/hover（白 15%）
+  const card =
+    "absolute flex items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm transition-all duration-200";
+  return (
+    <span className="relative block h-[75px] w-[147px]">
+      <span
+        className={`${card} left-0 top-[25px] size-[50px] origin-top-left -rotate-[24deg] group-hover/upload:top-5`}
+      >
+        <ImageToVideoLineIcon size={28} />
+      </span>
+      <span
+        className={`${card} left-[102px] top-[5px] size-[50px] origin-top-left rotate-[24deg] group-hover/upload:top-0`}
+      >
+        <TextToSpeechFillIcon size={28} />
+      </span>
+      <span
+        className={`${card} left-[49px] top-[9px] size-[50px] group-hover/upload:left-[46px] group-hover/upload:top-0 group-hover/upload:size-[55px] [&>svg]:size-7 group-hover/upload:[&>svg]:size-[31px]`}
+      >
+        <ImageLineIcon size={28} />
+      </span>
+    </span>
+  );
+}
+
+/** 音频波形 + 时间。点击 / 拖动波形定位并播放。 */
+function AudioPreview({
+  item,
+  compact,
+  showTime = true,
+}: {
+  item: UploadFile;
+  compact: boolean;
+  showTime?: boolean;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [time, setTime] = useState(0);
+  const [metaDuration, setMetaDuration] = useState(0);
+  const duration = item.duration ?? metaDuration;
+  const peaks = useMemo(
+    () => resample(item.waveform ?? SAMPLE_WAVEFORM, compact ? 42 : 71),
+    [item.waveform, compact],
+  );
+  const max = duration > 0 ? duration : 1;
+  const progress = Math.min(1, time / max);
+  const seek = (t: number) => {
+    setTime(t);
+    if (audioRef.current) audioRef.current.currentTime = t;
+  };
+  return (
+    <div className="flex w-full flex-col items-center gap-1">
+      {item.url ? (
+        <audio
+          ref={audioRef}
+          src={item.url}
+          preload="metadata"
+          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+          onLoadedMetadata={(e) => setMetaDuration(e.currentTarget.duration)}
+        />
+      ) : null}
+      <AriaSlider
+        aria-label="Seek"
+        minValue={0}
+        maxValue={max}
+        step={0.01}
+        value={Math.min(time, max)}
+        onChange={seek}
+        onChangeEnd={() => void audioRef.current?.play().catch(() => {})}
+        className="w-full"
+      >
+        <SliderTrack
+          className={`relative flex w-full cursor-pointer items-center justify-between ${compact ? "h-7" : "h-10"}`}
+        >
+          {peaks.map((p, i) => (
+            <span
+              key={i}
+              aria-hidden
+              className={`shrink-0 rounded-full ${compact ? "w-0.5" : "w-[3px]"} ${i / peaks.length < progress ? "bg-foreground" : "bg-surface-tertiary"}`}
+              style={{ height: Math.max(compact ? 3 : 4, Math.round(p * (compact ? 28 : 40))) }}
+            />
+          ))}
+          <SliderThumb className="top-0 h-full w-px bg-foreground outline-none data-[focus-visible]:focus-ring" />
+        </SliderTrack>
+      </AriaSlider>
+      {showTime ? (
+        <span className={compact ? "typo-code-10-400" : "typo-code-12-400"}>
+          <span className="text-foreground">{formatTime(time)}/</span>
+          <span className="text-foreground-tertiary">{formatTime(duration)}</span>
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/* ── Upload ─────────────────────────────────────────────────────────────── */
+
+/**
+ * 素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。
+ *
+ * @example
+ * const [files, setFiles] = useState<UploadFile[]>([]);
+ * <Upload media="image" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+ */
+export function Upload({
+  media = "image",
+  size = "desktop",
+  files: filesProp,
+  defaultFiles,
+  onFilesChange,
+  accept,
+  maxFiles,
+  showTutorial,
+  onTutorialPress,
+  tutorialLabel = "Tutorial",
+  showAssets,
+  onAssetsPress,
+  assetsLabel = "Assets",
+  actionSlot,
+  showIndex = true,
+  index = 1,
+  title,
+  icon,
+  uploadingText = "Uploading...",
+  onEdit,
+  onAddToAssets,
+  isDisabled,
+  className,
+  ...rest
+}: UploadProps) {
+  const s = uploadStyles({ size });
+  const desktop = size === "desktop";
+  const multi = media === "r2v";
+  const max = maxFiles ?? (multi ? 50 : 1);
+  const acceptList = accept ?? DEFAULT_ACCEPT[media];
+
+  // 受控 / 非受控
+  const [innerFiles, setInnerFiles] = useState<UploadFile[]>(defaultFiles ?? []);
+  const files = filesProp ?? innerFiles;
+  const filesRef = useRef(files);
+  filesRef.current = files;
+  const commit = useCallback(
+    (next: UploadFile[]) => {
+      if (filesProp === undefined) setInnerFiles(next);
+      onFilesChange?.(next);
+    },
+    [filesProp, onFilesChange],
+  );
+
+  // 只释放组件自己创建的 blob URL，且只在删除 / 替换时释放（卸载时不释放：使用方可能还在别处展示这些文件）
+  const ownedUrls = useRef(new Set<string>());
+  const release = (removed: UploadFile[]) => {
+    for (const f of removed) {
+      if (f.url && ownedUrls.current.has(f.url)) {
+        URL.revokeObjectURL(f.url);
+        ownedUrls.current.delete(f.url);
+      }
+    }
+  };
+
+  const toItems = (list: File[]) =>
+    list
+      .filter((f) => fileTypeOf(f) && matchesAccept(f, acceptList))
+      .map<UploadFile>((file) => {
+        const url = URL.createObjectURL(file);
+        ownedUrls.current.add(url);
+        return { id: newId(), type: fileTypeOf(file)!, url, file, name: file.name };
+      });
+
+  const addFiles = (list: File[]) => {
+    if (isDisabled || list.length === 0) return;
+    const current = filesRef.current;
+    if (max <= 1) {
+      const [first] = toItems(list.slice(0, 1));
+      if (!first) return;
+      release(current);
+      commit([first]);
+      return;
+    }
+    const room = Math.max(0, max - current.length);
+    const added = toItems(list).slice(0, room);
+    if (added.length) commit([...current, ...added]);
+  };
+
+  const replaceFile = (target: UploadFile, list: File[]) => {
+    const [next] = toItems(list.slice(0, 1));
+    if (!next) return;
+    release([target]);
+    commit(filesRef.current.map((f) => (f.id === target.id ? next : f)));
+  };
+
+  const removeFile = (target: UploadFile) => {
+    release([target]);
+    commit(filesRef.current.filter((f) => f.id !== target.id));
+  };
+
+  const onDrop: DropZoneProps["onDrop"] = async (e) => {
+    const items = e.items.filter(isFileDropItem);
+    addFiles(await Promise.all(items.map((i) => i.getFile())));
+  };
+
+  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+    const pasted = Array.from(e.clipboardData.files);
+    if (pasted.length) {
+      e.preventDefault();
+      addFiles(pasted);
+    }
+  };
+
+  const ariaLabel =
+    rest["aria-label"] ?? (multi ? "Upload files" : `Upload ${TYPE_NAME[media].toLowerCase()}`);
+  const tutorialVisible = showTutorial ?? Boolean(onTutorialPress);
+  const assetsVisible = showAssets ?? Boolean(onAssetsPress);
+
+  /** 点击选择文件：整块区域是一个透明按钮，其它内容叠在上面（不拦截点击） */
+  const picker = (label: string) => (
+    <FileTrigger
+      acceptedFileTypes={acceptList}
+      allowsMultiple={max > 1}
+      onSelect={(list) => addFiles(Array.from(list ?? []))}
+    >
+      <AriaButton aria-label={label} isDisabled={isDisabled} className={s.picker()} />
+    </FileTrigger>
+  );
+
+  const assetsButton = (buttonSize: "sm" | "md") =>
+    assetsVisible || actionSlot ? (
+      <div className={s.actions()}>
+        {assetsVisible ? (
+          <Button
+            variant="outline"
+            size={buttonSize}
+            startIcon={<AssetsLineIcon />}
+            onPress={onAssetsPress}
+            isDisabled={isDisabled}
+          >
+            {assetsLabel}
+          </Button>
+        ) : null}
+        {actionSlot}
+      </div>
+    ) : null;
+
+  const tutorial = tutorialVisible ? (
+    <AriaButton
+      aria-label={desktop ? undefined : tutorialLabel}
+      onPress={onTutorialPress}
+      className={s.tutorial()}
+    >
+      <HelpFillIcon size={desktop ? 14 : 16} />
+      {desktop ? tutorialLabel : null}
+    </AriaButton>
+  ) : null;
+
+  const labelFor = (f: UploadFile, n: number) =>
+    f.label ??
+    (showIndex
+      ? f.type === "audio"
+        ? `Audio${n}`
+        : `${TYPE_NAME[f.type]} ${n}`
+      : TYPE_NAME[f.type]);
+
+  const audioToolbar = (f: UploadFile) => (
+    <div className={s.toolbar()}>
+      <FileTrigger
+        acceptedFileTypes={acceptList}
+        onSelect={(list) => replaceFile(f, Array.from(list ?? []))}
+      >
+        <AriaButton aria-label="Replace" className={uploadActionStyles({ tone: "plain" })}>
+          <ChangeLineIcon size={18} />
+        </AriaButton>
+      </FileTrigger>
+      {onAddToAssets ? (
+        <UploadAction
+          tone="plain"
+          aria-label="Add to assets"
+          icon={<AddAssetLineIcon size={18} />}
+          onPress={() => onAddToAssets(f)}
+        />
+      ) : null}
+      <UploadAction
+        tone="plain"
+        aria-label="Delete"
+        icon={<TrashLineIcon size={18} />}
+        onPress={() => removeFile(f)}
+      />
+    </div>
+  );
+
+  /* ── r2v：多素材网格 ── */
+  if (multi && files.length > 0) {
+    const counters: Record<UploadFileType, number> = { image: 0, video: 0, audio: 0 };
+    return (
+      <DropZone
+        aria-label={ariaLabel}
+        isDisabled={isDisabled}
+        onDrop={onDrop}
+        getDropOperation={() => (files.length < max ? "copy" : "cancel")}
+        className={`group/upload ${s.grid()} ${className ?? ""}`}
+      >
+        {/* DropZone 本身不接受 onPaste；用 display: contents 的容器接住从内部按钮冒泡上来的粘贴事件 */}
+        <div className="contents" onPaste={onPaste}>
+          {files.map((f) => {
+            const n = ++counters[f.type];
+            if (f.status === "uploading") {
+              return (
+                <div key={f.id} className={s.tile()}>
+                  <Spinner text={uploadingText} progress={f.progress} gapClass="gap-3" />
+                </div>
+              );
+            }
+            if (f.type === "audio") {
+              return (
+                <div key={f.id} className={`${s.tile()} px-2`}>
+                  <span className="domo-upload__chip absolute left-1 top-1">{labelFor(f, n)}</span>
+                  {f.duration != null ? (
+                    <span className="absolute right-1 top-1 flex h-[18px] items-center rounded-full bg-extended-black-hover px-1 typo-body-10-500 text-extended-black-foreground backdrop-blur-lg">
+                      {formatTime(f.duration)}
+                    </span>
+                  ) : null}
+                  <div className="w-full">
+                    <AudioPreview item={f} compact showTime={false} />
+                  </div>
+                  {audioToolbar(f)}
+                </div>
+              );
+            }
+            return (
+              <MediaTile
+                key={f.id}
+                type={f.type}
+                src={f.url}
+                poster={f.poster}
+                alt={f.name}
+                label={labelFor(f, n)}
+                alwaysShowActions={!desktop}
+                onRemove={() => removeFile(f)}
+                onEdit={onEdit ? () => onEdit(f) : undefined}
+                className="aspect-square w-full rounded-xl"
+              />
+            );
+          })}
+          {files.length < max ? (
+            <div className={`${s.tile()} gap-3 px-2`}>
+              {picker(ariaLabel)}
+              <div className={s.content()}>
+                {icon ?? <AddFileLineIcon size={36} className={s.icon()} />}
+                <span className={s.title()}>Add Files</span>
+              </div>
+              {assetsButton("md")}
+            </div>
+          ) : null}
+        </div>
+      </DropZone>
+    );
+  }
+
+  /* ── 单文件 / r2v 空状态 ── */
+  const item = multi ? undefined : files[0];
+  const state = !item ? "default" : item.status === "uploading" ? "uploading" : "filled";
+
+  // Figma：image / audio 420×212，video 444×272，r2v 444×220
+  const desktopHeight =
+    media === "video" ? "h-[272px]" : media === "r2v" ? "h-[220px]" : "h-[212px]";
+  const layout = desktop
+    ? `${desktopHeight} ${state === "filled" ? (item?.type === "audio" ? "gap-2 px-10" : "p-2") : media === "r2v" ? "gap-2 p-2" : state === "uploading" ? "gap-1 px-8" : "gap-3 px-8"}`
+    : `${state === "filled" ? (item?.type === "audio" ? "gap-2 px-2" : "") : "gap-3 px-1"}`;
+  // mobile 的已上传图片 / 视频：整块就是缩略图，不需要底色
+  const surface =
+    !desktop && state === "filled" && item?.type !== "audio" ? "" : "bg-surface-inverse";
+
+  return (
+    <DropZone
+      aria-label={ariaLabel}
+      isDisabled={isDisabled}
+      onDrop={onDrop}
+      getDropOperation={() => "copy"}
+      className={s.base({ className: `${layout} ${surface} ${className ?? ""}` })}
+    >
+      <div className="contents" onPaste={onPaste}>
+        {state === "default" ? (
+          <>
+            {picker(ariaLabel)}
+            <div className={s.content()}>
+              {media === "r2v" && desktop ? (
+                <R2vIcons />
+              ) : (
+                (icon ?? <DefaultIcon media={media} className={s.icon()} />)
+              )}
+              <span className={s.title()}>{title ?? defaultTitle(media, size, max)}</span>
+            </div>
+            {assetsButton(desktop ? "md" : "sm")}
+            {tutorial}
+          </>
+        ) : null}
+
+        {state === "uploading" && item ? (
+          <Spinner
+            text={uploadingText}
+            progress={item.progress}
+            gapClass={desktop ? "gap-1" : "gap-3"}
+          />
+        ) : null}
+
+        {state === "filled" && item && item.type !== "audio" ? (
+          <MediaTile
+            type={item.type}
+            src={item.url}
+            poster={item.poster}
+            alt={item.name}
+            label={labelFor(item, index)}
+            alwaysShowActions={!desktop}
+            onRemove={() => removeFile(item)}
+            onEdit={onEdit ? () => onEdit(item) : undefined}
+            className={
+              desktop
+                ? media === "video"
+                  ? "size-64 rounded-md"
+                  : "size-[196px] rounded-md"
+                : "size-full rounded-xl"
+            }
+          />
+        ) : null}
+
+        {state === "filled" && item && item.type === "audio" ? (
+          <>
+            {showIndex ? <span className={s.index()}>{index}</span> : null}
+            <AudioPreview item={item} compact={!desktop} />
+            {audioToolbar(item)}
+          </>
+        ) : null}
+      </div>
+    </DropZone>
+  );
+}

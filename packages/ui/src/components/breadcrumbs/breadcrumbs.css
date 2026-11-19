@@ -1,0 +1,55 @@
+/*
+ * Breadcrumbs — Figma: Breadcrumbs 页 / Breadcrumbs 组件集 #9721:142865
+ * 在 HeroUI v3 `.breadcrumbs` 上覆盖：项间距 4px；链接 = Link（default / md）：Body/14-400、foreground-tertiary，
+ * hover / 当前页为 foreground + Body/14-500，无下划线；分隔符 RightSmallLine 14px、foreground-muted，
+ * 指向当前页的最后一个分隔符为 foreground（与 Figma 一致）。
+ */
+@layer components {
+  .breadcrumbs.domo-breadcrumbs {
+    gap: 4px; /* space/4 */
+
+    .breadcrumbs__item {
+      gap: 4px; /* space/4 */
+    }
+
+    .breadcrumbs__link {
+      border-radius: var(--radius-sm);
+      color: var(--foreground-tertiary);
+      text-decoration: none;
+      @apply typo-body-14-400;
+
+      @media (hover: hover) {
+        &:hover,
+        &[data-hovered="true"] {
+          color: var(--foreground);
+          text-decoration: none;
+          @apply typo-body-14-500;
+        }
+      }
+
+      &[data-current="true"] {
+        opacity: 1;
+        cursor: default;
+        color: var(--foreground);
+        @apply typo-body-14-500;
+      }
+    }
+
+    .domo-breadcrumbs__label {
+      flex-shrink: 0;
+      /* Figma 自动宽度文字框会向上取整到整像素，后面的元素随之落在整像素上；这里同样取整 */
+      width: calc-size(max-content, round(up, size, 1px));
+    }
+
+    .breadcrumbs__separator {
+      width: 14px;
+      height: 14px;
+      color: var(--foreground-muted);
+    }
+
+    /* 指向当前页的分隔符 */
+    .breadcrumbs__item:has(+ .breadcrumbs__item > [data-current="true"]) .breadcrumbs__separator {
+      color: var(--foreground);
+    }
+  }
+}

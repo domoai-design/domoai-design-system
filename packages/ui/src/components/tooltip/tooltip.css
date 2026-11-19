@@ -1,0 +1,29 @@
+/*
+ * Tooltip — Figma: Tooltip 页 #744:4634 / Tooltip/primary #744:4723
+ * 在 HeroUI v3 `.tooltip` 基础上覆盖；选择器写成 `.tooltip.domo-tooltip`。
+ */
+@layer components {
+  /* padding 4/8、gap 4、radius/md、surface/default、1px border/secondary 内描边（INSIDE）、shadow/100 */
+  .tooltip.domo-tooltip {
+    display: flex;
+    align-items: center;
+    gap: 4px; /* space/4 */
+    max-width: 320px;
+    padding: 4px 8px;
+    border-radius: var(--radius-md);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-100);
+    color: var(--foreground);
+    word-break: normal;
+    overflow-wrap: anywhere;
+    @apply typo-body-14-400;
+
+    & svg {
+      flex-shrink: 0;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

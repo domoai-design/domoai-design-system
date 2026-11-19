@@ -10,12 +10,27 @@ import { toastDocs } from "./toast";
 import { alertDocs } from "./alert";
 import { skeletonDocs } from "./skeleton";
 import { announcementBannerDocs } from "./announcement-banner";
-import { sliderDocs, stepperDocs, pricingButtonDocs } from "./controls";
-import { accordionDocs, modalDocs } from "./campaign-kit";
+
+
 import { checkboxDocs } from "./checkbox";
 import { radioDocs } from "./radio";
 import { selectionGroupDocs } from "./selection-group";
 import { switchDocs } from "./switch";
+import { tabsDocs } from "./tabs";
+import { badgeDocs } from "./badge";
+import { linkDocs } from "./link";
+import { breadcrumbsDocs } from "./breadcrumbs";
+import { separatorDocs } from "./separator";
+import { indicatorDocs } from "./indicator";
+import { accordionDocs } from "./campaign-kit";
+import { modalDocs } from "./modal";
+import { drawerDocs } from "./drawer";
+import { popoverDocs } from "./popover";
+import { tooltipDocs } from "./tooltip";
+import { stepperDocs, pricingButtonDocs } from "./controls";
+import { sliderDocs } from "./slider";
+import { uploadDocs } from "./upload";
+import { audioPlayerDocs } from "./audio-player";
 
 import type { ComponentDocs } from "./types";
 
@@ -40,4 +55,15 @@ export const componentDocs: Record<string, ComponentDocs> = {
   skeleton: skeletonDocs,
   checkbox: checkboxDocs,
   radio: radioDocs,
+  tabs: tabsDocs,
+  badge: badgeDocs,
+  link: linkDocs,
+  breadcrumbs: breadcrumbsDocs,
+  separator: separatorDocs,
+  indicator: indicatorDocs,
+  drawer: drawerDocs,
+  popover: popoverDocs,
+  tooltip: tooltipDocs,
+  upload: uploadDocs,
+  "audio-player": audioPlayerDocs,
 };

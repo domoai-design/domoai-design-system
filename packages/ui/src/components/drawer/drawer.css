@@ -1,0 +1,50 @@
+/*
+ * Drawer — Figma: Drawer 页 #1780:2677 / Drawer #1782:3130
+ * 在 HeroUI v3 `.drawer__*` 基础上覆盖；选择器写成 `.drawer__xxx.domo-drawer…`。
+ */
+@layer components {
+  /* 遮罩：surface/backdrop */
+  .drawer__backdrop.domo-drawer__backdrop {
+    background-color: var(--backdrop);
+  }
+
+  /* 面板：surface/default，无内边距（由各插槽自己控制），无阴影 */
+  .drawer__dialog.domo-drawer__dialog {
+    padding: 0;
+    background-color: var(--surface);
+    box-shadow: none;
+    color: var(--foreground);
+    overflow: clip;
+
+    /* bottom（Figma 规格）：顶部两角 radius/2xl */
+    &[data-placement="bottom"] {
+      border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
+    }
+    &[data-placement="top"] {
+      border-radius: 0 0 var(--radius-2xl) var(--radius-2xl);
+    }
+    &[data-placement="left"] {
+      width: 375px;
+      max-width: 85vw;
+      border-radius: 0 var(--radius-2xl) var(--radius-2xl) 0;
+    }
+    &[data-placement="right"] {
+      width: 375px;
+      max-width: 85vw;
+      border-radius: var(--radius-2xl) 0 0 var(--radius-2xl);
+    }
+  }
+
+  /* Indicator：padding 8/4，36×4 radius/full surface/secondary */
+  .drawer__handle.domo-drawer__handle {
+    flex-shrink: 0;
+    padding: 8px 4px;
+
+    & > [data-slot="drawer-handle-bar"] {
+      width: 36px;
+      height: 4px;
+      border-radius: var(--radius-full);
+      background-color: var(--surface-secondary);
+    }
+  }
+}

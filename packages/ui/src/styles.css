@@ -18,6 +18,15 @@
 @import "./components/skeleton/skeleton.css";
 @import "./components/checkbox/checkbox.css";
 @import "./components/radio/radio.css";
+@import "./components/badge/badge.css";
+@import "./components/link/link.css";
+@import "./components/breadcrumbs/breadcrumbs.css";
+@import "./components/separator/separator.css";
+@import "./components/tabs/tabs.css";
+@import "./components/drawer/drawer.css";
+@import "./components/popover/popover.css";
+@import "./components/tooltip/tooltip.css";
+@import "./components/upload/upload.css";
 
 /* 让 Tailwind 扫描组件源码中的类名 */
 @source "./";

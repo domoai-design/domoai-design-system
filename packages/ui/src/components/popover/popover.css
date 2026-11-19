@@ -1,0 +1,57 @@
+/*
+ * Popover — Figma: Popover 页 #744:4309 / Popover 组件集 #745:9897（新手引导气泡）
+ * 在 HeroUI v3 `.popover` 基础上覆盖；选择器写成 `.popover.domo-popover…`。
+ */
+@layer components {
+  /* 面板：宽 360、surface/default、1px 内描边（border/secondary）、radius/xl、shadow/200 */
+  .popover.domo-popover {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-200);
+    color: var(--foreground);
+  }
+
+  .popover__dialog.domo-popover__dialog {
+    display: flex;
+    flex-direction: column;
+    gap: 16px; /* space/16 */
+    padding: 16px; /* space/16 */
+    outline: none;
+  }
+
+  /*
+   * 箭头：14×14 的盒子里画一个朝下的 14×6 圆角三角（top 方向），其他方向由 HeroUI 旋转。
+   * 盒子贴着面板外沿，再往面板里压 1px，盖住那一侧的内描边（与 Figma 一致）。
+   */
+  .popover.domo-popover .domo-popover__arrow {
+    display: flex;
+    width: 14px;
+    height: 14px;
+
+    & svg {
+      display: block;
+    }
+    &[data-placement="top"] {
+      margin-top: -1px;
+    }
+    &[data-placement="bottom"] {
+      margin-bottom: -1px;
+    }
+    &[data-placement="left"] {
+      margin-left: -1px;
+    }
+    &[data-placement="right"] {
+      margin-right: -1px;
+    }
+  }
+  .popover.domo-popover .domo-popover__arrow-fill {
+    fill: var(--surface);
+  }
+  .popover.domo-popover .domo-popover__arrow-border {
+    fill: var(--border-secondary);
+  }
+}

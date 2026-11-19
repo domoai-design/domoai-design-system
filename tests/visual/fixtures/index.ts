@@ -10,9 +10,25 @@ import { fixtures as checkboxFixtures } from "./checkbox.ts";
 import { fixtures as radioFixtures } from "./radio.ts";
 import { fixtures as selectionGroupFixtures } from "./selection-group.ts";
 import { fixture as switchFixture } from "./switch.ts";
+import { fixture as tabsFixture } from "./tabs.ts";
+import { fixture as tabsElementFixture } from "./tabs-element.ts";
+import { fixture as badgeFixture } from "./badge.ts";
+import { fixture as badgeTypeFixture } from "./badge-type.ts";
+import { fixture as linkFixture } from "./link.ts";
+import { fixture as breadcrumbsFixture } from "./breadcrumbs.ts";
+import { fixture as separatorFixture } from "./separator.ts";
+import { fixture as indicatorFixture } from "./indicator.ts";
+import { fixture as modalFixture } from "./modal.ts";
+import { fixture as drawerFixture } from "./drawer.ts";
+import { fixture as popoverFixture } from "./popover.ts";
+import { fixture as tooltipFixture } from "./tooltip.ts";
+import { fixture as upload } from "./upload.ts";
+import { fixture as uploadMedia } from "./upload-media.ts";
+import { fixtures as slider } from "./slider.ts";
+import { fixture as audioPlayer } from "./audio-player.ts";
 
 /**
  * Phase 2 起的组件视觉用例登记处。每个组件一个文件：fixtures/<slug>.ts，导出 `fixture`（或 `fixtures` 数组），在这里加一行。
  * 基准图放在 baseline/<slug>.png（Figma 组件集的 1x 截图，contentsOnly）。
  */
-export const componentFixtures: Fixture[] = [textarea, inputTag, selectionItem, toastFixture, alertFixture, announcementBannerFixture, ...skeletonFixtures, ...checkboxFixtures, ...radioFixtures, ...selectionGroupFixtures, switchFixture];
+export const componentFixtures: Fixture[] = [textarea, inputTag, selectionItem, toastFixture, alertFixture, announcementBannerFixture, ...skeletonFixtures, ...checkboxFixtures, ...radioFixtures, ...selectionGroupFixtures, switchFixture, tabsFixture, tabsElementFixture, badgeFixture, badgeTypeFixture, linkFixture, breadcrumbsFixture, separatorFixture, indicatorFixture, modalFixture, drawerFixture, popoverFixture, tooltipFixture, upload, uploadMedia, ...slider, audioPlayer];

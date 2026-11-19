@@ -15,6 +15,22 @@ import { Render as SegmentedOptionCell } from "./segmented-option";
 import { Render as SelectableCardCell } from "./selectable-card";
 import { Render as SelectionGroupCell } from "./selection-group";
 import { Render as SwitchCell } from "./switch";
+import { Render as TabsCell } from "./tabs";
+import { Render as TabsElementCell } from "./tabs-element";
+import { Render as BadgeCell } from "./badge";
+import { Render as BadgeTypeCell } from "./badge-type";
+import { Render as LinkCell } from "./link";
+import { Render as BreadcrumbsCell } from "./breadcrumbs";
+import { Render as SeparatorCell } from "./separator";
+import { Render as IndicatorCell } from "./indicator";
+import { Render as ModalCell } from "./modal";
+import { Render as DrawerCell } from "./drawer";
+import { Render as PopoverCell } from "./popover";
+import { Render as TooltipCell } from "./tooltip";
+import { Render as UploadCell } from "./upload";
+import { Render as UploadMediaCell } from "./upload-media";
+import { Render as SliderCell } from "./slider";
+import { Render as AudioPlayerCell } from "./audio-player";
 
 /**
  * Phase 2 起的组件视觉比对渲染器登记处。每个组件一个文件 cells/<slug>.tsx，
@@ -39,4 +55,21 @@ export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode>
   "selectable-card": SelectableCardCell,
   "selection-group": SelectionGroupCell,
   switch: SwitchCell,
+  tabs: TabsCell,
+  "tabs-element": TabsElementCell,
+  badge: BadgeCell,
+  "badge-type": BadgeTypeCell,
+  link: LinkCell,
+  breadcrumbs: BreadcrumbsCell,
+  separator: SeparatorCell,
+  indicator: IndicatorCell,
+  modal: ModalCell,
+  drawer: DrawerCell,
+  popover: PopoverCell,
+  tooltip: TooltipCell,
+  upload: UploadCell,
+  "upload-media": UploadMediaCell,
+  slider: SliderCell,
+  "slider-thumb": SliderCell,
+  "audio-player": AudioPlayerCell,
 };

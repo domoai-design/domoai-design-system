@@ -22,7 +22,7 @@ const done = (slug: string, name: string, zh: string, figmaPage = name): Catalog
 const planned = (slug: string, name: string, zh: string, figmaPage = name): CatalogItem => ({ slug, name, zh, status: "planned", figmaPage });
 
 export const catalog: CatalogCategory[] = [
-  { title: "按钮", items: [done("button", "Button", "按钮"), done("pricing-button", "PricingButton", "价格卡按钮", "Pricing"), planned("link", "Link", "链接", "Button")] },
+  { title: "按钮", items: [done("button", "Button", "按钮"), done("pricing-button", "PricingButton", "价格卡按钮", "Pricing"), done("link", "Link", "链接", "Button")] },
   {
     title: "表单",
     items: [
@@ -34,21 +34,21 @@ export const catalog: CatalogCategory[] = [
       done("selection-group", "SelectionGroup", "分段选择"),
       planned("selectable-card", "SelectableCard", "选择卡片", "Radio"),
       done("input-tag", "InputTag", "标签输入"),
-      planned("upload", "Upload", "上传"),
+      done("upload", "Upload", "上传"),
       planned("form", "Form", "表单"),
     ],
   },
   { title: "集合", items: [done("dropdown", "Dropdown", "下拉菜单")] },
-  { title: "导航", items: [planned("tabs", "Tabs", "标签页"), planned("breadcrumbs", "Breadcrumbs", "面包屑"), planned("navigation", "Navigation", "导航栏")] },
+  { title: "导航", items: [done("tabs", "Tabs", "标签页"), done("breadcrumbs", "Breadcrumbs", "面包屑"), planned("navigation", "Navigation", "导航栏")] },
   {
     title: "浮层",
-    items: [done("modal", "Modal", "对话框"), planned("drawer", "Drawer", "抽屉"), planned("popover", "Popover", "气泡卡片"), planned("tooltip", "Tooltip", "文字提示"), done("toast", "Toast", "轻提示")],
+    items: [done("modal", "Modal", "对话框"), done("drawer", "Drawer", "抽屉"), done("popover", "Popover", "气泡卡片"), done("tooltip", "Tooltip", "文字提示"), done("toast", "Toast", "轻提示")],
   },
   { title: "控件", items: [done("slider", "Slider", "滑块"), done("stepper", "Stepper", "数量加减", "Pricing")] },
   { title: "反馈", items: [done("alert", "Alert", "警告提示"), done("skeleton", "Skeleton", "骨架屏"), done("announcement-banner", "AnnouncementBanner", "公告横幅")] },
-  { title: "数据展示", items: [done("tag", "Tag", "标签"), planned("badge", "Badge", "徽标"), planned("indicator", "Indicator", "指示器")] },
-  { title: "布局", items: [planned("separator", "Separator", "分割线"), done("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
-  { title: "媒体", items: [planned("audio-player", "AudioPlayer", "音频播放器")] },
+  { title: "数据展示", items: [done("tag", "Tag", "标签"), done("badge", "Badge", "徽标"), done("indicator", "Indicator", "指示器")] },
+  { title: "布局", items: [done("separator", "Separator", "分割线"), done("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
+  { title: "媒体", items: [done("audio-player", "AudioPlayer", "音频播放器")] },
 ];
 
 export const allItems = catalog.flatMap((c) => c.items);

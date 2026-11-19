@@ -24,6 +24,18 @@
 | [Skeleton](#skeleton) | 内容加载占位。基础 `Skeleton` 色块 + 4 个预设组合：SkeletonCard、SkeletonTextContent、SkeletonUserProfile、SkeletonListItems。默认带扫光动画。 | [Skeleton](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=11063-228333) |
 | [Checkbox](#checkbox) | 多选勾选框（圆形）。default / assets 两种外观 × sm / md 两个尺寸，支持未选、半选、选中；可带右侧文字，多个用 CheckboxGroup 组合。 | [Radio](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=683-1046) |
 | [Radio](#radio) | 单选圆点。sm / md 两个尺寸，可带右侧文字；必须放在 RadioGroup 中使用（方向键切换）。 | [Radio](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=6023-128004) |
+| [Tabs](#tabs) | 标签页：在同一区域切换几组平级内容。primary（品牌色下划线）/ secondary（胶囊分段）/ modal（弹窗内白色下划线）× web / mobile 两种密度，标签可带计数徽标。 | [Tabs](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1202-3129) |
+| [Badge](#badge) | 数字徽标与红点。accent / neutral / dot 三种样式 × sm / md 两个尺寸；可单独跟在文字后，也可用 BadgeAnchor 挂在图标按钮右上角。 | [Badge](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8033) |
+| [Link](#link) | 文字链接，用于页面跳转。default / blue 两种颜色 × 4 个尺寸，可带左右图标或纯图标；支持 Next.js 客户端路由。 | [Button](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=6474-51455) |
+| [Breadcrumbs](#breadcrumbs) | 面包屑导航：显示当前页面在层级中的位置，前面的层级可点击返回。 | [Breadcrumbs](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=9721-142865) |
+| [Separator](#separator) | 分割线：横向或竖向的 1px 线，可在中间放一段文字（如登录方式之间的 OR）。三种强度。 | [Separator](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=9608-136704) |
+| [Indicator](#indicator) | 轮播图 / 横滑卡片底部的分页指示器。primary 为圆点，secondary 的当前项为自动播放进度条；鼠标移入时外扩为深色胶囊。 | [Indicator](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=949-6458) |
+| [Drawer](#drawer) | 移动端底部抽屉：遮罩 + 顶部圆角 surface 面板，带拖拽条，可下拉关闭。内容用 DrawerHeader、DrawerBody、DrawerFooter 组合。 | [Drawer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1782-3130) |
+| [Popover](#popover) | 新手引导气泡：带箭头指向触发元素，可含标题、正文、配图、步骤进度和上一步 / 下一步按钮。12 个方向。 | [Popover](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=745-9897) |
+| [Tooltip](#tooltip) | 悬停或键盘聚焦时显示的简短文字提示，可在文字右侧带一个 16px 图标。无箭头。 | [Tooltip](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=744-4723) |
+| [Upload](#upload) | 素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。r2v 模式支持多素材网格（最多 50 个）。只负责选文件与预览，不做网络上传。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447) |
+| [UploadMedia](#uploadmedia) | 已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
+| [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
 
 ## Button
 
@@ -889,4 +901,576 @@ Figma：[Radio / 6023:128004](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 
 ```tsx
 <RadioGroup aria-label="Plan" orientation="vertical" defaultValue="pro">…</RadioGroup>
+```
+
+## Tabs
+
+标签页：在同一区域切换几组平级内容。primary（品牌色下划线）/ secondary（胶囊分段）/ modal（弹窗内白色下划线）× web / mobile 两种密度，标签可带计数徽标。
+
+Figma：[Tabs / 1202:3129](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1202-3129)
+
+**何时使用**
+
+- 页面级内容分组用 primary；桌面端 `density="web"`（20px 字号），移动端 `density="mobile"`（16px）。
+- 弹窗 / 抽屉内的分组用 `variant="modal"`。
+- 工具栏内的小范围筛选用 secondary（胶囊）。
+- 数量提示用 Tab 的 `badge`（neutral Badge）。
+- TabList 必须有 `aria-label`；每个 Tab 的 `id` 与 TabPanel 的 `id` 对应。只做导航（每个 Tab 跳不同路由）时给 Tab 传 `href`，不渲染 TabPanel。
+
+**不要**
+
+- 不要用 Tabs 做单选表单项，表单里的单选用 SelectionGroup / Radio。
+- 不要用 className 改标签的颜色、字号、下划线。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `Tabs.variant` | `"primary" \| "secondary" \| "modal"` | `"primary"` | 容器样式 | variant |
+| `Tabs.density` | `"web" \| "mobile"` | `"web"` | web 用 md 标签，mobile 用 sm 标签（modal 固定 sm） | density |
+| `Tabs.selectedKey / defaultSelectedKey` | `Key` | — | 当前选中的标签（受控 / 非受控） | — |
+| `Tabs.onSelectionChange` | `(key: Key) => void` | — | 切换回调 | — |
+| `Tabs.disabledKeys` | `Iterable<Key>` | — | 禁用的标签 | .TabsElement state=disabled |
+| `TabList.aria-label` | `string` | — | 标签栏的无障碍名称（必填） | TabItem（slot） |
+| `Tab.id` | `Key` | — | 与 TabPanel.id 对应 | — |
+| `Tab.badge` | `ReactNode` | — | 文字后的计数徽标（primary / modal） | .TabsElement showBadge |
+| `Tab.startIcon / endIcon` | `ReactNode` | — | 胶囊样式的左右图标（14 / 16px） | — |
+| `Tab.href` | `string` | — | 导航型标签：点击跳转（配合 RouterProvider 走客户端路由） | — |
+| `Tab.isDisabled` | `boolean` | `false` | 禁用 | .TabsElement state=disabled |
+| `Tab.variant / size` | `"primary" \| "secondary" \| "tertiary" / "sm" \| "md"` | — | 单个标签样式与尺寸，默认由 Tabs 推导（一般不传） | .TabsElement variant / size |
+
+**基础**
+
+```tsx
+<Tabs defaultSelectedKey="images">
+  <TabList aria-label="Assets">
+    <Tab id="images" badge={9}>Images</Tab>
+    <Tab id="videos">Videos</Tab>
+  </TabList>
+  <TabPanel id="images">…</TabPanel>
+  <TabPanel id="videos">…</TabPanel>
+</Tabs>
+```
+
+**胶囊（secondary）**
+
+```tsx
+<Tabs variant="secondary" density="mobile" selectedKey={tab} onSelectionChange={setTab}>
+  <TabList aria-label="Filter">
+    <Tab id="all">All</Tab>
+    <Tab id="liked">Liked</Tab>
+  </TabList>
+</Tabs>
+```
+
+## Badge
+
+数字徽标与红点。accent / neutral / dot 三种样式 × sm / md 两个尺寸；可单独跟在文字后，也可用 BadgeAnchor 挂在图标按钮右上角。
+
+Figma：[Badge / 726:8033](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8033)
+
+**何时使用**
+
+- 未读数、数量提示用 accent；Tab 标题后的计数等弱提示用 neutral。
+- 只需提示「有新内容」不需要数量时用 `variant="dot"`，并提供 `aria-label`。
+- 挂在图标按钮右上角时用 `<BadgeAnchor>` 包住按钮与 Badge（对应 Figma BadgeType）。
+- 数量过大时自行截断，例如 `{count > 99 ? "99+" : count}`。
+
+**不要**
+
+- 不要用 Badge 表示状态或分类文字（如 NEW、Pro），那是 Tag。
+- 不要用 className 改颜色和尺寸。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"accent" \| "neutral" \| "dot"` | `"accent"` | 样式：品牌色底 / 半透明白底 / 红色圆点 | variant |
+| `size` | `"xs" \| "sm" \| "md"` | `"md"` | 高度 15 / 20 / 24px（dot 为 8 / 8 / 12px）。xs 来自 BadgeType 的计数角标 | size |
+| `children` | `ReactNode` | — | 数字或短文本。单字符为正圆，多字符左右各 4px 内边距（Figma digits 自动决定） | digits |
+| `BadgeAnchor` | `component` | — | 角标定位容器：count 角标外扩 5px、dot 外扩 2px 到右上角 | BadgeType.badge |
+
+**数字**
+
+```tsx
+<Badge>9</Badge>
+<Badge variant="neutral" size="sm">99</Badge>
+```
+
+**红点**
+
+```tsx
+<Badge variant="dot" aria-label="有新消息" />
+```
+
+**挂在图标按钮上**
+
+```tsx
+<BadgeAnchor>
+  <Button variant="primary-white" size="sm" isIconOnly aria-label="Cube"><CubeLineIcon /></Button>
+  <Badge size="xs">9</Badge>
+</BadgeAnchor>
+```
+
+## Link
+
+文字链接，用于页面跳转。default / blue 两种颜色 × 4 个尺寸，可带左右图标或纯图标；支持 Next.js 客户端路由。
+
+Figma：[Button / 6474:51455](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=6474-51455)
+
+**何时使用**
+
+- 跳转（站内页面、外链、协议条款）用 Link；触发操作（提交、打开弹窗）用 Button。
+- 正文中需要突出的链接用 `color="blue"`；工具栏、页脚等弱链接用默认 `default`。
+- Next.js 项目在根布局包一层 RouterProvider（见下方示例），之后所有 `href` 都走客户端路由，无需再包 next/link。
+- 需要 next/link 的 prefetch 时，用 `render` 渲染 NextLink：`render={(props) => ("href" in props ? <NextLink {...props} /> : <span {...props} />)}`。
+- 外链传 `target="_blank"`（React Aria 会自动补 rel="noopener noreferrer"），纯图标链接必须加 `aria-label`。
+
+**不要**
+
+- 不要把 Link 写成 `<a className=…>` 或用 Button 包 next/link。
+- 不要用 className 改颜色、字号、下划线。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `href` | `string` | — | 链接地址（站内地址配合 RouterProvider 走客户端路由） | — |
+| `color` | `"default" \| "blue"` | `"default"` | 颜色：60% 白（hover 变白）/ 链接蓝 | color |
+| `size` | `"xs" \| "sm" \| "md" \| "lg"` | `"md"` | 字号 10 / 12 / 14 / 16px，图标 10 / 14 / 16 / 20px | size |
+| `isIconOnly` | `boolean` | `false` | 纯图标链接（图标 10 / 14 / 18 / 22px），children 传图标 | isIconOnly |
+| `startIcon` | `ReactNode` | — | 左侧图标 | showStartIcon |
+| `endIcon` | `ReactNode` | — | 右侧图标 | showEndIcon |
+| `isDisabled` | `boolean` | `false` | 禁用（50% 透明度） | state=disabled |
+| `target / rel / download` | `string` | — | 原生 <a> 属性 | — |
+| `render` | `(props, renderProps) => ReactElement` | — | 替换渲染的元素（如 next/link 的 NextLink），需透传 props | — |
+| `onPress` | `(e: PressEvent) => void` | — | 点击回调（React Aria） | — |
+
+**基础**
+
+```tsx
+<Link href="/pricing">Pricing</Link>
+<Link color="blue" href="/terms">Terms of Service</Link>
+```
+
+**带图标**
+
+```tsx
+<Link color="blue" size="sm" href="/docs" endIcon={<RightSmallLineIcon />}>Learn more</Link>
+```
+
+**Next.js 路由（app/providers.tsx）**
+
+```tsx
+"use client";
+import { RouterProvider } from "@domoai/ui";
+import { useRouter } from "next/navigation";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  return <RouterProvider navigate={router.push}>{children}</RouterProvider>;
+}
+```
+
+**使用 next/link（需要 prefetch 时）**
+
+```tsx
+import NextLink from "next/link";
+
+<Link href="/pricing" render={(props) => ("href" in props ? <NextLink {...props} /> : <span {...props} />)}>Pricing</Link>
+```
+
+## Breadcrumbs
+
+面包屑导航：显示当前页面在层级中的位置，前面的层级可点击返回。
+
+Figma：[Breadcrumbs / 9721:142865](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=9721-142865)
+
+**何时使用**
+
+- 层级 ≥ 2 的页面（如 项目 → 文件夹 → 文件）在标题上方放面包屑。
+- 最后一项是当前页，不传 href；它会自动设为 aria-current="page"，显示为白色、不可点击。
+- 站内跳转配合 RouterProvider 走 Next.js 客户端路由（同 Link）。
+
+**不要**
+
+- 不要手写「文字 + 箭头图标」拼面包屑。
+- 层级只有一层时不要显示面包屑。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `Breadcrumbs.children` | `ReactNode` | — | 一组 BreadcrumbsItem | Item（slot） |
+| `Breadcrumbs.onAction` | `(key: Key) => void` | — | 点击某一项（不使用 href 时） | — |
+| `Breadcrumbs.isDisabled` | `boolean` | `false` | 整体禁用 | — |
+| `BreadcrumbsItem.href` | `string` | — | 跳转地址，当前页省略 | — |
+| `BreadcrumbsItem.children` | `ReactNode` | — | 显示文字 | — |
+
+**基础**
+
+```tsx
+<Breadcrumbs>
+  <BreadcrumbsItem href="/">Home</BreadcrumbsItem>
+  <BreadcrumbsItem href="/projects">Projects</BreadcrumbsItem>
+  <BreadcrumbsItem>Untitled</BreadcrumbsItem>
+</Breadcrumbs>
+```
+
+## Separator
+
+分割线：横向或竖向的 1px 线，可在中间放一段文字（如登录方式之间的 OR）。三种强度。
+
+Figma：[Separator / 9608:136704](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=9608-136704)
+
+**何时使用**
+
+- 区块之间的分隔用 primary；列表项、卡片内的轻分隔用 secondary / tertiary。
+- 两组可选方式之间（如邮箱登录 / 第三方登录）用带文字的分割线：`<Separator>OR</Separator>`。
+- 竖向分割线放在 flex 行里，高度跟随父容器（需要时用 className 限制高度，如 `h-4`）。
+
+**不要**
+
+- 不要用 border-b / <hr> 自己画分割线。
+- 不要用 className 改线条颜色或粗细。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | 线条强度：border / border-secondary / border-tertiary | variant |
+| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 方向 | orientation |
+| `children` | `ReactNode` | — | 中间文字（Body/12-500、foreground-muted） | showText / text |
+| `isDecorative` | `boolean` | `false` | 纯装饰，对读屏隐藏（仅无文字时） | — |
+
+**横向**
+
+```tsx
+<Separator />
+<Separator variant="secondary" />
+<Separator variant="tertiary" />
+```
+
+**带文字**
+
+```tsx
+<Separator>OR</Separator>
+```
+
+**竖向**
+
+```tsx
+<div className="flex h-6 items-center gap-3">
+  <span>Images</span>
+  <Separator orientation="vertical" />
+  <span>Videos</span>
+</div>
+```
+
+## Indicator
+
+轮播图 / 横滑卡片底部的分页指示器。primary 为圆点，secondary 的当前项为自动播放进度条；鼠标移入时外扩为深色胶囊。
+
+Figma：[Indicator / 949:6458](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=949-6458)
+
+**何时使用**
+
+- 轮播、引导页、横滑卡片的页码提示，放在内容底部居中（绝对定位由业务布局决定）。
+- 可手动切换时传 `onChange`，每个点是可聚焦的按钮（aria-label 默认 `Go to slide N`）。
+- 自动播放的轮播用 `variant="secondary"`，把当前页已播放比例传给 `progress`（0–1）。
+- 触屏设备上需要常显深色底时传 `isHovered`。
+
+**不要**
+
+- 不要用于超过 8 页的分页，长列表用页码分页。
+- 不要用 className 改点的颜色和尺寸。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `variant` | `"primary" \| "secondary"` | `"primary"` | 圆点 / 当前项为 32px 进度条 | variant |
+| `total` | `number` | — | 总页数 | — |
+| `selectedIndex` | `number` | — | 当前页（从 0 开始） | — |
+| `onChange` | `(index: number) => void` | — | 点击某个点；不传则仅展示 | — |
+| `progress` | `number` | `1` | secondary 当前项进度 0–1 | — |
+| `isHovered` | `boolean` | — | 强制 hover 外观（padding 8 + surface 底色）；默认跟随鼠标 | hover |
+| `getItemLabel` | `(index: number) => string` | — | 每个点的无障碍名称 | — |
+
+**圆点**
+
+```tsx
+<Indicator total={4} selectedIndex={index} onChange={setIndex} />
+```
+
+**自动播放进度**
+
+```tsx
+<Indicator variant="secondary" total={4} selectedIndex={index} progress={elapsed / duration} onChange={setIndex} />
+```
+
+## Drawer
+
+移动端底部抽屉：遮罩 + 顶部圆角 surface 面板，带拖拽条，可下拉关闭。内容用 DrawerHeader、DrawerBody、DrawerFooter 组合。
+
+Figma：[Drawer / 1782:3130](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1782-3130)
+
+**何时使用**
+
+- 移动端的选择、确认、补充说明等短流程，从底部滑出。
+- 底部操作按钮放在 `DrawerFooter`，主操作用 primary，按钮自动撑满宽度。
+- 有 `DrawerHeader` 时标题自动作为抽屉名称，否则传 `aria-label`。
+
+**不要**
+
+- 桌面端的确认对话框用 Modal。
+- 不要在抽屉里再打开抽屉。
+- 不要用 className 改面板颜色和圆角。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态 | — |
+| `placement` | `"bottom" \| "top" \| "left" \| "right"` | `"bottom"` | 滑出方向（Figma 只有 bottom） | — |
+| `isDismissable` | `boolean` | `true` | 点遮罩、下拉关闭 | — |
+| `isKeyboardDismissDisabled` | `boolean` | `false` | 禁止 Esc 关闭 | — |
+| `portalContainer` | `HTMLElement` | — | 浮层渲染容器，默认 document.body | — |
+| `DrawerHeader.title / endContent` | `ReactNode` | — | 标题（Body/16-700）与右侧内容 | Drawer › Header |
+| `DrawerBody.children` | `ReactNode` | — | 内容区（Body/14-400 secondary），过长时内部滚动 | Drawer › Content |
+| `DrawerFooter.children` | `ReactNode` | — | 底部按钮（自动平分宽度） | Drawer › Footer |
+
+**底部抽屉**
+
+```tsx
+<Drawer isOpen={open} onOpenChange={setOpen}>
+  <DrawerHeader title="Header Title" />
+  <DrawerBody>This is the body text.</DrawerBody>
+  <DrawerFooter>
+    <Button slot="close">OK</Button>
+  </DrawerFooter>
+</Drawer>
+```
+
+## Popover
+
+新手引导气泡：带箭头指向触发元素，可含标题、正文、配图、步骤进度和上一步 / 下一步按钮。12 个方向。
+
+Figma：[Popover / 745:9897](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=745-9897)
+
+**何时使用**
+
+- 功能引导、分步教程：每一步用一个 Popover 指向对应的界面元素，底部显示「1 of 5」进度和 Prev / Next。
+- placement 用 HeroUI 写法："right top" / "bottom start" / "left bottom" 等；空间不够时会自动翻转。
+- 没有 title 时传 `aria-label`。
+
+**不要**
+
+- 简短的文字提示用 Tooltip，不要用 Popover。
+- 菜单、选项列表用 Dropdown。
+- 不要用 className 改气泡宽度、颜色、圆角。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `Popover.isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态（不传则点击触发器切换） | — |
+| `placement` | `"right top" \| "right" \| "right bottom" \| "bottom start" \| "bottom" \| "bottom end" \| "top start" \| "top" \| "top end" \| "left top" \| "left" \| "left bottom"` | `"right top"` | 浮层位置（Figma right-start / buttom / left start 等已统一为 HeroUI 写法） | placement |
+| `title` | `ReactNode` | — | 标题 Body/16-700 | showHeader |
+| `children` | `ReactNode` | — | 正文 Body/14-400 secondary | contentSlot |
+| `image / imageAlt` | `string` | — | 配图（328×184，radius/md） | showImage |
+| `progress` | `ReactNode` | — | 步骤进度，如 "1 of 5" | showProgress |
+| `onPrev / prevLabel` | `() => void / ReactNode` | `"Prev"` | 传了 onPrev 才显示 outline 上一步按钮 | showPrevButton |
+| `onNext / nextLabel` | `() => void / ReactNode` | `"Next"` | 传了 onNext 才显示 primary 下一步按钮 | showNextButton |
+| `isClosable` | `boolean` | `true` | 右上角关闭按钮 | — |
+| `offset` | `number` | `8` | 气泡与触发元素的距离（px） | — |
+
+**分步引导**
+
+```tsx
+<Popover isOpen={open} onOpenChange={setOpen}>
+  <Button variant="secondary">Upload</Button>
+  <PopoverContent placement="bottom start" title="Header Title" image={cover} progress="1 of 5" onPrev={prev} onNext={next}>
+    This is the body text.
+  </PopoverContent>
+</Popover>
+```
+
+**只有文字**
+
+```tsx
+<Popover>
+  <Button variant="ghost" isIconOnly aria-label="Help"><HelpFillIcon /></Button>
+  <PopoverContent placement="top" title="Tips">You can drag to reorder.</PopoverContent>
+</Popover>
+```
+
+## Tooltip
+
+悬停或键盘聚焦时显示的简短文字提示，可在文字右侧带一个 16px 图标。无箭头。
+
+Figma：[Tooltip / 744:4723](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=744-4723)
+
+**何时使用**
+
+- 给纯图标按钮补充名称或快捷说明（按钮本身仍要有 aria-label）。
+- 触发元素用可聚焦的组件（Button 等）；图标、文字这类普通元素包一层 `TooltipTrigger`。
+- 文字保持一行、简短。
+
+**不要**
+
+- 不要在 Tooltip 里放按钮、链接等可交互内容（用 Popover）。
+- 不要用 Tooltip 承载完成任务必需的信息（触屏设备看不到）。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `content` | `ReactNode` | — | 提示文字（Body/14-400） | — |
+| `icon` | `ReactNode` | — | 文字右侧 16px 图标 | showIcon |
+| `placement` | `"top" \| "bottom" \| "left" \| "right" \| "top start" \| …` | `"top"` | 浮层位置（HeroUI 写法） | — |
+| `offset` | `number` | `3` | 与触发元素的距离（px） | — |
+| `delay / closeDelay` | `number` | — | 显示 / 隐藏延时（ms），默认取 HeroUI 设置 | — |
+| `isOpen / defaultOpen / onOpenChange` | `boolean / boolean / (open: boolean) => void` | — | 受控 / 非受控打开状态 | — |
+| `isDisabled` | `boolean` | `false` | 禁用提示 | — |
+| `children` | `ReactNode` | — | 触发元素（可聚焦组件，或包在 TooltipTrigger 里） | — |
+
+**图标按钮提示**
+
+```tsx
+<Tooltip content="Upscale">
+  <Button variant="ghost" isIconOnly aria-label="Upscale"><OptimizeLineIcon /></Button>
+</Tooltip>
+```
+
+**带图标**
+
+```tsx
+<Tooltip content="Tooltip" icon={<CubeLineIcon />}>
+  <Button variant="secondary">Hover me</Button>
+</Tooltip>
+```
+
+**普通元素触发**
+
+```tsx
+<Tooltip content="Credits never expire">
+  <TooltipTrigger><InfoCircleLineIcon size={16} /></TooltipTrigger>
+</Tooltip>
+```
+
+## Upload
+
+素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。r2v 模式支持多素材网格（最多 50 个）。只负责选文件与预览，不做网络上传。
+
+Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447)
+
+**何时使用**
+
+- 用受控的 `files` + `onFilesChange` 管理文件；新选的文件带 `file`（原始 File）和 `url`（blob 预览地址）。
+- 自己上传时，把对应文件的 `status` 设为 "uploading" 并更新 `progress`（0–100），完成后改回 "done" 并可把 `url` 换成远程地址。
+- 生成页侧栏用 `size="desktop"`（撑满父容器宽度）；移动端紧凑布局用 `size="mobile"`（136×136）。
+- 参考生视频（多图 / 视频 / 音频混合）用 `media="r2v"`。
+- Assets、Tutorial 按钮传了 `onAssetsPress` / `onTutorialPress` 才显示；额外按钮放 `actionSlot`。
+
+**不要**
+
+- 不要用 className 改背景、圆角、高度。
+- state（default / hover / uploading / filled）不是 prop：由文件列表与鼠标交互决定。
+- 不要在组件外再包一层 input[type=file]，点击、拖入、粘贴都已处理。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `media` | `"image" \| "video" \| "audio" \| "r2v"` | `"image"` | 素材类型（Figma 的 Video 统一为小写 video） | media |
+| `size` | `"desktop" \| "mobile"` | `"desktop"` | desktop 撑满宽度，高 212（video 272 / r2v 220）；mobile 136×136 | size |
+| `files / defaultFiles` | `UploadFile[]` | — | 已选文件（受控 / 非受控） | — |
+| `onFilesChange` | `(files: UploadFile[]) => void` | — | 选择、拖入、粘贴、替换、删除时触发 | — |
+| `accept` | `string[]` | — | 允许的 MIME / 扩展名，默认按 media 推断（image/* 等） | — |
+| `maxFiles` | `number` | `r2v 50，其余 1` | 最多文件数；单文件时新文件替换旧文件 | — |
+| `showTutorial / onTutorialPress` | `boolean / () => void` | — | 右上角 Tutorial 按钮 | showTutorial |
+| `showAssets / onAssetsPress` | `boolean / () => void` | — | Assets（素材库）按钮 | showAssets |
+| `actionSlot` | `ReactNode` | — | 空状态按钮区的额外内容 | actionSlot |
+| `showIndex / index` | `boolean / number` | `true / 1` | 角标序号（Image 1）与音频左上角序号 | showIndex |
+| `title / icon` | `ReactNode` | — | 覆盖空状态的默认文字与图标 | — |
+| `onEdit` | `(file) => void` | — | 图片 / 视频编辑按钮（传入才显示） | — |
+| `onAddToAssets` | `(file) => void` | — | 音频「加入素材库」按钮（传入才显示） | — |
+| `isDisabled` | `boolean` | `false` | 禁用 | — |
+
+**图片上传**
+
+```tsx
+<Upload media="image" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+```
+
+**移动端**
+
+```tsx
+<Upload media="image" size="mobile" files={files} onFilesChange={setFiles} />
+```
+
+**参考生视频（多素材）**
+
+```tsx
+<Upload media="r2v" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} />
+```
+
+## UploadMedia
+
+已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。
+
+Figma：[Upload / 12906:88969](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969)
+
+**何时使用**
+
+- 在素材列表、参考图网格中展示已上传的素材。
+- 需要删除 / 编辑时传 `onRemove` / `onEdit`，按钮才会出现。
+
+**不要**
+
+- 不要用它做上传入口；上传入口用 Upload。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `type` | `"image" \| "video"` | `"image"` | 素材类型 | type |
+| `src / poster / alt` | `string` | — | 素材地址 / 视频封面 / 替代文本 | — |
+| `label` | `ReactNode` | — | 左上角角标，如 Image 1 | — |
+| `platform` | `"web" \| "mobile"` | `"web"` | web 144px 悬停显示按钮；mobile 113px 按钮常显 | platform |
+| `onRemove / onEdit` | `() => void` | — | 删除 / 编辑（传入才显示按钮） | State=hover |
+
+**图片**
+
+```tsx
+<UploadMedia src={url} label="Image 1" onRemove={remove} onEdit={edit} />
+```
+
+## AudioPlayer
+
+胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。
+
+Figma：[AudioPlayer / 726:8112](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112)
+
+**何时使用**
+
+- 试听生成的语音、配乐时使用；传 `src` 即可，播放状态默认由组件自己管理。
+- 需要和外部同步（例如同一时间只播一个）时用受控的 `isPlaying` + `onPlayingChange`。
+- 音频有音量差异、需要用户调节时加 `showVolume`（悬停音量按钮展开音量条，点击切换静音）。
+- 悬停、拖动进度条、展开音量条这些交互状态由组件内部处理，不需要也不能通过 props 指定。
+
+**不要**
+
+- 不要用它播放视频；视频用 <video> 自带控件或视频播放组件。
+- 不要用 className 改背景色、高度。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `src` | `string` | — | 音频地址；不传时只做展示（配合 duration / currentTime） | — |
+| `isPlaying / defaultPlaying` | `boolean` | `false` | 是否播放（受控 / 非受控） | 播放中 |
+| `onPlayingChange` | `(isPlaying: boolean) => void` | — | 播放 / 暂停切换（含播放结束） | — |
+| `isMuted / defaultMuted` | `boolean` | `false` | 是否静音 | 静音 |
+| `volume / defaultVolume` | `number (0–1)` | `1` | 音量 | — |
+| `currentTime / defaultCurrentTime` | `number（秒）` | `0` | 播放位置 | — |
+| `onTimeChange` | `(seconds: number) => void` | — | 播放推进或拖动进度条 | — |
+| `duration` | `number（秒）` | — | 总时长；不传时读取音频元数据 | — |
+| `showVolume` | `boolean` | `false` | 显示音量按钮与音量条 | 带音频 |
+| `isFullscreen / onFullscreenChange` | `boolean / (v: boolean) => void` | — | 全屏按钮状态与回调；传了回调才显示按钮 | — |
+| `aria-label` | `string` | `"Audio player"` | 无障碍名称 | — |
+
+**基础**
+
+```tsx
+<AudioPlayer src="/voice.mp3" />
+```
+
+**带音量**
+
+```tsx
+<AudioPlayer src="/voice.mp3" showVolume />
+```
+
+**受控播放**
+
+```tsx
+<AudioPlayer src={url} isPlaying={playing} onPlayingChange={setPlaying} />
 ```

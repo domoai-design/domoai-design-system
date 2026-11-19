@@ -1,0 +1,82 @@
+/*
+ * Badge — Figma: Badge 页 / Badge 组件集 #726:8033 + BadgeType #1202:6965
+ * 在 HeroUI v3 `.badge` 上覆盖：去掉 HeroUI 默认的 1px 背景色描边、默认的绝对定位（placement），
+ * 只有放在 BadgeAnchor（`.badge-anchor`）里时才定位到右上角。
+ */
+@layer components {
+  .badge.domo-badge {
+    position: static;
+    transform: none;
+    gap: 0;
+    min-height: 0;
+    border: 0;
+    border-radius: var(--radius-full);
+    padding: 0 4px; /* space/4（digits=double 时生效；single 由 min-width 撑成正圆） */
+    background-color: var(--badge-bg);
+    color: var(--badge-fg);
+    white-space: nowrap;
+
+    /* HeroUI 给纯文本内容包了 .badge__label（左右 2px），Figma 没有 */
+    & .badge__label {
+      padding: 0;
+      text-align: center;
+      /* Figma 自动宽度文字框会向上取整到整像素，后面的元素随之落在整像素上；这里同样取整 */
+      width: calc-size(max-content, round(up, size, 1px));
+    }
+  }
+
+  /* ── 尺寸 ─────────────────────────────────────────────── */
+  .badge.domo-badge--md {
+    height: 24px;
+    min-width: 24px;
+    @apply typo-body-14-500;
+  }
+  .badge.domo-badge--sm {
+    height: 20px;
+    min-width: 20px;
+    @apply typo-body-12-500;
+  }
+  /* BadgeType 里挂在 32px 图标按钮上的计数角标：15×15、Body/10-500 */
+  .badge.domo-badge--xs {
+    height: 15px;
+    min-width: 15px;
+    @apply typo-body-10-500;
+  }
+
+  /* ── 样式 ─────────────────────────────────────────────── */
+  .badge.domo-badge--accent {
+    --badge-bg: var(--accent);
+    --badge-fg: var(--accent-foreground);
+  }
+  .badge.domo-badge--neutral {
+    --badge-bg: var(--surface-secondary);
+    --badge-fg: var(--foreground);
+  }
+  .badge.domo-badge--dot {
+    --badge-bg: var(--danger);
+    padding: 0;
+  }
+  .badge.domo-badge--dot.domo-badge--md {
+    width: 12px;
+    height: 12px;
+    min-width: 12px;
+  }
+  .badge.domo-badge--dot.domo-badge--sm,
+  .badge.domo-badge--dot.domo-badge--xs {
+    width: 8px;
+    height: 8px;
+    min-width: 8px;
+  }
+
+  /* ── 角标定位（BadgeType：count 外扩 5px，dot 外扩 2px） ── */
+  .badge-anchor.domo-badge-anchor > .badge.domo-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    z-index: 1;
+  }
+  .badge-anchor.domo-badge-anchor > .badge.domo-badge--dot {
+    top: -2px;
+    right: -2px;
+  }
+}

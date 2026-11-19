@@ -17,9 +17,20 @@ import { alertMeta } from "./components/alert/alert.meta.ts";
 import { skeletonMeta } from "./components/skeleton/skeleton.meta.ts";
 import { checkboxMeta } from "./components/checkbox/checkbox.meta.ts";
 import { radioMeta } from "./components/radio/radio.meta.ts";
+import { tabsMeta } from "./components/tabs/tabs.meta.ts";
+import { badgeMeta } from "./components/badge/badge.meta.ts";
+import { linkMeta } from "./components/link/link.meta.ts";
+import { breadcrumbsMeta } from "./components/breadcrumbs/breadcrumbs.meta.ts";
+import { separatorMeta } from "./components/separator/separator.meta.ts";
+import { indicatorMeta } from "./components/indicator/indicator.meta.ts";
+import { drawerMeta } from "./components/drawer/drawer.meta.ts";
+import { popoverMeta } from "./components/popover/popover.meta.ts";
+import { tooltipMeta } from "./components/tooltip/tooltip.meta.ts";
+import { uploadMeta, uploadMediaMeta } from "./components/upload/upload.meta.ts";
+import { audioPlayerMeta } from "./components/audio-player/audio-player.meta.ts";
 import type { ComponentMeta } from "./meta.ts";
 
 export { FIGMA_FILE, figmaUrl, type ComponentMeta } from "./meta.ts";
 
 /** 全部组件元数据（文档站与 COMPONENTS.md 的数据源）。新增组件时在这里登记。 */
-export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta];
+export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta, tabsMeta, badgeMeta, linkMeta, breadcrumbsMeta, separatorMeta, indicatorMeta, drawerMeta, popoverMeta, tooltipMeta, uploadMeta, uploadMediaMeta, audioPlayerMeta];
