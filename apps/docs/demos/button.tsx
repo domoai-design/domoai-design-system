@@ -1,79 +1,63 @@
 "use client";
 
-import { CubeLineIcon, RightSmallLineIcon, AdjustLineIcon } from "@domoai/icons";
+import { CubeLineIcon, RightSmallLineIcon } from "@domoai/icons";
 import { Button, type ButtonSize, type ButtonVariant } from "@domoai/ui";
-import { useState } from "react";
-import { CodeView } from "../site/code";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const VARIANTS: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "primary-white", "primary-danger", "secondary-black", "outline-accent", "outline-danger", "ghost-danger"];
 const SIZES: ButtonSize[] = ["xs", "sm", "md", "lg"];
 
-function Chooser<T extends string>({ label, options, value, onChange }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。 */
+function ButtonPlayground() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="typo-body-12-400 text-foreground-tertiary">{label}</span>
-      <div className="flex flex-wrap gap-1">
-        {options.map((o) => (
-          <Button key={o} size="xs" variant={o === value ? "primary-white" : "secondary"} onPress={() => onChange(o)}>
-            {o}
+    <Playground
+      defaults={{ variant: "primary" as ButtonVariant, size: "md" as ButtonSize, startIcon: false, endIcon: false, isIconOnly: false, isDisabled: false, isPending: false, fullWidth: false }}
+      controls={[
+        { prop: "variant", type: "select", options: VARIANTS },
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "startIcon", type: "switch" },
+        { prop: "endIcon", type: "switch" },
+        { prop: "isIconOnly", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+        { prop: "isPending", type: "switch" },
+        { prop: "fullWidth", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          `variant="${v.variant}"`,
+          `size="${v.size}"`,
+          v.isIconOnly ? `isIconOnly aria-label="Cube"` : "",
+          !v.isIconOnly && v.startIcon ? "startIcon={<CubeLineIcon />}" : "",
+          !v.isIconOnly && v.endIcon ? "endIcon={<CubeLineIcon />}" : "",
+          v.isDisabled ? "isDisabled" : "",
+          v.isPending ? "isPending" : "",
+          v.fullWidth ? "fullWidth" : "",
+        ].filter(Boolean);
+        const usesIcon = v.isIconOnly || v.startIcon || v.endIcon;
+        return `import { Button } from "@domoai/ui";\n${usesIcon ? `import { CubeLineIcon } from "@domoai/icons";\n` : ""}\n<Button ${attrs.join(" ")}>\n  ${v.isIconOnly ? "<CubeLineIcon />" : "Button"}\n</Button>`;
+      }}
+    >
+      {(v) =>
+        v.isIconOnly ? (
+          <Button variant={v.variant} size={v.size} isIconOnly aria-label="Cube" isDisabled={v.isDisabled} isPending={v.isPending} fullWidth={v.fullWidth}>
+            <CubeLineIcon />
           </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** 调参面板：预览区右上角的设置按钮打开属性面板，代码随选择实时更新。 */
-function Playground() {
-  const [variant, setVariant] = useState<ButtonVariant>("primary");
-  const [size, setSize] = useState<ButtonSize>("md");
-  const [icon, setIcon] = useState<"无" | "左" | "右" | "两侧" | "仅图标">("无");
-  const [state, setState] = useState<"正常" | "禁用" | "加载中">("正常");
-  const [panel, setPanel] = useState(true);
-  const flags = `${state === "禁用" ? " isDisabled" : ""}${state === "加载中" ? " isPending" : ""}`;
-  const iconProps = icon === "左" ? " startIcon={<CubeLineIcon />}" : icon === "右" ? " endIcon={<CubeLineIcon />}" : icon === "两侧" ? " startIcon={<CubeLineIcon />} endIcon={<CubeLineIcon />}" : "";
-  const code =
-    icon === "仅图标"
-      ? `import { Button } from "@domoai/ui";\nimport { CubeLineIcon } from "@domoai/icons";\n\n<Button variant="${variant}" size="${size}" isIconOnly aria-label="Cube"${flags}>\n  <CubeLineIcon />\n</Button>`
-      : `import { Button } from "@domoai/ui";\nimport { CubeLineIcon } from "@domoai/icons";\n\n<Button variant="${variant}" size="${size}"${iconProps}${flags}>\n  Button\n</Button>`;
-  const preview =
-    icon === "仅图标" ? (
-      <Button variant={variant} size={size} isIconOnly aria-label="Cube" isDisabled={state === "禁用"} isPending={state === "加载中"}>
-        <CubeLineIcon />
-      </Button>
-    ) : (
-      <Button
-        variant={variant}
-        size={size}
-        isDisabled={state === "禁用"}
-        isPending={state === "加载中"}
-        startIcon={icon === "左" || icon === "两侧" ? <CubeLineIcon /> : undefined}
-        endIcon={icon === "右" || icon === "两侧" ? <CubeLineIcon /> : undefined}
-      >
-        Button
-      </Button>
-    );
-  return (
-    <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
-        <div className="flex min-h-56 flex-1 items-center justify-center p-10">{preview}</div>
-        <div className="absolute top-3 right-3 z-10">
-          <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
-            <AdjustLineIcon />
+        ) : (
+          <Button
+            variant={v.variant}
+            size={v.size}
+            isDisabled={v.isDisabled}
+            isPending={v.isPending}
+            fullWidth={v.fullWidth}
+            startIcon={v.startIcon ? <CubeLineIcon /> : undefined}
+            endIcon={v.endIcon ? <CubeLineIcon /> : undefined}
+          >
+            Button
           </Button>
-        </div>
-        {panel ? (
-          <div className="m-3 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 xl:mt-14 xl:w-72">
-            <Chooser label="variant 样式" options={VARIANTS} value={variant} onChange={setVariant} />
-            <Chooser label="size 尺寸" options={SIZES} value={size} onChange={setSize} />
-            <Chooser label="图标" options={["无", "左", "右", "两侧", "仅图标"] as const} value={icon} onChange={setIcon} />
-            <Chooser label="状态" options={["正常", "禁用", "加载中"] as const} value={state} onChange={setState} />
-          </div>
-        ) : null}
-      </div>
-      <CodeView code={code} collapsible />
-    </div>
+        )
+      }
+    </Playground>
   );
 }
 
@@ -87,7 +71,7 @@ export const buttonDocs: ComponentDocs = {
       </Button>
     </div>
   ),
-  playground: Playground,
+  playground: ButtonPlayground,
   examples: [
     {
       id: "variants",

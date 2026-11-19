@@ -1,9 +1,8 @@
 "use client";
 
-import { AdjustLineIcon } from "@domoai/icons";
 import { Button, Form, FormField, Input, Radio, RadioGroup, SelectionGroup, TextArea, type FormFieldOrientation } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
-import { CodeView } from "../site/code";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 type ControlType = "Input" | "Textarea" | "Radio";
@@ -28,64 +27,38 @@ function Control({ type }: { type: ControlType }) {
   );
 }
 
-function Chooser<T extends string>({ label, options, value, onChange }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
+/** 调参面板（与 HeroUI 文档一致）：children（控件类型）/ orientation / isRequired / tip / showColon，代码随选择实时更新。 */
+function FormPlayground() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="typo-body-12-400 text-foreground-tertiary">{label}</span>
-      <div className="flex flex-wrap gap-1">
-        {options.map((o) => (
-          <Button key={o} size="xs" variant={o === value ? "primary-white" : "secondary"} onPress={() => onChange(o)}>
-            {o}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** 调参面板：type / orientation / showRequired / showTip / showColon，代码随选择实时更新。 */
-function Playground() {
-  const [type, setType] = useState<ControlType>("Input");
-  const [orientation, setOrientation] = useState<FormFieldOrientation>("vertical");
-  const [required, setRequired] = useState<"off" | "on">("on");
-  const [tip, setTip] = useState<"off" | "on">("off");
-  const [colon, setColon] = useState<"off" | "on">("off");
-  const [panel, setPanel] = useState(true);
-  const props = `${orientation === "horizontal" ? ` orientation="horizontal"` : ""}${required === "on" ? " isRequired" : ""}${tip === "on" ? ` tip="Shown on hover"` : ""}${colon === "on" ? " showColon" : ""}`;
-  const code = `import { FormField, ${type === "Input" ? "Input" : type === "Textarea" ? "TextArea" : "Radio, RadioGroup"} } from "@domoai/ui";\n\n<FormField label="Label"${props}>\n${CONTROL_CODE[type]}\n</FormField>`;
-  return (
-    <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
-        <div className="flex min-h-56 flex-1 items-center justify-center p-10">
-          <FormField
-            key={`${type}-${orientation}`}
-            label="Label"
-            orientation={orientation}
-            isRequired={required === "on"}
-            tip={tip === "on" ? "Shown on hover" : undefined}
-            showColon={colon === "on"}
-            className="w-full max-w-sm"
-          >
-            <Control type={type} />
-          </FormField>
-        </div>
-        <div className="absolute top-3 right-3 z-10">
-          <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
-            <AdjustLineIcon />
-          </Button>
-        </div>
-        {panel ? (
-          <div className="m-3 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 xl:mt-14 xl:w-72">
-            <Chooser label="type 控件" options={TYPES} value={type} onChange={setType} />
-            <Chooser label="orientation 方向" options={ORIENTATIONS} value={orientation} onChange={setOrientation} />
-            <Chooser label="isRequired（showRequired）" options={["off", "on"] as const} value={required} onChange={setRequired} />
-            <Chooser label="tip（showTip）" options={["off", "on"] as const} value={tip} onChange={setTip} />
-            <Chooser label="showColon" options={["off", "on"] as const} value={colon} onChange={setColon} />
-          </div>
-        ) : null}
-      </div>
-      <CodeView code={code} collapsible />
-    </div>
+    <Playground
+      defaults={{ children: "Input" as ControlType, orientation: "vertical" as FormFieldOrientation, isRequired: true, tip: false, showColon: false }}
+      controls={[
+        { prop: "children", type: "segmented", options: TYPES },
+        { prop: "orientation", type: "segmented", options: ORIENTATIONS },
+        { prop: "isRequired", type: "switch" },
+        { prop: "tip", type: "switch" },
+        { prop: "showColon", type: "switch" },
+      ]}
+      code={(v) => {
+        const props = `${v.orientation === "horizontal" ? ` orientation="horizontal"` : ""}${v.isRequired ? " isRequired" : ""}${v.tip ? ` tip="Shown on hover"` : ""}${v.showColon ? " showColon" : ""}`;
+        const imports = v.children === "Input" ? "Input" : v.children === "Textarea" ? "TextArea" : "Radio, RadioGroup";
+        return `import { FormField, ${imports} } from "@domoai/ui";\n\n<FormField label="Label"${props}>\n${CONTROL_CODE[v.children]}\n</FormField>`;
+      }}
+    >
+      {(v) => (
+        <FormField
+          key={`${v.children}-${v.orientation}`}
+          label="Label"
+          orientation={v.orientation}
+          isRequired={v.isRequired}
+          tip={v.tip ? "Shown on hover" : undefined}
+          showColon={v.showColon}
+          className="w-full max-w-sm"
+        >
+          <Control type={v.children} />
+        </FormField>
+      )}
+    </Playground>
   );
 }
 
@@ -150,7 +123,7 @@ export const formDocs: ComponentDocs = {
       <Input placeholder="Enter your email" />
     </FormField>
   ),
-  playground: Playground,
+  playground: FormPlayground,
   examples: [
     {
       id: "types-orientations",

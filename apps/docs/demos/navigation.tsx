@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  AdjustLineIcon,
   ApiLineIcon,
   AssetsFillIcon,
   AssetsLineIcon,
@@ -34,7 +33,7 @@ import {
   type SidebarNavigationIconVariant,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
-import { CodeView } from "../site/code";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const AVATAR = "/visual/avatar-yiiona.jpg";
@@ -133,49 +132,22 @@ const pathname = usePathname();
   }
 />`;
 
-function Chooser<T extends string>({ label, options, value, onChange }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
+/** 调参面板（与 HeroUI 文档一致）：isExpanded / isSignedIn，代码随选择实时更新。 */
+function NavigationPlayground() {
   return (
-    <div className="flex flex-col gap-1.5">
-      <span className="typo-body-12-400 text-foreground-tertiary">{label}</span>
-      <div className="flex flex-wrap gap-1">
-        {options.map((o) => (
-          <Button key={o} size="xs" variant={o === value ? "primary-white" : "secondary"} onPress={() => onChange(o)}>
-            {o}
-          </Button>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-/** 调参面板：切换侧栏展开 / 收起与登录状态。 */
-function Playground() {
-  const [expand, setExpand] = useState<"on" | "off">("on");
-  const [signed, setSigned] = useState<"已登录" | "未登录">("已登录");
-  const [panel, setPanel] = useState(true);
-  const isExpanded = expand === "on";
-  const isSignedIn = signed === "已登录";
-  const code = `<SidebarNavigation\n  isExpanded={${isExpanded}}\n  onExpandedChange={setExpanded}\n  primaryArea={…}\n  secondaryArea={…}\n  footer={<SidebarAvatar${isSignedIn ? ' src={user.avatar} name="Yiiona" onPress={openAccountMenu}' : " isSignedIn={false} onSignIn={signIn}"} />}\n/>`;
-  return (
-    <div className="rounded-3xl bg-background-secondary p-2">
-      <div className="relative flex min-h-96 flex-col overflow-hidden rounded-2xl preview-canvas xl:flex-row">
-        <div className="flex flex-1 justify-center p-6">
-          <SidebarDemo key={`${expand}-${signed}`} defaultExpanded={isExpanded} isSignedIn={isSignedIn} height="h-[640px]" />
-        </div>
-        <div className="absolute top-3 right-3 z-10">
-          <Button variant="ghost" size="sm" isIconOnly aria-label="属性面板" onPress={() => setPanel((v) => !v)}>
-            <AdjustLineIcon />
-          </Button>
-        </div>
-        {panel ? (
-          <div className="m-3 flex w-auto flex-col gap-4 rounded-2xl bg-surface p-4 xl:mt-14 xl:w-72">
-            <Chooser label="expand 展开" options={["on", "off"] as const} value={expand} onChange={setExpand} />
-            <Chooser label="账户（SidebarAvatar）" options={["已登录", "未登录"] as const} value={signed} onChange={setSigned} />
-          </div>
-        ) : null}
-      </div>
-      <CodeView code={code} collapsible />
-    </div>
+    <Playground
+      defaults={{ isExpanded: true, isSignedIn: true }}
+      controls={[
+        { prop: "isExpanded", type: "switch" },
+        { prop: "isSignedIn", type: "switch" },
+      ]}
+      minHeight="min-h-[688px]"
+      code={(v) =>
+        `<SidebarNavigation\n  isExpanded={${v.isExpanded}}\n  onExpandedChange={setExpanded}\n  primaryArea={…}\n  secondaryArea={…}\n  footer={<SidebarAvatar${v.isSignedIn ? ' src={user.avatar} name="Yiiona" onPress={openAccountMenu}' : " isSignedIn={false} onSignIn={signIn}"} />}\n/>`
+      }
+    >
+      {(v) => <SidebarDemo key={`${v.isExpanded}-${v.isSignedIn}`} defaultExpanded={v.isExpanded} isSignedIn={v.isSignedIn} height="h-[640px]" />}
+    </Playground>
   );
 }
 
@@ -256,7 +228,7 @@ export const navigationDocs: ComponentDocs = {
       <NavigationItem icon={<SidebarNavigationIcon variant="assets" />}>Assets</NavigationItem>
     </div>
   ),
-  playground: Playground,
+  playground: NavigationPlayground,
   examples: [
     {
       id: "sidebar",
