@@ -1,0 +1,31 @@
+/** 视觉比对用例的类型定义（fixtures.ts 与各组件的 fixtures/*.ts 共用）。 */
+export type CellState = "default" | "hover" | "focus";
+
+export interface Cell {
+  /** Figma 变体节点 ID（用于报告中的跳转链接） */
+  nodeId: string;
+  label: string;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** 截图前需要模拟的交互状态 */
+  state: CellState;
+  props: Record<string, unknown>;
+  /** 可选：截取页面中匹配该选择器的元素（用于浮层等不在格子内渲染的组件），而不是按坐标裁剪 */
+  selector?: string;
+}
+
+export interface Fixture {
+  slug: string;
+  title: string;
+  /** Figma 组件集节点 */
+  figmaNode: string;
+  baseline: string;
+  width: number;
+  height: number;
+  /** 组件集自身的底色（Figma 截图里会带上），渲染页用同样的底色 */
+  background: string;
+  cells: Cell[];
+}
+

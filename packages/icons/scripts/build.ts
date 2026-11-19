@@ -7,12 +7,12 @@
  */
 import { transform } from "@svgr/core";
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+// 注意：不整体清空 generated 目录（多个任务可能同时构建），写完后只删除已不存在的旧文件
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "src/generated");
-rmSync(outDir, { recursive: true, force: true });
 mkdirSync(outDir, { recursive: true });
 
 const toComponentName = (file: string) => {
@@ -64,6 +64,8 @@ async function convert(dir: "icons" | "brand") {
 
 const icons = await convert("icons");
 const brand = await convert("brand");
+const keep = new Set([...icons, ...brand].map((n) => `${n}.tsx`));
+for (const f of readdirSync(outDir)) if (!keep.has(f)) rmSync(join(outDir, f), { force: true });
 
 writeFileSync(
   join(root, "src/index.ts"),

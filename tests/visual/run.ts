@@ -53,10 +53,15 @@ function crop(src: PNG, x: number, y: number, w: number, h: number) {
 async function applyState(page: Page, cellIndex: number, state: string) {
   const cell = page.locator(`[data-cell="${cellIndex}"]`);
   if (state === "hover") {
-    const target = cell.locator("button, [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']").first();
+    const explicit = cell.locator("[data-visual-target]");
+    const target = (await explicit.count())
+      ? explicit.first()
+      : cell.locator("button, a, input, label, [role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox'], [role='radio'], [role='checkbox'], [role='switch'], [role='tab'], [role='slider']").first();
     await target.hover({ force: true });
   } else if (state === "focus") {
-    await cell.locator("input").first().focus();
+    const explicit = cell.locator("[data-visual-target]");
+    if (await explicit.count()) await explicit.first().focus();
+    else await cell.locator("input, textarea, button, [tabindex]").first().focus();
   }
   await page.waitForTimeout(200); // 等待 transition 结束
 }
@@ -83,8 +88,8 @@ async function runFixture(page: Page, fixture: Fixture): Promise<Result[]> {
     await applyState(page, i, cell.state);
 
     let shot: Buffer;
-    if (fixture.slug === "dropdown") {
-      shot = await page.locator(".domo-dropdown__popover").first().screenshot({ animations: "disabled", caret: "hide" });
+    if (cell.selector) {
+      shot = await page.locator(cell.selector).first().screenshot({ animations: "disabled", caret: "hide" });
     } else {
       shot = await page.screenshot({ clip: { x: root.x + cell.x, y: root.y + cell.y, width: cell.w, height: cell.h }, animations: "disabled", caret: "hide" });
     }

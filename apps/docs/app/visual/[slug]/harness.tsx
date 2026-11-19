@@ -4,6 +4,7 @@ import { CubeLineIcon, RightSmallLineIcon } from "@domoai/icons";
 import { Button, Dropdown, DropdownItem, DropdownMenu, Input, InputAction, Tag } from "@domoai/ui";
 import { getFixture, type Cell } from "@domoai/visual-tests/fixtures";
 import { Menu } from "react-aria-components";
+import { cellRenderers } from "./cells";
 
 const VALUE = "Enter your cotent"; // 与 Figma 示例文字保持一致（含原拼写）
 
@@ -102,6 +103,7 @@ export function VisualHarness({ slug }: { slug: string }) {
           {slug === "input" && <InputCell props={cell.props} />}
           {slug === "dropdown-item" && <DropdownItemCell props={cell.props} />}
           {slug === "dropdown" && <DropdownCell />}
+          {cellRenderers[slug] ? cellRenderers[slug]({ cell }) : null}
         </div>
       ))}
     </div>

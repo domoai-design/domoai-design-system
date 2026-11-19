@@ -3,33 +3,10 @@
  * 坐标 (x, y, w, h) 取自 Figma 组件集内的位置，基准图为整个组件集的 1x 截图（baseline/*.png）。
  * 文档站 /visual/[slug] 按相同坐标渲染，测试脚本逐格截图并与基准图裁剪区域做像素比对。
  */
-export type CellState = "default" | "hover" | "focus";
+import type { Cell, Fixture } from "./types.ts";
+import { componentFixtures } from "./fixtures/index.ts";
 
-export interface Cell {
-  /** Figma 变体节点 ID（用于报告中的跳转链接） */
-  nodeId: string;
-  label: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** 截图前需要模拟的交互状态 */
-  state: CellState;
-  props: Record<string, unknown>;
-}
-
-export interface Fixture {
-  slug: string;
-  title: string;
-  /** Figma 组件集节点 */
-  figmaNode: string;
-  baseline: string;
-  width: number;
-  height: number;
-  /** 组件集自身的底色（Figma 截图里会带上），渲染页用同样的底色 */
-  background: string;
-  cells: Cell[];
-}
+export type { Cell, CellState, Fixture } from "./types.ts";
 
 // ── Button：10 样式 × 3 状态 × 4 尺寸 × 是否纯图标 = 240 ───────────────────────
 const BUTTON_VARIANT_X: Record<string, number> = {
@@ -116,7 +93,7 @@ const dropdownItemCells: Cell[] = [
 
 // ── Dropdown（浮层容器；Figma 截图含 shadow/200 外扩：左右 32、上 16、下 48） ──────
 const dropdownCells: Cell[] = [
-  { nodeId: "1347:3225", label: "dropdown / 2 items", x: 32, y: 16, w: 280, h: 144, state: "default", props: {} },
+  { nodeId: "1347:3225", label: "dropdown / 2 items", x: 32, y: 16, w: 280, h: 144, state: "default", props: {}, selector: ".domo-dropdown__popover" },
 ];
 
 export const fixtures: Fixture[] = [
@@ -124,6 +101,8 @@ export const fixtures: Fixture[] = [
   { slug: "input", title: "Input", figmaNode: "663:13773", baseline: "input.png", width: 1100, height: 562, background: "transparent", cells: inputCells },
   { slug: "dropdown-item", title: "DropdownItem", figmaNode: "1347:3075", baseline: "dropdown-item.png", width: 800, height: 330, background: "transparent", cells: dropdownItemCells },
   { slug: "dropdown", title: "Dropdown", figmaNode: "1347:3225", baseline: "dropdown.png", width: 344, height: 208, background: "transparent", cells: dropdownCells },
+  // Phase 2 起，每个组件的用例放在 fixtures/<slug>.ts，并在 fixtures/index.ts 登记
+  ...componentFixtures,
 ];
 
 export const getFixture = (slug: string) => fixtures.find((f) => f.slug === slug);
