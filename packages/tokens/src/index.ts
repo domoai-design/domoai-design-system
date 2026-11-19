@@ -4,3 +4,4 @@ export * from "./semantic.ts";
 export * from "./typography.ts";
 export * from "./effects.ts";
 export * from "./layout.ts";
+export * from "./mapping.ts";
