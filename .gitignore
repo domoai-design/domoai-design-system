@@ -2,6 +2,7 @@ node_modules
 dist
 .next
 .next-visual
+.next-export
 next-env.d.ts
 .turbo
 *.tsbuildinfo
@@ -10,3 +11,8 @@ tests/visual/output
 tests/visual/report
 packages/icons/src/generated
 review/
+# 生成文件（apps/docs/scripts/build-llms.ts）
+apps/docs/public/llms.txt
+apps/docs/public/llms-full.txt
+apps/docs/public/ai/
+apps/docs/out

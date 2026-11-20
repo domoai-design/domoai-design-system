@@ -1,3 +1,4 @@
+import { AiPrompt } from "../../../../site/ai-prompt";
 import { Code, H2, P, PageHeader, Table } from "../../../../site/prose";
 
 export default function AiPage() {
@@ -24,6 +25,21 @@ export default function AiPage() {
           ["设计系统里没有的东西，先组合现有组件，再考虑新增组件", "在页面里手写一个新样式"],
         ]}
       />
+      <H2 id="external">其他项目里的 AI 怎么读</H2>
+      <P>
+        网站上有一组专门给 AI 读的说明文件（不需要登录，只含组件用法和规则，不含源代码）。在 Claude、Cursor 等工具里把下面这段话发给 AI，它就会先读说明再写页面。
+      </P>
+      <Table
+        head={["地址", "内容"]}
+        rows={[
+          [<Code key="1">/llms.txt</Code>, "入口：简介、规则摘要和下面几份文件的链接"],
+          [<Code key="2">/llms-full.txt</Code>, "规则 + 组件 + Token + 图标，一个文件读完（推荐）"],
+          [<Code key="3">/ai/components.md</Code>, "全部组件、属性、用法、示例代码"],
+          [<Code key="4">/ai/tokens.md</Code>, "颜色、文字、圆角、间距等类名，以及与 Figma 变量的对照"],
+          [<Code key="5">/ai/icons.md</Code>, "全部图标和中英文关键词"],
+        ]}
+      />
+      <AiPrompt />
       <H2 id="check">自动检查</H2>
       <P>
         工程师运行 <Code>pnpm lint</Code> 时，会自动检查页面代码有没有违反上面的规则，并指出具体位置。
