@@ -1,10 +1,57 @@
 "use client";
 
-import { CubeLineIcon, InfoCircleLineIcon, OptimizeLineIcon } from "@domoai/icons";
+import { CubeLineIcon, InfoCircleLineIcon, OptimizeLineIcon, UpgradeFillIcon } from "@domoai/icons";
 import { Button, Tooltip, TooltipTrigger, type TooltipPlacement } from "@domoai/ui";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const PLACEMENTS: TooltipPlacement[] = ["top", "bottom", "left", "right"];
+
+const PG_PLACEMENTS: TooltipPlacement[] = ["top", "top start", "top end", "bottom", "bottom start", "bottom end", "left", "right"];
+
+/**
+ * 调参面板：placement / icon（Figma showIcon）/ isDisabled；isOpen 打开时提示常显，方便看不同方向（关闭时为非受控，悬停或聚焦显示）。
+ */
+function TooltipPlayground() {
+  return (
+    <Playground
+      canvas="page"
+      defaults={{ placement: "top" as TooltipPlacement, icon: false, isOpen: false, isDisabled: false }}
+      controls={[
+        { prop: "placement", type: "select", options: PG_PLACEMENTS },
+        { prop: "icon", type: "switch" },
+        { prop: "isOpen", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          `content="Upscale"`,
+          v.icon ? "icon={<UpgradeFillIcon />}" : "",
+          v.placement !== "top" ? `placement="${v.placement}"` : "",
+          v.isOpen ? "isOpen" : "",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        const icons = ["OptimizeLineIcon", ...(v.icon ? ["UpgradeFillIcon"] : [])];
+        return `import { Button, Tooltip } from "@domoai/ui";\nimport { ${icons.join(", ")} } from "@domoai/icons";\n\n<Tooltip ${attrs.join(" ")}>\n  <Button variant="secondary" isIconOnly aria-label="Upscale">\n    <OptimizeLineIcon />\n  </Button>\n</Tooltip>`;
+      }}
+    >
+      {(v) => (
+        <Tooltip
+          key={String(v.isOpen)}
+          content="Upscale"
+          icon={v.icon ? <UpgradeFillIcon /> : undefined}
+          placement={v.placement}
+          isOpen={v.isOpen || undefined}
+          isDisabled={v.isDisabled}
+        >
+          <Button variant="secondary" isIconOnly aria-label="Upscale">
+            <OptimizeLineIcon />
+          </Button>
+        </Tooltip>
+      )}
+    </Playground>
+  );
+}
 
 export const tooltipDocs: ComponentDocs = {
   canvas: "page",
@@ -16,6 +63,7 @@ export const tooltipDocs: ComponentDocs = {
       </Button>
     </Tooltip>
   ),
+  playground: TooltipPlayground,
   examples: [
     {
       id: "basic",

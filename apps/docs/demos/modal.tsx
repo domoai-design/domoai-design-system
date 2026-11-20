@@ -3,6 +3,7 @@
 import { CubeLineIcon, GiftLineIcon, InfoCircleLineIcon } from "@domoai/icons";
 import { Button, Modal, ModalBody, ModalChecklist, ModalFooter, ModalHeader, ModalImage, type ModalType } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const THUMBNAIL = "/visual/thumbnail-placeholder.png";
@@ -128,10 +129,223 @@ const TYPES: { type: ModalType; label: string; Component: typeof DefaultModal }[
   { type: "tutorial", label: "tutorial", Component: TutorialModal },
 ];
 
+const MODAL_TYPES: ModalType[] = ["default", "secondary", "tertiary", "tutorial"];
+const APPEARANCES = ["solid", "glass"] as const;
+type ModalAppearance = (typeof APPEARANCES)[number];
+const GUIDE = ["Use a video with one clear subject.", "Keep the subject in frame the whole time.", "Upload clips between 3 and 60 seconds."];
+
+/** 调参面板里各 type 的内容（与上方示例、Figma 变体一致）；close 用于不带 slot="close" 的按钮。 */
+function PlaygroundModalContent({ type, close }: { type: ModalType; close: () => void }) {
+  switch (type) {
+    case "default":
+      return (
+        <>
+          <ModalHeader title="Stop Generation" />
+          <ModalBody>This task is already in progress. Canceling now will NOT refund the credits you’ve already spent. Are you sure you want to stop?</ModalBody>
+          <ModalFooter>
+            <Button variant="outline" size="lg" slot="close">
+              Cancel
+            </Button>
+            <Button variant="primary-danger" size="lg" onPress={close}>
+              Stop Generation
+            </Button>
+          </ModalFooter>
+        </>
+      );
+    case "secondary":
+      return (
+        <>
+          <ModalBody>
+            <GiftLineIcon size={100} className="text-extended-purple" />
+            <div className="flex flex-col gap-2">
+              <h2 className="typo-heading-24-700">Welcome to DomoAI!</h2>
+              <p>
+                We’ve gifted you <span className="text-accent-soft-foreground">15 free credits</span> to get your creative journey started. Dive in and explore now!
+              </p>
+            </div>
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="outline" size="lg" onPress={close}>
+              View Plans
+            </Button>
+            <Button variant="primary" size="lg" slot="close">
+              Start Creating
+            </Button>
+          </ModalFooter>
+        </>
+      );
+    case "tertiary":
+      return (
+        <>
+          <ModalHeader
+            title="Buy Credits"
+            startContent={
+              <Button variant="ghost" size="md" isIconOnly aria-label="About credits">
+                <InfoCircleLineIcon className="text-foreground-secondary" />
+              </Button>
+            }
+            endContent={
+              <Button variant="secondary" size="md" endIcon={<CubeLineIcon />}>
+                Upgrade Plan
+              </Button>
+            }
+          />
+          <ModalBody>
+            <p>Your balance is below 100 credits. Grab some more to keep your creativity flowing!</p>
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="primary" size="lg" slot="close">
+              Next
+            </Button>
+          </ModalFooter>
+        </>
+      );
+    case "tutorial":
+      return (
+        <>
+          <ModalHeader title="Video Upload Guide" />
+          <ModalBody>
+            <ModalImage src={THUMBNAIL} alt="" />
+            <ModalChecklist items={GUIDE} />
+          </ModalBody>
+        </>
+      );
+  }
+}
+
+/** 与 PlaygroundModalContent 对应的代码（缩进到 <Modal> 内部）。 */
+const MODAL_CONTENT_CODE: Record<ModalType, { ui: string[]; icons: string[]; body: string }> = {
+  default: {
+    ui: ["ModalBody", "ModalFooter", "ModalHeader"],
+    icons: [],
+    body: `<ModalHeader title="Stop Generation" />
+<ModalBody>This task is already in progress. Canceling now will NOT refund the credits you’ve already spent. Are you sure you want to stop?</ModalBody>
+<ModalFooter>
+  <Button variant="outline" size="lg" slot="close">Cancel</Button>
+  <Button variant="primary-danger" size="lg" onPress={() => setIsOpen(false)}>Stop Generation</Button>
+</ModalFooter>`,
+  },
+  secondary: {
+    ui: ["ModalBody", "ModalFooter"],
+    icons: ["GiftLineIcon"],
+    body: `<ModalBody>
+  <GiftLineIcon size={100} className="text-extended-purple" />
+  <div className="flex flex-col gap-2">
+    <h2 className="typo-heading-24-700">Welcome to DomoAI!</h2>
+    <p>We’ve gifted you <span className="text-accent-soft-foreground">15 free credits</span> to get your creative journey started. Dive in and explore now!</p>
+  </div>
+</ModalBody>
+<ModalFooter>
+  <Button variant="outline" size="lg" onPress={() => setIsOpen(false)}>View Plans</Button>
+  <Button variant="primary" size="lg" slot="close">Start Creating</Button>
+</ModalFooter>`,
+  },
+  tertiary: {
+    ui: ["ModalBody", "ModalFooter", "ModalHeader"],
+    icons: ["CubeLineIcon", "InfoCircleLineIcon"],
+    body: `<ModalHeader
+  title="Buy Credits"
+  startContent={
+    <Button variant="ghost" size="md" isIconOnly aria-label="About credits">
+      <InfoCircleLineIcon className="text-foreground-secondary" />
+    </Button>
+  }
+  endContent={<Button variant="secondary" size="md" endIcon={<CubeLineIcon />}>Upgrade Plan</Button>}
+/>
+<ModalBody>
+  <p>Your balance is below 100 credits. Grab some more to keep your creativity flowing!</p>
+</ModalBody>
+<ModalFooter>
+  <Button variant="primary" size="lg" slot="close">Next</Button>
+</ModalFooter>`,
+  },
+  tutorial: {
+    ui: ["ModalBody", "ModalChecklist", "ModalHeader", "ModalImage"],
+    icons: [],
+    body: `<ModalHeader title="Video Upload Guide" />
+<ModalBody>
+  <ModalImage src="${THUMBNAIL}" alt="" />
+  <ModalChecklist
+    items={[
+${GUIDE.map((g) => `      "${g}",`).join("\n")}
+    ]}
+  />
+</ModalBody>`,
+  },
+};
+
+const indent = (code: string, spaces: number) =>
+  code
+    .split("\n")
+    .map((line) => (line ? " ".repeat(spaces) + line : line))
+    .join("\n");
+
+/** tutorial 没有底部按钮：关闭按钮和点遮罩都关掉时，只剩 Esc 能关闭弹窗。 */
+const noExitButEsc = (v: { type: ModalType; isClosable: boolean; isDismissable: boolean }) => v.type === "tutorial" && !v.isClosable && !v.isDismissable;
+
+/**
+ * 调参面板：type / appearance 对应 Figma type 与毛玻璃面板；isClosable 的组件默认值随 type 变化
+ * （tutorial 为 false，其余为 true），代码只在与该 type 的默认值不同时写出。
+ * tutorial 没有底部按钮：关闭按钮、点遮罩都关掉时不允许再禁用 Esc（否则弹窗无法关闭），该开关隐藏且不生效。
+ */
+function ModalPlayground() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Playground
+      canvas="page"
+      defaults={{ type: "default" as ModalType, appearance: "solid" as ModalAppearance, isClosable: true, isDismissable: true, isKeyboardDismissDisabled: false }}
+      controls={[
+        { prop: "type", type: "segmented", options: MODAL_TYPES },
+        { prop: "appearance", type: "segmented", options: APPEARANCES },
+        { prop: "isClosable", type: "switch" },
+        { prop: "isDismissable", type: "switch" },
+        { prop: "isKeyboardDismissDisabled", type: "switch", hidden: noExitButEsc },
+      ]}
+      code={(v) => {
+        const content = MODAL_CONTENT_CODE[v.type];
+        const attrs = [
+          `type="${v.type}"`,
+          v.appearance !== "solid" ? `appearance="${v.appearance}"` : "",
+          v.isClosable !== (v.type !== "tutorial") ? (v.isClosable ? "isClosable" : "isClosable={false}") : "",
+          v.isDismissable ? "" : "isDismissable={false}",
+          v.isKeyboardDismissDisabled && !noExitButEsc(v) ? "isKeyboardDismissDisabled" : "",
+          v.type === "secondary" ? `aria-label="Welcome to DomoAI"` : "",
+          "isOpen={isOpen}",
+          "onOpenChange={setIsOpen}",
+        ].filter(Boolean);
+        const ui = ["Button", "Modal", ...content.ui].sort();
+        const imports = `import { ${ui.join(", ")} } from "@domoai/ui";\n${content.icons.length ? `import { ${content.icons.join(", ")} } from "@domoai/icons";\n` : ""}import { useState } from "react";`;
+        return `${imports}\n\nexport function ModalDemo() {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <>\n      <Button variant="secondary" onPress={() => setIsOpen(true)}>Open modal</Button>\n      <Modal ${attrs.join(" ")}>\n${indent(content.body, 8)}\n      </Modal>\n    </>\n  );\n}`;
+      }}
+    >
+      {(v) => (
+        <>
+          <Button variant="secondary" onPress={() => setIsOpen(true)}>
+            Open modal
+          </Button>
+          <Modal
+            type={v.type}
+            appearance={v.appearance}
+            isClosable={v.isClosable}
+            isDismissable={v.isDismissable}
+            isKeyboardDismissDisabled={v.isKeyboardDismissDisabled && !noExitButEsc(v)}
+            aria-label={v.type === "secondary" ? "Welcome to DomoAI" : undefined}
+            isOpen={isOpen}
+            onOpenChange={setIsOpen}
+          >
+            <PlaygroundModalContent type={v.type} close={() => setIsOpen(false)} />
+          </Modal>
+        </>
+      )}
+    </Playground>
+  );
+}
+
 export const modalDocs: ComponentDocs = {
   canvas: "page",
   compare: ["modal"],
   preview: () => <Demo label="Open modal" render={(open, setOpen) => <DefaultModal open={open} setOpen={setOpen} />} />,
+  playground: ModalPlayground,
   examples: [
     {
       id: "types",

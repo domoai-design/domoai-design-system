@@ -14,9 +14,10 @@ import { tv } from "../../lib/cn.ts";
  */
 export const sliderStyles = tv({
   slots: {
-    base: "flex w-full flex-col gap-2",
+    // 禁用：整体 disabled-opacity（与连续滑块、TickSlider 一致）
+    base: "flex w-full flex-col gap-2 data-[disabled]:opacity-(--disabled-opacity)",
     // SliderTrack 本身就是控件区（RAC 会给它加 position: relative 行内样式）
-    control: "relative h-1.5 w-full cursor-pointer",
+    control: "relative h-1.5 w-full cursor-pointer data-[disabled]:cursor-default",
     bar: "absolute inset-0 rounded-full bg-surface-tertiary",
     fill: "absolute inset-y-0 left-0 rounded-full bg-accent",
     // 手柄活动区左右各缩进 8px，让手柄（16px）在两端时刚好贴边，与 Figma 一致

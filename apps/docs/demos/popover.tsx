@@ -3,6 +3,7 @@
 import { HelpLineIcon } from "@domoai/icons";
 import { Button, Popover, PopoverContent, type PopoverPlacement } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const BODY = "This is the body text. You can show or hide it depending on your use case.";
@@ -52,6 +53,87 @@ function Tour() {
   );
 }
 
+const PG_TITLE = "Upload your image";
+const PG_BODY = "Start with a clear photo of your subject. DomoAI turns it into a video in seconds.";
+
+/** 调参面板的气泡：Prev / Next 在 1–5 步之间切换进度。 */
+function PlaygroundPopover({ v }: { v: { placement: PopoverPlacement; title: boolean; children: boolean; image: boolean; progress: boolean; onPrev: boolean; onNext: boolean; isClosable: boolean } }) {
+  const [step, setStep] = useState(1);
+  return (
+    <Popover>
+      <Button variant="secondary">Show tip</Button>
+      <PopoverContent
+        placement={v.placement}
+        title={v.title ? PG_TITLE : undefined}
+        aria-label={v.title ? undefined : "Tip"}
+        image={v.image ? THUMBNAIL : undefined}
+        progress={v.progress ? `${step} of 5` : undefined}
+        onPrev={v.onPrev ? () => setStep((s) => Math.max(1, s - 1)) : undefined}
+        onNext={v.onNext ? () => setStep((s) => Math.min(5, s + 1)) : undefined}
+        isClosable={v.isClosable}
+      >
+        {v.children ? PG_BODY : undefined}
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+/**
+ * 调参面板：placement（12 个，HeroUI 写法）；开关对应 Figma showHeader（title）/ contentSlot（children）/ showImage（image）/
+ * showProgress（progress）/ showPrevButton（onPrev）/ showNextButton（onNext）；isClosable 是右上角关闭按钮。
+ */
+function PopoverPlayground() {
+  return (
+    <Playground
+      canvas="page"
+      minHeight="min-h-[440px]"
+      defaults={{
+        placement: "right top" as PopoverPlacement,
+        title: true,
+        children: true,
+        image: true,
+        progress: true,
+        onPrev: true,
+        onNext: true,
+        isClosable: true,
+      }}
+      controls={[
+        { prop: "placement", type: "select", options: PLACEMENTS.map(([, p]) => p) },
+        { prop: "title", type: "switch" },
+        { prop: "children", type: "switch" },
+        { prop: "image", type: "switch" },
+        { prop: "progress", type: "switch" },
+        { prop: "onPrev", type: "switch" },
+        { prop: "onNext", type: "switch" },
+        { prop: "isClosable", type: "switch" },
+      ]}
+      code={(v) => {
+        const stateful = v.progress || v.onPrev || v.onNext;
+        const attrs = [
+          v.placement !== "right top" ? `placement="${v.placement}"` : "",
+          v.title ? `title="${PG_TITLE}"` : `aria-label="Tip"`,
+          v.image ? `image="${THUMBNAIL}"` : "",
+          v.progress ? "progress={`${step} of 5`}" : "",
+          v.onPrev ? "onPrev={() => setStep((s) => Math.max(1, s - 1))}" : "",
+          v.onNext ? "onNext={() => setStep((s) => Math.min(5, s + 1))}" : "",
+          v.isClosable ? "" : "isClosable={false}",
+        ].filter(Boolean);
+        const pad = stateful ? "    " : "";
+        const content = v.children
+          ? `${pad}  <PopoverContent\n${attrs.map((a) => `${pad}    ${a}`).join("\n")}\n${pad}  >\n${pad}    ${PG_BODY}\n${pad}  </PopoverContent>`
+          : `${pad}  <PopoverContent\n${attrs.map((a) => `${pad}    ${a}`).join("\n")}\n${pad}  />`;
+        const jsx = `${pad}<Popover>\n${pad}  <Button variant="secondary">Show tip</Button>\n${content}\n${pad}</Popover>`;
+        const imports = `import { Button, Popover, PopoverContent } from "@domoai/ui";${stateful ? `\nimport { useState } from "react";` : ""}`;
+        return stateful
+          ? `${imports}\n\nexport function UploadTip() {\n  const [step, setStep] = useState(1);\n  return (\n${jsx}\n  );\n}`
+          : `${imports}\n\n${jsx}`;
+      }}
+    >
+      {(v) => <PlaygroundPopover v={v} />}
+    </Playground>
+  );
+}
+
 export const popoverDocs: ComponentDocs = {
   canvas: "page",
   compare: ["popover"],
@@ -65,6 +147,7 @@ export const popoverDocs: ComponentDocs = {
       </PopoverContent>
     </Popover>
   ),
+  playground: PopoverPlayground,
   examples: [
     {
       id: "tour",

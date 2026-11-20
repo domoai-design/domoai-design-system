@@ -1,9 +1,55 @@
 "use client";
 
 import { CreditLineIcon } from "@domoai/icons";
-import { Slider, SliderHandle, TickSlider } from "@domoai/ui";
+import { Slider, SliderHandle, TickSlider, type SliderProps } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
+
+type Orientation = NonNullable<SliderProps["orientation"]>;
+const ORIENTATIONS: Orientation[] = ["horizontal", "vertical"];
+const CREDIT_MARKS = ["8,000", "16,000", "24,000"].map((label) => ({ label, activeIcon: <CreditLineIcon size={12} /> }));
+
+/**
+ * 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。
+ * marks 打开为分档滑块（value 是档位序号，只有横向）；orientation 只对连续滑块生效，vertical 时高度跟随父容器。
+ */
+function SliderPlayground() {
+  return (
+    <Playground
+      defaults={{ marks: false, orientation: "horizontal" as Orientation, isDisabled: false }}
+      controls={[
+        { prop: "marks", type: "switch" },
+        { prop: "orientation", type: "segmented", options: ORIENTATIONS, hidden: (v) => v.marks },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const disabled = v.isDisabled ? " isDisabled" : "";
+        if (v.marks)
+          return `import { Slider } from "@domoai/ui";\nimport { CreditLineIcon } from "@domoai/icons";\n\n<Slider\n  aria-label="Monthly credits"\n  marks={["8,000", "16,000", "24,000"].map((label) => ({ label, activeIcon: <CreditLineIcon size={12} /> }))}${disabled ? `\n  isDisabled` : ""}\n/>`;
+        if (v.orientation === "vertical")
+          return `import { Slider } from "@domoai/ui";\n\n<div className="h-40">\n  <Slider aria-label="Strength" orientation="vertical" defaultValue={40}${disabled} />\n</div>`;
+        return `import { Slider } from "@domoai/ui";\n\n<Slider aria-label="Strength" defaultValue={40}${disabled} />`;
+      }}
+    >
+      {(v) =>
+        v.marks ? (
+          <div className="w-64">
+            <Slider key="marks" aria-label="Monthly credits" marks={CREDIT_MARKS} isDisabled={v.isDisabled} />
+          </div>
+        ) : v.orientation === "vertical" ? (
+          <div className="h-40">
+            <Slider key="vertical" aria-label="Strength" orientation="vertical" defaultValue={40} isDisabled={v.isDisabled} />
+          </div>
+        ) : (
+          <div className="w-full max-w-sm">
+            <Slider key="horizontal" aria-label="Strength" defaultValue={40} isDisabled={v.isDisabled} />
+          </div>
+        )
+      }
+    </Playground>
+  );
+}
 
 function CreditsSlider() {
   const [tier, setTier] = useState(0);
@@ -48,6 +94,7 @@ function SpeedDemo() {
 export const sliderDocs: ComponentDocs = {
   compare: ["slider", "slider-thumb"],
   preview: () => <CreditsSlider />,
+  playground: SliderPlayground,
   examples: [
     {
       id: "tiers",

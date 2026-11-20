@@ -2,6 +2,7 @@
 
 import { Button, Skeleton, SkeletonCard, SkeletonListItems, SkeletonTextContent, SkeletonUserProfile, type SkeletonAnimation } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const ANIMATIONS: SkeletonAnimation[] = ["shimmer", "pulse", "none"];
@@ -25,9 +26,45 @@ function AnimationDemo() {
   );
 }
 
+const LINES = ["3", "5", "7"] as const;
+const ROWS = ["2", "3", "5"] as const;
+
+/**
+ * 调参面板：4 个预设组合（Figma 4 个组件集）同时显示。animationType 对应 Figma type=start → end（扫光）；
+ * lines 是 SkeletonTextContent 的行数，rows 是 SkeletonListItems 的行数。
+ */
+function SkeletonPlayground() {
+  return (
+    <Playground
+      defaults={{ animationType: "shimmer" as SkeletonAnimation, lines: "5" as (typeof LINES)[number], rows: "3" as (typeof ROWS)[number] }}
+      controls={[
+        { prop: "animationType", type: "segmented", options: ANIMATIONS },
+        { prop: "lines", type: "segmented", options: LINES },
+        { prop: "rows", type: "segmented", options: ROWS },
+      ]}
+      code={(v) => {
+        const anim = v.animationType !== "shimmer" ? ` animationType="${v.animationType}"` : "";
+        const lines = v.lines !== "5" ? ` lines={${v.lines}}` : "";
+        const rows = v.rows !== "3" ? ` rows={${v.rows}}` : "";
+        return `import { SkeletonCard, SkeletonListItems, SkeletonTextContent, SkeletonUserProfile } from "@domoai/ui";\n\n<SkeletonCard${anim} className="w-[130px]" />\n<SkeletonTextContent${anim}${lines} className="w-[149px]" />\n<SkeletonUserProfile${anim} />\n<SkeletonListItems${anim}${rows} className="w-[239px]" />`;
+      }}
+    >
+      {(v) => (
+        <div className="flex flex-wrap items-start justify-center gap-10">
+          <SkeletonCard animationType={v.animationType} className="w-[130px]" />
+          <SkeletonTextContent animationType={v.animationType} lines={Number(v.lines)} className="w-[149px]" />
+          <SkeletonUserProfile animationType={v.animationType} />
+          <SkeletonListItems animationType={v.animationType} rows={Number(v.rows)} className="w-[239px]" />
+        </div>
+      )}
+    </Playground>
+  );
+}
+
 export const skeletonDocs: ComponentDocs = {
   compare: ["skeleton-card", "skeleton-text-content", "skeleton-user-profile", "skeleton-list-items"],
   preview: () => <SkeletonListItems className="w-[239px]" />,
+  playground: SkeletonPlayground,
   examples: [
     {
       id: "presets",

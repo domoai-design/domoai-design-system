@@ -12,8 +12,9 @@ import {
   VideoToVideoLineIcon,
 } from "@domoai/icons";
 import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
-import { Button, Dropdown, DropdownItem, DropdownMenu, Tag } from "@domoai/ui";
+import { Button, Dropdown, DropdownItem, DropdownMenu, Tag, type DropdownMenuProps } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 /** 模型选择（Figma 产品用例 4507:69435）：模型 Logo 缩略图 + 标题 + NEW 标签 + 描述，单选。 */
@@ -84,6 +85,102 @@ function ModeFilter() {
   );
 }
 
+type SelectionMode = "none" | "single" | "multiple";
+type MenuPlacement = NonNullable<DropdownMenuProps<object>["placement"]>;
+const SELECTION_MODES: SelectionMode[] = ["none", "single", "multiple"];
+const MENU_PLACEMENTS: MenuPlacement[] = ["bottom start", "bottom", "bottom end", "top start", "top", "top end", "left top", "right top"];
+const PG_THUMBNAIL = "/visual/thumbnail-placeholder.png";
+
+/** 调参面板的菜单项：第一项带 NEW 标签，最后一项在 isDisabled 打开时禁用。 */
+const PG_ITEMS: { id: string; title: string; description: string; icon: ReactNode; iconName: string }[] = [
+  { id: "image-to-video", title: "Image to Video", description: "Bring a still image to life", icon: <ImageToVideoLineIcon />, iconName: "ImageToVideoLineIcon" },
+  { id: "frames-to-video", title: "Frames to Video", description: "Animate between start and end frames", icon: <FramesToVideoLineIcon />, iconName: "FramesToVideoLineIcon" },
+  { id: "video-to-video", title: "Video to Video", description: "Restyle an existing clip", icon: <VideoToVideoLineIcon />, iconName: "VideoToVideoLineIcon" },
+];
+
+/**
+ * 调参面板：selectionMode / placement 是 DropdownMenu 的 prop；其余开关是 DropdownItem 的 prop，对应 Figma
+ * media=icon（startContent）/ media=thumbnail（thumbnail，优先于 startContent）/ showDescription / showTag / endSlot / state=disabled。
+ */
+function DropdownPlayground() {
+  return (
+    <Playground
+      canvas="page"
+      defaults={{
+        selectionMode: "none" as SelectionMode,
+        placement: "bottom start" as MenuPlacement,
+        startContent: true,
+        thumbnail: false,
+        description: true,
+        tag: false,
+        endContent: false,
+        isDisabled: false,
+      }}
+      controls={[
+        { prop: "selectionMode", type: "segmented", options: SELECTION_MODES },
+        { prop: "placement", type: "select", options: MENU_PLACEMENTS },
+        { prop: "startContent", type: "switch", hidden: (v) => v.thumbnail },
+        { prop: "thumbnail", type: "switch" },
+        { prop: "description", type: "switch" },
+        { prop: "tag", type: "switch" },
+        { prop: "endContent", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const menu = [
+          `aria-label="Generation type"`,
+          v.selectionMode === "none" ? "onAction={(key) => console.log(key)}" : `selectionMode="${v.selectionMode}" defaultSelectedKeys={["image-to-video"]}`,
+          v.placement !== "bottom start" ? `placement="${v.placement}"` : "",
+        ].filter(Boolean);
+        const items = PG_ITEMS.map((it, i) => {
+          const attrs = [
+            `id="${it.id}"`,
+            `title="${it.title}"`,
+            v.description ? `description="${it.description}"` : "",
+            v.thumbnail ? `thumbnail="${PG_THUMBNAIL}"` : v.startContent ? `startContent={<${it.iconName} />}` : "",
+            v.tag && i === 0 ? `tag={<Tag size="xs" color="accent">NEW</Tag>}` : "",
+            v.endContent ? "endContent={<RightSmallLineIcon />}" : "",
+            v.isDisabled && i === PG_ITEMS.length - 1 ? "isDisabled" : "",
+          ].filter(Boolean);
+          return `    <DropdownItem ${attrs.join(" ")} />`;
+        });
+        const icons = ["DownSmallLineIcon", ...(!v.thumbnail && v.startContent ? PG_ITEMS.map((it) => it.iconName) : []), ...(v.endContent ? ["RightSmallLineIcon"] : [])].sort();
+        const ui = ["Button", "Dropdown", "DropdownItem", "DropdownMenu", ...(v.tag ? ["Tag"] : [])];
+        return `import { ${ui.join(", ")} } from "@domoai/ui";\nimport { ${icons.join(", ")} } from "@domoai/icons";\n\n<Dropdown>\n  <Button variant="secondary" endIcon={<DownSmallLineIcon />}>Generate</Button>\n  <DropdownMenu ${menu.join(" ")}>\n${items.join("\n")}\n  </DropdownMenu>\n</Dropdown>`;
+      }}
+    >
+      {(v) => (
+        <Dropdown key={v.selectionMode}>
+          <Button variant="secondary" endIcon={<DownSmallLineIcon />}>
+            Generate
+          </Button>
+          <DropdownMenu
+            aria-label="Generation type"
+            placement={v.placement}
+            selectionMode={v.selectionMode}
+            defaultSelectedKeys={v.selectionMode === "none" ? undefined : ["image-to-video"]}
+            onAction={v.selectionMode === "none" ? () => {} : undefined}
+          >
+            {PG_ITEMS.map((it, i) => (
+              <DropdownItem
+                key={it.id}
+                id={it.id}
+                title={it.title}
+                description={v.description ? it.description : undefined}
+                thumbnail={v.thumbnail ? PG_THUMBNAIL : undefined}
+                startContent={!v.thumbnail && v.startContent ? it.icon : undefined}
+                tag={v.tag && i === 0 ? <Tag size="xs" color="accent">NEW</Tag> : undefined}
+                endContent={v.endContent ? <RightSmallLineIcon /> : undefined}
+                isDisabled={v.isDisabled && i === PG_ITEMS.length - 1}
+              />
+            ))}
+          </DropdownMenu>
+        </Dropdown>
+      )}
+    </Playground>
+  );
+}
+
 export const dropdownDocs: ComponentDocs = {
   compare: ["dropdown", "dropdown-item"],
   // 浮层面板是 surface，预览区用页面背景（黑）才分得清，与产品一致
@@ -93,6 +190,7 @@ export const dropdownDocs: ComponentDocs = {
       DomoAI 2.5
     </Button>
   ),
+  playground: DropdownPlayground,
   examples: [
     {
       id: "single-select",

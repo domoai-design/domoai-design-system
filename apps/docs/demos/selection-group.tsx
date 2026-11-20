@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  ClapperboardLineIcon,
   CubeLineIcon,
   ImageLineIcon,
   LockFillIcon,
+  MusicLineIcon,
   RadioAutoLineIcon,
   Ratio16x9LineIcon,
   Ratio1x1LineIcon,
@@ -11,11 +13,77 @@ import {
   Ratio4x3LineIcon,
   Ratio9x16LineIcon,
 } from "@domoai/icons";
-import { SelectionGroup, type SelectionGroupSize } from "@domoai/ui";
+import { SelectionGroup, type SelectionGroupSize, type SelectionGroupType, type SelectionGroupVariant } from "@domoai/ui";
 import { useId, useState, type ReactNode } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const SIZES: SelectionGroupSize[] = ["sm", "md", "lg"];
+const TYPES: SelectionGroupType[] = ["segmentedOption", "selectableCard", "radio", "checkbox"];
+const GROUP_VARIANTS: SelectionGroupVariant[] = ["filled", "plain"];
+
+const MEDIA = [
+  { id: "video", label: "Video", icon: <ClapperboardLineIcon />, iconName: "ClapperboardLineIcon" },
+  { id: "image", label: "Image", icon: <ImageLineIcon />, iconName: "ImageLineIcon" },
+  { id: "audio", label: "Audio", icon: <MusicLineIcon />, iconName: "MusicLineIcon" },
+];
+
+/**
+ * 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。
+ * variant / size 只对 segmentedOption 生效（plain 固定 36px，size 也不生效）；icon 是 options 每项的字段，radio / checkbox 不显示图标。
+ */
+function SelectionGroupPlayground() {
+  return (
+    <Playground
+      defaults={{ type: "segmentedOption" as SelectionGroupType, variant: "filled" as SelectionGroupVariant, size: "md" as SelectionGroupSize, icon: false, isDisabled: false }}
+      controls={[
+        { prop: "type", type: "select", options: TYPES },
+        { prop: "variant", type: "segmented", options: GROUP_VARIANTS, hidden: (v) => v.type !== "segmentedOption" },
+        { prop: "size", type: "segmented", options: SIZES, hidden: (v) => v.type !== "segmentedOption" || v.variant === "plain" },
+        { prop: "icon", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const segmented = v.type === "segmentedOption";
+        const withIcon = v.icon && (segmented || v.type === "selectableCard");
+        const attrs = [
+          !segmented ? `type="${v.type}"` : "",
+          `aria-label="Media"`,
+          segmented && v.variant !== "filled" ? `variant="${v.variant}"` : "",
+          segmented && v.variant === "filled" && v.size !== "md" ? `size="${v.size}"` : "",
+          v.type === "checkbox" ? `defaultValue={["video"]}` : `defaultValue="video"`,
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        const options = MEDIA.map((m) => `    { id: "${m.id}", label: "${m.label}"${withIcon ? `, icon: <${m.iconName} />` : ""} },`).join("\n");
+        const imports = `import { SelectionGroup } from "@domoai/ui";\n${withIcon ? `import { ${MEDIA.map((m) => m.iconName).join(", ")} } from "@domoai/icons";\n` : ""}`;
+        return `${imports}\n<SelectionGroup\n${attrs.map((a) => `  ${a}`).join("\n")}\n  options={[\n${options}\n  ]}\n/>`;
+      }}
+    >
+      {(v) => {
+        const t = v.type;
+        const withIcon = v.icon && (t === "segmentedOption" || t === "selectableCard");
+        const options = MEDIA.map((m) => ({ id: m.id, label: m.label, icon: withIcon ? m.icon : undefined }));
+        return (
+          <div key={t} className="flex w-full max-w-sm justify-center">
+            {t === "checkbox" ? (
+              <SelectionGroup type="checkbox" aria-label="Media" defaultValue={["video"]} isDisabled={v.isDisabled} options={options} />
+            ) : (
+              <SelectionGroup
+                type={t}
+                aria-label="Media"
+                variant={t === "segmentedOption" ? v.variant : undefined}
+                size={t === "segmentedOption" && v.variant === "filled" ? v.size : undefined}
+                defaultValue="video"
+                isDisabled={v.isDisabled}
+                options={options}
+              />
+            )}
+          </div>
+        );
+      }}
+    </Playground>
+  );
+}
 
 function Billing({ size = "md" as SelectionGroupSize }) {
   const [v, setV] = useState<"monthly" | "yearly">("yearly");
@@ -151,6 +219,7 @@ const AGENT_CODE = `<div className="flex w-[460px] flex-col gap-4 rounded-xl bg-
 export const selectionGroupDocs: ComponentDocs = {
   compare: ["segmented-option", "selectable-card", "selection-group"],
   preview: () => <Billing />,
+  playground: SelectionGroupPlayground,
   examples: [
     {
       id: "segmented-sizes",

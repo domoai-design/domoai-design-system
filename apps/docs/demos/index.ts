@@ -22,7 +22,7 @@ import { linkDocs } from "./link";
 import { breadcrumbsDocs } from "./breadcrumbs";
 import { separatorDocs } from "./separator";
 import { indicatorDocs } from "./indicator";
-import { accordionDocs } from "./campaign-kit";
+import { accordionDocs } from "./accordion";
 import { modalDocs } from "./modal";
 import { drawerDocs } from "./drawer";
 import { popoverDocs } from "./popover";

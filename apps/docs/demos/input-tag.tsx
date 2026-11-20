@@ -1,9 +1,64 @@
 "use client";
 
 import { DownSmallLineIcon } from "@domoai/icons";
-import { InputTag } from "@domoai/ui";
+import { InputTag, type InputTagVariant } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
+
+const VARIANTS: InputTagVariant[] = ["filled", "subtle"];
+const ERROR = "Something went wrong, please try again.";
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。回车添加标签，Backspace 删除最后一个。 */
+function InputTagPlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "filled" as InputTagVariant, maxTags: false, endIcon: false, helpText: false, allowsDuplicates: false, isInvalid: false, isDisabled: false }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "maxTags", type: "switch" },
+        { prop: "endIcon", type: "switch" },
+        { prop: "helpText", type: "switch" },
+        { prop: "allowsDuplicates", type: "switch" },
+        { prop: "isInvalid", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          `aria-label="Style keywords"`,
+          v.variant !== "filled" ? `variant="${v.variant}"` : "",
+          `defaultValue={["cyberpunk", "neon"]}`,
+          `placeholder="Enter your tag"`,
+          v.maxTags ? "maxTags={5}" : "",
+          v.endIcon ? "endIcon={<DownSmallLineIcon />}" : "",
+          v.helpText ? `helpText="Press Enter to add a tag"` : "",
+          v.allowsDuplicates ? "allowsDuplicates" : "",
+          v.isInvalid ? `isInvalid errorMessage="${ERROR}"` : "",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        return `import { InputTag } from "@domoai/ui";\n${v.endIcon ? `import { DownSmallLineIcon } from "@domoai/icons";\n` : ""}\n<InputTag\n${attrs.map((a) => `  ${a}`).join("\n")}\n/>`;
+      }}
+    >
+      {(v) => (
+        <div className="w-full max-w-sm">
+          <InputTag
+            aria-label="Style keywords"
+            variant={v.variant}
+            defaultValue={["cyberpunk", "neon"]}
+            placeholder="Enter your tag"
+            maxTags={v.maxTags ? 5 : undefined}
+            endIcon={v.endIcon ? <DownSmallLineIcon /> : undefined}
+            helpText={v.helpText ? "Press Enter to add a tag" : undefined}
+            allowsDuplicates={v.allowsDuplicates}
+            isInvalid={v.isInvalid}
+            errorMessage={v.isInvalid ? ERROR : undefined}
+            isDisabled={v.isDisabled}
+          />
+        </div>
+      )}
+    </Playground>
+  );
+}
 
 function ControlledDemo() {
   const [tags, setTags] = useState(["cyberpunk", "neon"]);
@@ -18,6 +73,7 @@ function ControlledDemo() {
 export const inputTagDocs: ComponentDocs = {
   compare: ["input-tag", "selection-item"],
   preview: () => <InputTag aria-label="Preview" defaultValue={["cat", "neon"]} className="w-56" />,
+  playground: InputTagPlayground,
   examples: [
     {
       id: "basic",

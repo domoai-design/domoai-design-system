@@ -2,10 +2,36 @@
 
 import { HelpFillIcon } from "@domoai/icons";
 import { Alert, type AlertType } from "@domoai/ui";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const TEXT = "Due to Alipay restrictions, you can only upgrade plans after the current subscription ends and is canceled.";
 const TYPES: AlertType[] = ["warning", "tip"];
+
+/** 调参面板：type 对应 Figma type；icon 关闭 = `icon={null}`（隐藏默认的 TipsFill 图标）。 */
+function AlertPlayground() {
+  return (
+    <Playground
+      defaults={{ type: "warning" as AlertType, icon: true }}
+      controls={[
+        { prop: "type", type: "segmented", options: TYPES },
+        { prop: "icon", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [v.type !== "warning" ? `type="${v.type}"` : "", v.icon ? "" : "icon={null}"].filter(Boolean);
+        return `import { Alert } from "@domoai/ui";\n\n<Alert${attrs.map((a) => ` ${a}`).join("")}>\n  ${TEXT}\n</Alert>`;
+      }}
+    >
+      {(v) => (
+        <div className="w-[352px] max-w-full">
+          <Alert type={v.type} icon={v.icon ? undefined : null}>
+            {TEXT}
+          </Alert>
+        </div>
+      )}
+    </Playground>
+  );
+}
 
 export const alertDocs: ComponentDocs = {
   compare: ["alert"],
@@ -14,6 +40,7 @@ export const alertDocs: ComponentDocs = {
       <Alert type="warning">{TEXT}</Alert>
     </div>
   ),
+  playground: AlertPlayground,
   examples: [
     {
       id: "types",

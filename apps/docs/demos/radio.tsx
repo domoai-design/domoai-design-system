@@ -1,8 +1,47 @@
 "use client";
 
-import { Radio, RadioGroup } from "@domoai/ui";
+import { Radio, RadioGroup, type RadioGroupProps, type RadioSize } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
+
+type Orientation = NonNullable<RadioGroupProps["orientation"]>;
+const SIZES: RadioSize[] = ["sm", "md"];
+const ORIENTATIONS: Orientation[] = ["horizontal", "vertical"];
+const OPTIONS = [
+  { value: "standard", label: "Standard" },
+  { value: "high", label: "High" },
+  { value: "ultra", label: "Ultra" },
+];
+
+/** 调参面板（与 HeroUI 文档一致）：size 在 Radio 上，orientation / isDisabled 在 RadioGroup 上。 */
+function RadioPlayground() {
+  return (
+    <Playground
+      defaults={{ size: "sm" as RadioSize, orientation: "horizontal" as Orientation, isDisabled: false }}
+      controls={[
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "orientation", type: "segmented", options: ORIENTATIONS },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const group = `${v.orientation !== "horizontal" ? ` orientation="${v.orientation}"` : ""}${v.isDisabled ? " isDisabled" : ""}`;
+        const size = v.size !== "sm" ? ` size="${v.size}"` : "";
+        return `import { Radio, RadioGroup } from "@domoai/ui";\n\n<RadioGroup aria-label="Quality" defaultValue="standard"${group}>\n${OPTIONS.map((o) => `  <Radio value="${o.value}"${size}>${o.label}</Radio>`).join("\n")}\n</RadioGroup>`;
+      }}
+    >
+      {(v) => (
+        <RadioGroup aria-label="Quality" defaultValue="standard" orientation={v.orientation} isDisabled={v.isDisabled}>
+          {OPTIONS.map((o) => (
+            <Radio key={o.value} value={o.value} size={v.size}>
+              {o.label}
+            </Radio>
+          ))}
+        </RadioGroup>
+      )}
+    </Playground>
+  );
+}
 
 function Quality() {
   const [quality, setQuality] = useState("standard");
@@ -25,6 +64,7 @@ export const radioDocs: ComponentDocs = {
       <Radio value="b">Radio</Radio>
     </RadioGroup>
   ),
+  playground: RadioPlayground,
   examples: [
     {
       id: "sizes-states",

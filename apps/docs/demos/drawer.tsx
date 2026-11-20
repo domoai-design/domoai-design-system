@@ -3,6 +3,7 @@
 import { CloseLineIcon } from "@domoai/icons";
 import { Button, Drawer, DrawerBody, DrawerFooter, DrawerHeader, type DrawerPlacement } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const BODY = "This is the body text. You can show or hide it depending on your use case.";
@@ -37,10 +38,73 @@ function BasicDrawer({ open, setOpen, placement }: { open: boolean; setOpen: (v:
 
 const PLACEMENTS: DrawerPlacement[] = ["bottom", "top", "left", "right"];
 
+const PG_BODY = "Anyone with the link can watch this video. You can turn off sharing at any time.";
+
+/**
+ * 调参面板：placement（Figma 只设计了 bottom，其他方向没有拖拽条）、isDismissable、isKeyboardDismissDisabled；
+ * endContent 是 DrawerHeader 右侧的插槽，这里放一个关闭按钮。
+ */
+function DrawerPlayground() {
+  const [isOpen, setIsOpen] = useState(false);
+  return (
+    <Playground
+      canvas="page"
+      defaults={{ placement: "bottom" as DrawerPlacement, endContent: false, isDismissable: true, isKeyboardDismissDisabled: false }}
+      controls={[
+        { prop: "placement", type: "segmented", options: PLACEMENTS },
+        { prop: "endContent", type: "switch" },
+        { prop: "isDismissable", type: "switch" },
+        { prop: "isKeyboardDismissDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          v.placement !== "bottom" ? `placement="${v.placement}"` : "",
+          v.isDismissable ? "" : "isDismissable={false}",
+          v.isKeyboardDismissDisabled ? "isKeyboardDismissDisabled" : "",
+          "isOpen={isOpen}",
+          "onOpenChange={setIsOpen}",
+        ].filter(Boolean);
+        const header = v.endContent
+          ? `<DrawerHeader\n          title="Share video"\n          endContent={\n            <Button variant="ghost" size="sm" isIconOnly slot="close" aria-label="Close">\n              <CloseLineIcon />\n            </Button>\n          }\n        />`
+          : `<DrawerHeader title="Share video" />`;
+        return `import { Button, Drawer, DrawerBody, DrawerFooter, DrawerHeader } from "@domoai/ui";\n${v.endContent ? `import { CloseLineIcon } from "@domoai/icons";\n` : ""}import { useState } from "react";\n\nexport function DrawerDemo() {\n  const [isOpen, setIsOpen] = useState(false);\n  return (\n    <>\n      <Button variant="secondary" onPress={() => setIsOpen(true)}>Open drawer</Button>\n      <Drawer ${attrs.join(" ")}>\n        ${header}\n        <DrawerBody>\n          <p>${PG_BODY}</p>\n          <img src="${THUMBNAIL}" alt="" className="aspect-video w-full rounded-md object-cover" />\n        </DrawerBody>\n        <DrawerFooter>\n          <Button slot="close">Copy link</Button>\n        </DrawerFooter>\n      </Drawer>\n    </>\n  );\n}`;
+      }}
+    >
+      {(v) => (
+        <>
+          <Button variant="secondary" onPress={() => setIsOpen(true)}>
+            Open drawer
+          </Button>
+          <Drawer placement={v.placement} isDismissable={v.isDismissable} isKeyboardDismissDisabled={v.isKeyboardDismissDisabled} isOpen={isOpen} onOpenChange={setIsOpen}>
+            <DrawerHeader
+              title="Share video"
+              endContent={
+                v.endContent ? (
+                  <Button variant="ghost" size="sm" isIconOnly slot="close" aria-label="Close">
+                    <CloseLineIcon />
+                  </Button>
+                ) : undefined
+              }
+            />
+            <DrawerBody>
+              <p>{PG_BODY}</p>
+              <img src={THUMBNAIL} alt="" className="aspect-video w-full rounded-md object-cover" />
+            </DrawerBody>
+            <DrawerFooter>
+              <Button slot="close">Copy link</Button>
+            </DrawerFooter>
+          </Drawer>
+        </>
+      )}
+    </Playground>
+  );
+}
+
 export const drawerDocs: ComponentDocs = {
   canvas: "page",
   compare: ["drawer"],
   preview: () => <Demo label="Open drawer">{(open, setOpen) => <BasicDrawer open={open} setOpen={setOpen} />}</Demo>,
+  playground: DrawerPlayground,
   examples: [
     {
       id: "basic",

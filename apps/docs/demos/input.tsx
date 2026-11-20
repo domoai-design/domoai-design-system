@@ -1,9 +1,64 @@
 "use client";
 
 import { CubeLineIcon } from "@domoai/icons";
-import { Input, InputAction } from "@domoai/ui";
+import { Input, InputAction, type InputVariant } from "@domoai/ui";
 import { useEffect, useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
+
+const VARIANTS: InputVariant[] = ["filled", "subtle", "outline"];
+const ERROR = "Something went wrong, please try again.";
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。 */
+function InputPlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "filled" as InputVariant, startIcon: false, endIcon: false, suffix: false, helpText: false, isInvalid: false, isDisabled: false }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "startIcon", type: "switch" },
+        { prop: "endIcon", type: "switch" },
+        { prop: "suffix", type: "switch" },
+        { prop: "helpText", type: "switch" },
+        { prop: "isInvalid", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          `aria-label="Name"`,
+          v.variant !== "filled" ? `variant="${v.variant}"` : "",
+          `placeholder="Enter your content"`,
+          v.startIcon ? "startIcon={<CubeLineIcon />}" : "",
+          v.endIcon ? "endIcon={<CubeLineIcon />}" : "",
+          v.suffix ? "suffix={<InputAction>Get code</InputAction>}" : "",
+          v.helpText ? `helpText="This is extra text"` : "",
+          v.isInvalid ? `isInvalid errorMessage="${ERROR}"` : "",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        const imports = `import { Input${v.suffix ? ", InputAction" : ""} } from "@domoai/ui";\n${v.startIcon || v.endIcon ? `import { CubeLineIcon } from "@domoai/icons";\n` : ""}`;
+        const jsx = attrs.length > 3 ? `<Input\n${attrs.map((a) => `  ${a}`).join("\n")}\n/>` : `<Input ${attrs.join(" ")} />`;
+        return `${imports}\n${jsx}`;
+      }}
+    >
+      {(v) => (
+        <div className="w-full max-w-sm">
+          <Input
+            aria-label="Name"
+            variant={v.variant}
+            placeholder="Enter your content"
+            startIcon={v.startIcon ? <CubeLineIcon /> : undefined}
+            endIcon={v.endIcon ? <CubeLineIcon /> : undefined}
+            suffix={v.suffix ? <InputAction>Get code</InputAction> : undefined}
+            helpText={v.helpText ? "This is extra text" : undefined}
+            isInvalid={v.isInvalid}
+            errorMessage={v.isInvalid ? ERROR : undefined}
+            isDisabled={v.isDisabled}
+          />
+        </div>
+      )}
+    </Playground>
+  );
+}
 
 function CodeCountdown() {
   const [left, setLeft] = useState(0);
@@ -29,6 +84,7 @@ function CodeCountdown() {
 export const inputDocs: ComponentDocs = {
   compare: ["input"],
   preview: () => <Input aria-label="Preview" placeholder="Enter your content" startIcon={<CubeLineIcon />} className="w-56" />,
+  playground: InputPlayground,
   examples: [
     {
       id: "variants",

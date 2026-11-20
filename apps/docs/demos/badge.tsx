@@ -1,8 +1,43 @@
 "use client";
 
 import { CubeLineIcon } from "@domoai/icons";
-import { Badge, BadgeAnchor, Button } from "@domoai/ui";
+import { Badge, BadgeAnchor, Button, type BadgeSize, type BadgeVariant } from "@domoai/ui";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
+
+const VARIANTS: BadgeVariant[] = ["accent", "neutral", "dot"];
+const SIZES: BadgeSize[] = ["xs", "sm", "md"];
+/** Figma `digits`：single / double 由内容长度自动决定。 */
+const COUNTS = ["9", "99", "99+"] as const;
+type Count = (typeof COUNTS)[number];
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名；children 对应 Figma digits（dot 不显示内容）。 */
+function BadgePlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "accent" as BadgeVariant, size: "md" as BadgeSize, children: "9" as Count }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "children", type: "segmented", options: COUNTS, hidden: (v) => v.variant === "dot" },
+      ]}
+      code={(v) => {
+        const attrs = `${v.variant !== "accent" ? ` variant="${v.variant}"` : ""}${v.size !== "md" ? ` size="${v.size}"` : ""}`;
+        return `import { Badge } from "@domoai/ui";\n\n${v.variant === "dot" ? `<Badge${attrs} aria-label="New" />` : `<Badge${attrs}>${v.children}</Badge>`}`;
+      }}
+    >
+      {(v) =>
+        v.variant === "dot" ? (
+          <Badge variant="dot" size={v.size} aria-label="New" />
+        ) : (
+          <Badge variant={v.variant} size={v.size}>
+            {v.children}
+          </Badge>
+        )
+      }
+    </Playground>
+  );
+}
 
 export const badgeDocs: ComponentDocs = {
   compare: ["badge", "badge-type"],
@@ -13,6 +48,7 @@ export const badgeDocs: ComponentDocs = {
       <Badge variant="dot" aria-label="New" />
     </div>
   ),
+  playground: BadgePlayground,
   examples: [
     {
       id: "variants",

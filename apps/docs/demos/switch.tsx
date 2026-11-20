@@ -1,10 +1,37 @@
 "use client";
 
-import { Switch, type SwitchSize } from "@domoai/ui";
+import { Switch, type SwitchProps, type SwitchSize } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const SIZES: SwitchSize[] = ["sm", "md", "lg"];
+
+/** 受控开关：初始值来自面板，点击仍可切换（面板改 isSelected 时通过 key 重置）。 */
+function ControlledSwitch({ initial, ...props }: Omit<SwitchProps, "isSelected" | "onChange"> & { initial: boolean }) {
+  const [isSelected, setIsSelected] = useState(initial);
+  return <Switch {...props} isSelected={isSelected} onChange={setIsSelected} />;
+}
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。 */
+function SwitchPlayground() {
+  return (
+    <Playground
+      defaults={{ size: "sm" as SwitchSize, isSelected: false, isDisabled: false }}
+      controls={[
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "isSelected", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [`aria-label="Auto upscale"`, v.size !== "sm" ? `size="${v.size}"` : "", "isSelected={isSelected}", "onChange={setIsSelected}", v.isDisabled ? "isDisabled" : ""].filter(Boolean);
+        return `import { Switch } from "@domoai/ui";\nimport { useState } from "react";\n\nconst [isSelected, setIsSelected] = useState(${v.isSelected});\n\n<Switch ${attrs.join(" ")} />`;
+      }}
+    >
+      {(v) => <ControlledSwitch key={String(v.isSelected)} initial={v.isSelected} aria-label="Auto upscale" size={v.size} isDisabled={v.isDisabled} />}
+    </Playground>
+  );
+}
 
 function YearlySwitch() {
   const [yearly, setYearly] = useState(true);
@@ -20,6 +47,7 @@ function YearlySwitch() {
 export const switchDocs: ComponentDocs = {
   compare: ["switch"],
   preview: () => <Switch aria-label="Demo" defaultSelected />,
+  playground: SwitchPlayground,
   examples: [
     {
       id: "sizes",

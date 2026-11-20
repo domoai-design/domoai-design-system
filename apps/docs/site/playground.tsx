@@ -10,17 +10,24 @@
  */
 import { AdjustLineIcon, DownSmallLineIcon, ResetLineIcon } from "@domoai/icons";
 import { Button, Dropdown, DropdownItem, DropdownMenu, Switch } from "@domoai/ui";
-import { useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useState, type ReactNode } from "react";
 import { Button as AriaButton, ToggleButton, ToggleButtonGroup } from "react-aria-components";
 import { CodeView } from "./code";
 
 type Values = Record<string, string | boolean>;
 
-/** 一个可调参数：布尔值 → 开关；字符串 → 下拉框（select）或分段切换（segmented，选项 ≤ 4 个时用）。 */
+/**
+ * 一个可调参数：布尔值 → 开关；字符串 → 下拉框（select）或分段切换（segmented，选项 ≤ 4 个时用）。
+ * - hidden：按当前参数隐藏不生效的控件（如 TextArea 的 speech 变体没有底栏）
+ * - options 可传函数：选项随其他参数变化（如 Tag filled 没有 default / black 色）；当前值不在新选项里时自动换成第一个
+ */
 export type PlaygroundControl<V extends Values> = {
-  [K in keyof V & string]: V[K] extends boolean
-    ? { prop: K; type: "switch"; label?: string }
-    : { prop: K; type: "select" | "segmented"; options: readonly V[K][]; label?: string };
+  [K in keyof V & string]: (V[K] extends boolean
+    ? { prop: K; type: "switch" }
+    : { prop: K; type: "select" | "segmented"; options: readonly V[K][] | ((values: V) => readonly V[K][]) }) & {
+    label?: string;
+    hidden?: (values: V) => boolean;
+  };
 }[keyof V & string];
 
 export interface PlaygroundProps<V extends Values> {
@@ -33,21 +40,33 @@ export interface PlaygroundProps<V extends Values> {
   code: (values: V) => string;
   /** 预览区最小高度（Tailwind 类），默认 min-h-80 */
   minHeight?: string;
+  /** 预览区底色：默认 surface（深灰）；浮层类组件用 "page"（页面黑底），与示例区一致 */
+  canvas?: "surface" | "page";
 }
 
 const LABEL = "typo-code-12-400 text-foreground-tertiary";
 
-export function Playground<V extends Values>({ defaults, controls, children, code, minHeight = "min-h-80" }: PlaygroundProps<V>) {
+export function Playground<V extends Values>({ defaults, controls, children, code, minHeight = "min-h-80", canvas = "surface" }: PlaygroundProps<V>) {
   const [values, setValues] = useState<V>(defaults);
   const [open, setOpen] = useState(true);
   const set = <K extends keyof V>(k: K, v: V[K]) => setValues((prev) => ({ ...prev, [k]: v }));
   const isDirty = (Object.keys(defaults) as (keyof V)[]).some((k) => values[k] !== defaults[k]);
-  const switches = controls.filter((c) => c.type === "switch");
-  const others = controls.filter((c) => c.type !== "switch");
+  const visible = controls.filter((c) => !c.hidden?.(values));
+  const optionsOf = (c: PlaygroundControl<V>) => (c.type === "switch" ? [] : typeof c.options === "function" ? c.options(values) : c.options) as readonly string[];
+  // 选项随其他参数变化后，当前值不在新选项里时换成第一个可选值
+  useEffect(() => {
+    for (const c of controls) {
+      if (c.type === "switch") continue;
+      const opts = optionsOf(c);
+      if (opts.length && !opts.includes(values[c.prop] as string)) set(c.prop, opts[0] as V[typeof c.prop]);
+    }
+  });
+  const switches = visible.filter((c) => c.type === "switch");
+  const others = visible.filter((c) => c.type !== "switch");
 
   return (
     <div className="rounded-3xl bg-background-secondary p-2">
-      <div className={`docs-playground relative rounded-2xl preview-canvas ${minHeight}`} data-open={open || undefined}>
+      <div className={`docs-playground relative rounded-2xl ${canvas === "page" ? "preview-canvas-page" : "preview-canvas"} ${minHeight}`} data-open={open || undefined}>
         <div className={`docs-playground__stage ${minHeight}`}>
           <div className="docs-playground__demo">{children(values)}</div>
           <div className="docs-playground__panel" data-open={open || undefined} aria-hidden={!open || undefined}>
@@ -58,9 +77,9 @@ export function Playground<V extends Values>({ defaults, controls, children, cod
             </div>
             {others.map((c) =>
               c.type === "switch" ? null : c.type === "select" ? (
-                <SelectControl key={c.prop} label={c.label ?? c.prop} value={values[c.prop] as string} options={c.options as readonly string[]} onChange={(v) => set(c.prop, v as V[typeof c.prop])} />
+                <SelectControl key={c.prop} label={c.label ?? c.prop} value={values[c.prop] as string} options={optionsOf(c)} onChange={(v) => set(c.prop, v as V[typeof c.prop])} />
               ) : (
-                <SegmentedControl key={c.prop} label={c.label ?? c.prop} value={values[c.prop] as string} options={c.options as readonly string[]} onChange={(v) => set(c.prop, v as V[typeof c.prop])} />
+                <SegmentedControl key={c.prop} label={c.label ?? c.prop} value={values[c.prop] as string} options={optionsOf(c)} onChange={(v) => set(c.prop, v as V[typeof c.prop])} />
               ),
             )}
             {switches.length ? (

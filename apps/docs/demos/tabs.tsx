@@ -3,6 +3,7 @@
 import { DownSmallLineIcon, CubeLineIcon } from "@domoai/icons";
 import { Tab, TabList, TabPanel, Tabs, type TabsDensity, type TabsVariant } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const ITEMS = [
@@ -46,9 +47,75 @@ const code = (variant: TabsVariant, density: TabsDensity, badge = true) =>
   </TabList>
 </Tabs>`;
 
+const VARIANTS: TabsVariant[] = ["primary", "secondary", "modal"];
+const DENSITIES: TabsDensity[] = ["web", "mobile"];
+
+/**
+ * 调参面板：variant / density 对应 Figma Tabs 组件集；badge（showBadge）只在 primary / modal 显示，
+ * startIcon / endIcon（.TabsElement 隐藏的 CubeLine / DownSmallLine 图标位）只在 secondary 显示；modal 只有一种尺寸，忽略 density。
+ * 不生效的控件按 variant 隐藏，代码里也不写出。
+ */
+function TabsPlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "primary" as TabsVariant, density: "web" as TabsDensity, badge: true, startIcon: false, endIcon: false, isDisabled: false }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "density", type: "segmented", options: DENSITIES, hidden: (v) => v.variant === "modal" },
+        { prop: "badge", type: "switch", hidden: (v) => v.variant === "secondary" },
+        { prop: "startIcon", type: "switch", hidden: (v) => v.variant !== "secondary" },
+        { prop: "endIcon", type: "switch", hidden: (v) => v.variant !== "secondary" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const pill = v.variant === "secondary";
+        const badge = v.badge && !pill;
+        const start = v.startIcon && pill;
+        const end = v.endIcon && pill;
+        const root = [
+          v.variant !== "primary" ? `variant="${v.variant}"` : "",
+          v.density !== "web" && v.variant !== "modal" ? `density="${v.density}"` : "",
+          v.isDisabled ? "isDisabled" : "",
+          `defaultSelectedKey="images"`,
+        ].filter(Boolean);
+        const icons = [start ? "CubeLineIcon" : "", end ? "DownSmallLineIcon" : ""].filter(Boolean);
+        const tabs = ITEMS.map((it) => {
+          const attrs = [`id="${it.id}"`, badge && it.count ? `badge={${it.count}}` : "", start ? "startIcon={<CubeLineIcon />}" : "", end ? "endIcon={<DownSmallLineIcon />}" : ""].filter(Boolean);
+          return `    <Tab ${attrs.join(" ")}>${it.label}</Tab>`;
+        });
+        return `import { Tab, TabList, Tabs } from "@domoai/ui";\n${icons.length ? `import { ${icons.join(", ")} } from "@domoai/icons";\n` : ""}\n<Tabs ${root.join(" ")}>\n  <TabList aria-label="Assets">\n${tabs.join("\n")}\n  </TabList>\n</Tabs>`;
+      }}
+    >
+      {(v) => {
+        const pill = v.variant === "secondary";
+        return (
+          <div className="w-full">
+            <Tabs key={`${v.variant}-${v.density}`} variant={v.variant} density={v.density} isDisabled={v.isDisabled} defaultSelectedKey="images">
+              <TabList aria-label="Assets">
+                {ITEMS.map((it) => (
+                  <Tab
+                    key={it.id}
+                    id={it.id}
+                    badge={v.badge && !pill ? it.count : undefined}
+                    startIcon={v.startIcon && pill ? <CubeLineIcon /> : undefined}
+                    endIcon={v.endIcon && pill ? <DownSmallLineIcon /> : undefined}
+                  >
+                    {it.label}
+                  </Tab>
+                ))}
+              </TabList>
+            </Tabs>
+          </div>
+        );
+      }}
+    </Playground>
+  );
+}
+
 export const tabsDocs: ComponentDocs = {
   compare: ["tabs", "tabs-element"],
   preview: () => <Demo variant="primary" density="mobile" />,
+  playground: TabsPlayground,
   examples: [
     {
       id: "primary",

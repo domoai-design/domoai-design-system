@@ -1,10 +1,71 @@
 "use client";
 
-import { Upload, UploadMedia, type UploadFile, type UploadMediaKind } from "@domoai/ui";
+import { Upload, UploadMedia, type UploadFile, type UploadMediaKind, type UploadProps, type UploadSize } from "@domoai/ui";
 import { useEffect, useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const IMG = "/visual/thumbnail-placeholder.png";
+const MEDIA_KINDS: UploadMediaKind[] = ["image", "video", "audio", "r2v"];
+const UPLOAD_SIZES: UploadSize[] = ["desktop", "mobile"];
+const noop = () => {};
+
+/** 受控上传区：选择 / 拖入 / 粘贴的文件写回 state（不模拟上传进度，与生成的代码一致）。 */
+function ControlledUpload(props: Omit<UploadProps, "files" | "onFilesChange">) {
+  const [files, setFiles] = useState<UploadFile[]>([]);
+  return <Upload {...props} files={files} onFilesChange={setFiles} />;
+}
+
+/**
+ * 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。
+ * state（default / uploading / filled）不是 prop：在预览里选一个文件即可看到已上传状态（showIndex 只在已上传时可见）。
+ */
+function UploadPlayground() {
+  return (
+    <Playground
+      defaults={{ media: "image" as UploadMediaKind, size: "desktop" as UploadSize, showTutorial: false, showAssets: false, showIndex: true, isDisabled: false }}
+      controls={[
+        { prop: "media", type: "segmented", options: MEDIA_KINDS },
+        { prop: "size", type: "segmented", options: UPLOAD_SIZES },
+        { prop: "showTutorial", type: "switch" },
+        { prop: "showAssets", type: "switch" },
+        { prop: "showIndex", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          v.media !== "image" ? `media="${v.media}"` : "",
+          v.size !== "desktop" ? `size="${v.size}"` : "",
+          "files={files}",
+          "onFilesChange={setFiles}",
+          v.showTutorial ? "showTutorial" : "",
+          v.showTutorial ? "onTutorialPress={openTutorial}" : "",
+          v.showAssets ? "showAssets" : "",
+          v.showAssets ? "onAssetsPress={openAssets}" : "",
+          v.showIndex ? "" : "showIndex={false}",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        return `import { Upload, type UploadFile } from "@domoai/ui";\nimport { useState } from "react";\n\nconst [files, setFiles] = useState<UploadFile[]>([]);\n\n<Upload\n${attrs.map((a) => `  ${a}`).join("\n")}\n/>`;
+      }}
+    >
+      {(v) => (
+        <div className={v.size === "desktop" ? (v.media === "video" || v.media === "r2v" ? "w-[444px] max-w-full" : "w-[420px] max-w-full") : undefined}>
+          <ControlledUpload
+            key={v.media}
+            media={v.media}
+            size={v.size}
+            showTutorial={v.showTutorial}
+            onTutorialPress={noop}
+            showAssets={v.showAssets}
+            onAssetsPress={noop}
+            showIndex={v.showIndex}
+            isDisabled={v.isDisabled}
+          />
+        </div>
+      )}
+    </Playground>
+  );
+}
 
 /** 模拟上传：新选的文件先进入 uploading，进度走到 100 后变为完成。真实项目里在这里调用上传接口。 */
 function useFakeUpload(initial: UploadFile[] = []) {
@@ -110,6 +171,7 @@ export const uploadDocs: ComponentDocs = {
   compare: ["upload", "upload-media"],
   // 总览卡片的预览区只有 160px 高，用 mobile 尺寸（136×136）
   preview: () => <Upload media="image" size="mobile" onAssetsPress={() => {}} />,
+  playground: UploadPlayground,
   examples: [
     {
       id: "basic",

@@ -1,11 +1,134 @@
 "use client";
 
 import { CloseLineIcon, DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
-import { Button, TextArea, TextAreaAction } from "@domoai/ui";
+import { Button, TextArea, TextAreaAction, type TextAreaVariant } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const PLACEHOLDER = "Describe your video, accurate prompt could make generation result better.";
+const VARIANTS: TextAreaVariant[] = ["default", "speech"];
+const TIP = "Describe subject, action and scene";
+const ERROR = "Something went wrong, please try again.";
+
+const SPEAKER_CODE = `<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>`;
+const REMOVE_CODE = `<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>`;
+const TUTORIAL_CODE = `<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>`;
+const OPTIMIZE_CODE = `<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>`;
+
+/**
+ * 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。
+ * speech 变体头部固定为说话人选择（headerStart），没有标题与底部栏，title / isRequired / tip / footer / maxLength / isResizable 不生效。
+ */
+function TextAreaPlayground() {
+  return (
+    <Playground
+      defaults={{
+        variant: "default" as TextAreaVariant,
+        title: false,
+        isRequired: false,
+        tip: false,
+        headerEnd: false,
+        footer: false,
+        maxLength: false,
+        isResizable: false,
+        isFilled: false,
+        isInvalid: false,
+        isDisabled: false,
+      }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "title", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "isRequired", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "tip", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "headerEnd", type: "switch" },
+        { prop: "footer", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "maxLength", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "isResizable", type: "switch", hidden: (v) => v.variant === "speech" },
+        { prop: "isFilled", type: "switch" },
+        { prop: "isInvalid", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const speech = v.variant === "speech";
+        const attrs = speech
+          ? [`variant="speech"`, `aria-label="Speaker A line"`, `headerStart={${SPEAKER_CODE}}`, v.headerEnd ? `headerEnd={${REMOVE_CODE}}` : ""]
+          : [
+              v.title ? `title="Prompt"` : `aria-label="Prompt"`,
+              v.isRequired ? "isRequired" : "",
+              v.tip ? `tip="${TIP}"` : "",
+              v.headerEnd ? `headerEnd={${TUTORIAL_CODE}}` : "",
+              v.footer ? `footer={${OPTIMIZE_CODE}}` : "",
+              v.maxLength ? "maxLength={1000}" : "",
+              v.isResizable ? "isResizable" : "",
+            ];
+        attrs.push(v.isFilled ? "isFilled" : "", `placeholder="${PLACEHOLDER}"`, v.isInvalid ? `isInvalid errorMessage="${ERROR}"` : "", v.isDisabled ? "isDisabled" : "");
+        const icons = speech
+          ? ["DownSmallLineIcon", "ProfileLineIcon", ...(v.headerEnd ? ["CloseLineIcon"] : [])]
+          : [...(v.headerEnd ? ["HelpFillIcon"] : []), ...(v.footer ? ["OptimizeLineIcon"] : [])];
+        const components = [speech || v.footer ? "Button" : "", "TextArea", !speech && v.headerEnd ? "TextAreaAction" : ""].filter(Boolean);
+        const imports = `import { ${components.join(", ")} } from "@domoai/ui";\n${icons.length ? `import { ${icons.sort().join(", ")} } from "@domoai/icons";\n` : ""}`;
+        return `${imports}\n<TextArea\n${attrs
+          .filter(Boolean)
+          .map((a) => `  ${a}`)
+          .join("\n")}\n/>`;
+      }}
+    >
+      {(v) => {
+        const speech = v.variant === "speech";
+        return (
+          <div className="w-full max-w-md">
+            {speech ? (
+              <TextArea
+                variant="speech"
+                aria-label="Speaker A line"
+                headerStart={
+                  <Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>
+                    Speaker A
+                  </Button>
+                }
+                headerEnd={
+                  v.headerEnd ? (
+                    <Button variant="ghost" size="xs" isIconOnly aria-label="Remove">
+                      <CloseLineIcon />
+                    </Button>
+                  ) : undefined
+                }
+                isFilled={v.isFilled}
+                placeholder={PLACEHOLDER}
+                isInvalid={v.isInvalid}
+                errorMessage={v.isInvalid ? ERROR : undefined}
+                isDisabled={v.isDisabled}
+              />
+            ) : (
+              <TextArea
+                title={v.title ? "Prompt" : undefined}
+                aria-label={v.title ? undefined : "Prompt"}
+                isRequired={v.isRequired}
+                tip={v.tip ? TIP : undefined}
+                headerEnd={v.headerEnd ? <TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction> : undefined}
+                footer={
+                  v.footer ? (
+                    <Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>
+                      AI optimize
+                    </Button>
+                  ) : undefined
+                }
+                maxLength={v.maxLength ? 1000 : undefined}
+                isResizable={v.isResizable}
+                isFilled={v.isFilled}
+                placeholder={PLACEHOLDER}
+                isInvalid={v.isInvalid}
+                errorMessage={v.isInvalid ? ERROR : undefined}
+                isDisabled={v.isDisabled}
+              />
+            )}
+          </div>
+        );
+      }}
+    </Playground>
+  );
+}
 
 function PromptDemo() {
   const [value, setValue] = useState("");
@@ -62,6 +185,7 @@ export const textareaDocs: ComponentDocs = {
       <TextArea title="Prompt" isRequired placeholder="Describe your video" height={120} />
     </div>
   ),
+  playground: TextAreaPlayground,
   examples: [
     {
       id: "prompt",

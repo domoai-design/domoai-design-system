@@ -2,6 +2,7 @@
 
 import { AudioPlayer } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 function ControlledDemo() {
@@ -28,6 +29,70 @@ function ControlledDemo() {
   );
 }
 
+/** 调参面板的播放条：面板里的值作为初始状态，点播放 / 静音 / 全屏按钮仍可切换。 */
+function PlaygroundAudioPlayer({ isPlaying, isMuted, showVolume, showFullscreen }: { isPlaying: boolean; isMuted: boolean; showVolume: boolean; showFullscreen: boolean }) {
+  const [playing, setPlaying] = useState(isPlaying);
+  const [muted, setMuted] = useState(isMuted);
+  const [fullscreen, setFullscreen] = useState(false);
+  return (
+    <div className="w-[380px] max-w-full">
+      <AudioPlayer
+        duration={10}
+        defaultCurrentTime={5}
+        isPlaying={playing}
+        onPlayingChange={setPlaying}
+        isMuted={muted}
+        onMutedChange={setMuted}
+        showVolume={showVolume}
+        showFullscreen={showFullscreen}
+        isFullscreen={showFullscreen ? fullscreen : undefined}
+        onFullscreenChange={showFullscreen ? setFullscreen : undefined}
+      />
+    </div>
+  );
+}
+
+/**
+ * 调参面板：开关对应 Figma 中文变体——播放中 → isPlaying、带音频 → showVolume、静音 → isMuted（静音图标在音量按钮上，只在打开 showVolume 时可调）；
+ * showFullscreen 显示右侧全屏按钮（Figma 无此变体）。没有音频文件，用 duration / defaultCurrentTime 展示。
+ */
+function AudioPlayerPlayground() {
+  return (
+    <Playground
+      defaults={{ isPlaying: false, showVolume: false, isMuted: false, showFullscreen: false }}
+      controls={[
+        { prop: "isPlaying", type: "switch" },
+        { prop: "showVolume", type: "switch" },
+        { prop: "isMuted", type: "switch", hidden: (v) => !v.showVolume },
+        { prop: "showFullscreen", type: "switch" },
+      ]}
+      code={(v) => {
+        const states = [
+          v.isPlaying ? "  const [isPlaying, setIsPlaying] = useState(true);" : "",
+          v.showVolume && v.isMuted ? "  const [isMuted, setIsMuted] = useState(true);" : "",
+          v.showFullscreen ? "  const [isFullscreen, setIsFullscreen] = useState(false);" : "",
+        ].filter(Boolean);
+        const attrs = [
+          "duration={10}",
+          "defaultCurrentTime={5}",
+          v.isPlaying ? "isPlaying={isPlaying}" : "",
+          v.isPlaying ? "onPlayingChange={setIsPlaying}" : "",
+          v.showVolume && v.isMuted ? "isMuted={isMuted}" : "",
+          v.showVolume && v.isMuted ? "onMutedChange={setIsMuted}" : "",
+          v.showVolume ? "showVolume" : "",
+          v.showFullscreen ? "showFullscreen" : "",
+          v.showFullscreen ? "isFullscreen={isFullscreen}" : "",
+          v.showFullscreen ? "onFullscreenChange={setIsFullscreen}" : "",
+        ].filter(Boolean);
+        if (!states.length) return `import { AudioPlayer } from "@domoai/ui";\n\n<AudioPlayer ${attrs.join(" ")} />`;
+        return `import { AudioPlayer } from "@domoai/ui";\nimport { useState } from "react";\n\nexport function VoicePreview() {\n${states.join("\n")}\n  return (\n    <AudioPlayer\n${attrs.map((a) => `      ${a}`).join("\n")}\n    />\n  );\n}`;
+      }}
+    >
+      {(v) => <PlaygroundAudioPlayer key={`${v.isPlaying}-${v.isMuted}-${v.showVolume}`} isPlaying={v.isPlaying} isMuted={v.showVolume && v.isMuted} showVolume={v.showVolume} showFullscreen={v.showFullscreen} />}
+    </Playground>
+  );
+}
+
 export const audioPlayerDocs: ComponentDocs = {
   compare: ["audio-player"],
   preview: () => (
@@ -35,6 +100,7 @@ export const audioPlayerDocs: ComponentDocs = {
       <AudioPlayer duration={10} defaultCurrentTime={5} />
     </div>
   ),
+  playground: AudioPlayerPlayground,
   examples: [
     {
       id: "basic",

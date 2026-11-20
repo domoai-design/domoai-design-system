@@ -2,10 +2,60 @@
 
 import { CubeLineIcon, RightSmallLineIcon } from "@domoai/icons";
 import { Link, type LinkColor, type LinkSize } from "@domoai/ui";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const SIZES: LinkSize[] = ["xs", "sm", "md", "lg"];
 const COLORS: LinkColor[] = ["default", "blue"];
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。hover 用鼠标查看。 */
+function LinkPlayground() {
+  return (
+    <Playground
+      defaults={{ color: "default" as LinkColor, size: "md" as LinkSize, startIcon: false, endIcon: false, isIconOnly: false, isDisabled: false }}
+      controls={[
+        { prop: "color", type: "segmented", options: COLORS },
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "startIcon", type: "switch" },
+        { prop: "endIcon", type: "switch" },
+        { prop: "isIconOnly", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          `href="#"`,
+          v.color !== "default" ? `color="${v.color}"` : "",
+          v.size !== "md" ? `size="${v.size}"` : "",
+          v.isIconOnly ? `isIconOnly aria-label="Cube"` : "",
+          !v.isIconOnly && v.startIcon ? "startIcon={<CubeLineIcon />}" : "",
+          !v.isIconOnly && v.endIcon ? "endIcon={<CubeLineIcon />}" : "",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        const usesIcon = v.isIconOnly || v.startIcon || v.endIcon;
+        return `import { Link } from "@domoai/ui";\n${usesIcon ? `import { CubeLineIcon } from "@domoai/icons";\n` : ""}\n<Link ${attrs.join(" ")}>\n  ${v.isIconOnly ? "<CubeLineIcon />" : "Learn more"}\n</Link>`;
+      }}
+    >
+      {(v) =>
+        v.isIconOnly ? (
+          <Link href="#" color={v.color} size={v.size} isIconOnly aria-label="Cube" isDisabled={v.isDisabled}>
+            <CubeLineIcon />
+          </Link>
+        ) : (
+          <Link
+            href="#"
+            color={v.color}
+            size={v.size}
+            startIcon={v.startIcon ? <CubeLineIcon /> : undefined}
+            endIcon={v.endIcon ? <CubeLineIcon /> : undefined}
+            isDisabled={v.isDisabled}
+          >
+            Learn more
+          </Link>
+        )
+      }
+    </Playground>
+  );
+}
 
 export const linkDocs: ComponentDocs = {
   compare: ["link"],
@@ -17,6 +67,7 @@ export const linkDocs: ComponentDocs = {
       </Link>
     </div>
   ),
+  playground: LinkPlayground,
   examples: [
     {
       id: "colors",

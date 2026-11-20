@@ -2,6 +2,7 @@
 
 import { Indicator, type IndicatorVariant } from "@domoai/ui";
 import { useEffect, useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 function Clickable({ variant }: { variant: IndicatorVariant }) {
@@ -27,9 +28,50 @@ function Autoplay() {
   return <Indicator variant="secondary" total={4} selectedIndex={index} progress={progress} onChange={setIndex} />;
 }
 
+const PG_VARIANTS: IndicatorVariant[] = ["primary", "secondary"];
+const TOTALS = ["3", "4", "5", "6"] as const;
+const PROGRESS = ["0.25", "0.5", "0.75", "1"] as const;
+
+/** 调参面板的指示器：点击切换当前页。 */
+function PlaygroundIndicator({ variant, total, progress, isHovered }: { variant: IndicatorVariant; total: number; progress: number; isHovered: boolean }) {
+  const [index, setIndex] = useState(0);
+  return <Indicator variant={variant} total={total} selectedIndex={index} onChange={setIndex} progress={variant === "secondary" ? progress : undefined} isHovered={isHovered || undefined} />;
+}
+
+/**
+ * 调参面板：variant / isHovered 对应 Figma variant / hover；total 是页数；progress 只在 secondary 生效（当前项的播放进度）。
+ */
+function IndicatorPlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "primary" as IndicatorVariant, total: "4" as (typeof TOTALS)[number], progress: "1" as (typeof PROGRESS)[number], isHovered: false }}
+      controls={[
+        { prop: "variant", type: "segmented", options: PG_VARIANTS },
+        { prop: "total", type: "segmented", options: TOTALS },
+        { prop: "progress", type: "segmented", options: PROGRESS, hidden: (v) => v.variant !== "secondary" },
+        { prop: "isHovered", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          v.variant !== "primary" ? `variant="${v.variant}"` : "",
+          `total={${v.total}}`,
+          "selectedIndex={index}",
+          "onChange={setIndex}",
+          v.variant === "secondary" && v.progress !== "1" ? `progress={${v.progress}}` : "",
+          v.isHovered ? "isHovered" : "",
+        ].filter(Boolean);
+        return `import { Indicator } from "@domoai/ui";\nimport { useState } from "react";\n\nexport function SlidesIndicator() {\n  const [index, setIndex] = useState(0);\n  return <Indicator ${attrs.join(" ")} />;\n}`;
+      }}
+    >
+      {(v) => <PlaygroundIndicator key={v.total} variant={v.variant} total={Number(v.total)} progress={Number(v.progress)} isHovered={v.isHovered} />}
+    </Playground>
+  );
+}
+
 export const indicatorDocs: ComponentDocs = {
   compare: ["indicator"],
   preview: () => <Indicator total={4} selectedIndex={0} />,
+  playground: IndicatorPlayground,
   examples: [
     {
       id: "primary",

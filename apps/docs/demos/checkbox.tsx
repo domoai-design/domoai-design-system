@@ -1,11 +1,51 @@
 "use client";
 
-import { Checkbox, CheckboxGroup, type CheckboxSize, type CheckboxVariant } from "@domoai/ui";
+import { Checkbox, CheckboxGroup, type CheckboxProps, type CheckboxSize, type CheckboxVariant } from "@domoai/ui";
 import { useState } from "react";
+import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
 
 const VARIANTS: CheckboxVariant[] = ["default", "assets"];
 const SIZES: CheckboxSize[] = ["sm", "md"];
+
+/** 受控勾选框：初始值来自面板，点击仍可切换（面板改 isSelected 时通过 key 重置）。 */
+function ControlledCheckbox({ initial, ...props }: Omit<CheckboxProps, "isSelected" | "onChange"> & { initial: boolean }) {
+  const [isSelected, setIsSelected] = useState(initial);
+  return <Checkbox {...props} isSelected={isSelected} onChange={setIsSelected} />;
+}
+
+/** 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。 */
+function CheckboxPlayground() {
+  return (
+    <Playground
+      defaults={{ variant: "default" as CheckboxVariant, size: "sm" as CheckboxSize, isSelected: false, isIndeterminate: false, isDisabled: false }}
+      controls={[
+        { prop: "variant", type: "segmented", options: VARIANTS },
+        { prop: "size", type: "segmented", options: SIZES },
+        { prop: "isSelected", type: "switch" },
+        { prop: "isIndeterminate", type: "switch" },
+        { prop: "isDisabled", type: "switch" },
+      ]}
+      code={(v) => {
+        const attrs = [
+          v.variant !== "default" ? `variant="${v.variant}"` : "",
+          v.size !== "sm" ? `size="${v.size}"` : "",
+          "isSelected={isSelected}",
+          "onChange={setIsSelected}",
+          v.isIndeterminate ? "isIndeterminate" : "",
+          v.isDisabled ? "isDisabled" : "",
+        ].filter(Boolean);
+        return `import { Checkbox } from "@domoai/ui";\nimport { useState } from "react";\n\nconst [isSelected, setIsSelected] = useState(${v.isSelected});\n\n<Checkbox ${attrs.join(" ")}>\n  I agree to the Terms of Service\n</Checkbox>`;
+      }}
+    >
+      {(v) => (
+        <ControlledCheckbox key={String(v.isSelected)} initial={v.isSelected} variant={v.variant} size={v.size} isIndeterminate={v.isIndeterminate} isDisabled={v.isDisabled}>
+          I agree to the Terms of Service
+        </ControlledCheckbox>
+      )}
+    </Playground>
+  );
+}
 
 function Agree() {
   const [agree, setAgree] = useState(true);
@@ -45,6 +85,7 @@ export const checkboxDocs: ComponentDocs = {
       <Checkbox aria-label="Indeterminate" isIndeterminate />
     </div>
   ),
+  playground: CheckboxPlayground,
   examples: [
     {
       id: "states",
