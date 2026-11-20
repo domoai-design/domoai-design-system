@@ -61,7 +61,7 @@
 
   .toast.domo-toast .toast__description {
     @apply typo-body-14-400;
-    color: var(--foreground-muted);
+    color: var(--foreground-tertiary);
   }
 
   .toast.domo-toast .button {

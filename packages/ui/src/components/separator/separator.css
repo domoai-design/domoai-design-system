@@ -2,7 +2,7 @@
  * Separator — Figma: Separator 页 / Separator 组件集 #9608:136704
  * 在 HeroUI v3 `.separator` 上覆盖线条颜色。Figma 绑定的是 HeroUI 套件的远程变量（separator/separator…，浅色模式数值），
  * 这里按 DomoAI 语义映射：primary → border、secondary → border-secondary、tertiary → border-tertiary。
- * 带文字：线条 1px，文字容器左右 12px（竖向时上下 8px、左右 4px），文字 Body/12-500、foreground-muted。
+ * 带文字：线条 1px，文字容器左右 12px（竖向时上下 8px、左右 4px），文字 Body/12-500、foreground-tertiary（Figma 为 muted，对比度 3.6:1 不达 WCAG AA，2026-11-20 调整）。
  */
 @layer components {
   .separator.domo-separator--primary { background-color: var(--border); }
@@ -43,7 +43,7 @@
     /* Figma 自动宽度文字框会向上取整到整像素，后面的元素随之落在整像素上；这里同样取整 */
     width: calc-size(max-content, round(up, size, 1px));
     white-space: nowrap;
-    color: var(--foreground-muted);
+    color: var(--foreground-tertiary);
     @apply typo-body-12-500;
   }
   .domo-separator-text--horizontal > .domo-separator__text {

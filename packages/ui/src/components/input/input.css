@@ -67,7 +67,7 @@
     color: var(--foreground);
     @apply typo-body-14-400;
     &::placeholder {
-      color: var(--foreground-muted);
+      color: var(--foreground-tertiary);
     }
   }
   .textfield.domo-input[data-invalid="true"] .input-group__input {

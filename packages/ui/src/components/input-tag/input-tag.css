@@ -66,7 +66,7 @@
     color: var(--foreground);
     @apply typo-body-14-400;
     &::placeholder {
-      color: var(--foreground-muted);
+      color: var(--foreground-tertiary);
     }
     &:disabled {
       cursor: var(--cursor-disabled);
@@ -87,9 +87,9 @@
       height: 18px;
     }
   }
-  /* 聚焦（Figma state=focus）：计数 foreground/muted，右侧图标 foreground/default */
+  /* 聚焦（Figma state=focus）：计数 foreground/tertiary（Figma 为 muted，对比度不达 AA 已调整），右侧图标 foreground/default */
   .domo-input-tag__field:focus-within {
-    .domo-input-tag__counter { color: var(--foreground-muted); }
+    .domo-input-tag__counter { color: var(--foreground-tertiary); }
     .domo-input-tag__end { color: var(--foreground); }
   }
 

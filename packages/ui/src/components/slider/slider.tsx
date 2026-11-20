@@ -25,7 +25,7 @@ export const sliderStyles = tv({
     thumb:
       "pointer-events-auto top-1/2 size-4 cursor-grab rounded-full bg-foreground shadow-100 outline-none data-[dragging]:cursor-grabbing data-[focus-visible]:focus-ring",
     marks: "flex w-full items-center justify-between",
-    mark: "flex items-center gap-0.5 typo-body-12-500 text-foreground-muted",
+    mark: "flex items-center gap-0.5 typo-body-12-500 text-foreground-tertiary",
     markActive: "flex items-center gap-0.5 typo-body-12-700 text-foreground",
   },
 });

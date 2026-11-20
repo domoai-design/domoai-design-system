@@ -26,7 +26,7 @@
 | `foreground` | `--foreground` | `foreground/default` | `color/white` | `#ffffff` | 主文本 / 主图标色 |
 | `foreground-secondary` | `--foreground-secondary` | `foreground/secondary` | `color/alpha/white/80` | `rgb(255 255 255 / 80%)` | 弱文本 / 次级内容 |
 | `foreground-tertiary` | `--foreground-tertiary` | `foreground/tertiary` | `color/alpha/white/60` | `rgb(255 255 255 / 60%)` | 极弱文本 / 不显眼内容 |
-| `foreground-muted` | `--foreground-muted` | `foreground/muted` | `color/alpha/white/40` | `rgb(255 255 255 / 40%)` | 禁用文本 / 禁用图标 |
+| `foreground-muted` | `--foreground-muted` | `foreground/muted` | `color/alpha/white/40` | `rgb(255 255 255 / 40%)` | 禁用文本 / 禁用图标（对比度 3.6:1，不要用于正常文字；正常的弱文字用 foreground-tertiary） |
 | `foreground-inverse` | `--foreground-inverse` | `foreground/inverse` | `color/black` | `#000000` | 反色文本 / 图标，用于浅色背景、强调色背景、功能色实色背景 |
 | `border` | `--border` | `border/default` | `color/alpha/white/20` | `rgb(255 255 255 / 20%)` | 通用描边 |
 | `border-secondary` | `--border-secondary` | `border/secondary` | `color/alpha/white/10` | `rgb(255 255 255 / 10%)` | 弱描边 / 分割线 |

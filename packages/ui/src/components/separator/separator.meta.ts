@@ -15,7 +15,7 @@ export const separatorMeta: ComponentMeta = {
   props: [
     { name: "variant", type: '"primary" | "secondary" | "tertiary"', default: '"primary"', description: "线条强度：border / border-secondary / border-tertiary", figmaProp: "variant" },
     { name: "orientation", type: '"horizontal" | "vertical"', default: '"horizontal"', description: "方向", figmaProp: "orientation" },
-    { name: "children", type: "ReactNode", description: "中间文字（Body/12-500、foreground-muted）", figmaProp: "showText / text" },
+    { name: "children", type: "ReactNode", description: "中间文字（Body/12-500、foreground-tertiary；Figma 为 muted，按无障碍对比度调整）", figmaProp: "showText / text" },
     { name: "isDecorative", type: "boolean", default: "false", description: "纯装饰，对读屏隐藏（仅无文字时）" },
   ],
   examples: [

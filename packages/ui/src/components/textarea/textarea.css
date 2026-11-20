@@ -95,7 +95,7 @@
     color: var(--foreground);
     @apply typo-body-14-400;
     &::placeholder {
-      color: var(--foreground-muted);
+      color: var(--foreground-tertiary);
     }
     @media (hover: hover) {
       &:hover:not(:focus):not(:focus-visible),
@@ -134,7 +134,7 @@
   .domo-textarea__counter {
     flex: 1 1 0;
     min-width: 0;
-    color: var(--foreground-muted);
+    color: var(--foreground-tertiary);
     @apply typo-code-12-400;
   }
   .domo-textarea__resizer {

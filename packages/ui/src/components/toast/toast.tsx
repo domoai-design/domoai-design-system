@@ -22,7 +22,7 @@ import { Button } from "../button/button.tsx";
  *
  * - 容器：surface/default 底、1px border/secondary 内描边、radius/xl、shadow/200；左右内边距 20、最小高度 64；宽度随内容。
  * - 左侧 20px 圆角 radius/md 色块 + foreground/inverse 图标（success CheckLine / failed ErrorFill / tips InfoLine），与文字间距 12。
- * - 标题 Body/14-500（success accent/soft-foreground、failed danger/soft-foreground、tips foreground），描述 Body/14-400 foreground/muted。
+ * - 标题 Body/14-500（success accent/soft-foreground、failed danger/soft-foreground、tips foreground），描述 Body/14-400 foreground/tertiary（Figma 为 muted，对比度不达 WCAG AA，2026-11-20 调整）。
  * - 右侧：outline xs 按钮（showButton）+ ghost xs 纯图标关闭按钮（showClose，50% 透明度），间距 8。
  *
  * 包装 HeroUI `Toast`（队列、堆叠、自动消失、悬停暂停、Alt+T 聚焦等交互全部沿用 HeroUI / React Aria），样式覆盖见 toast.css。

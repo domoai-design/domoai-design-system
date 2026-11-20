@@ -20,7 +20,7 @@ export const toastMeta: ComponentMeta = {
   },
   props: [
     { name: "toast(title, options)", type: "(title: ReactNode, options?: ToastOptions) => string", description: "弹出 tips 类型，返回 key；另有 `toast.success` / `toast.failed` / `toast.tips` / `toast.show(type, …)`", figmaProp: "type" },
-    { name: "options.description", type: "ReactNode", description: "第二行描述（Body/14-400 foreground/muted）", figmaProp: "showDescription" },
+    { name: "options.description", type: "ReactNode", description: "第二行描述（Body/14-400 foreground/tertiary）", figmaProp: "showDescription" },
     { name: "options.action", type: "{ label: ReactNode; onPress: () => void | boolean }", description: "右侧 outline xs 按钮；点击后默认关闭，onPress 返回 false 保持打开", figmaProp: "showButton" },
     { name: "options.isClosable", type: "boolean", default: "true", description: "显示关闭按钮", figmaProp: "showClose" },
     { name: "options.timeout", type: "number", default: "4000", description: "自动消失时间（ms），0 = 不自动消失" },

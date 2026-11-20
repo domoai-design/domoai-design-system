@@ -682,7 +682,7 @@ Figma：[Toast / 664:4866](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
 | `toast(title, options)` | `(title: ReactNode, options?: ToastOptions) => string` | — | 弹出 tips 类型，返回 key；另有 `toast.success` / `toast.failed` / `toast.tips` / `toast.show(type, …)` | type |
-| `options.description` | `ReactNode` | — | 第二行描述（Body/14-400 foreground/muted） | showDescription |
+| `options.description` | `ReactNode` | — | 第二行描述（Body/14-400 foreground/tertiary） | showDescription |
 | `options.action` | `{ label: ReactNode; onPress: () => void \| boolean }` | — | 右侧 outline xs 按钮；点击后默认关闭，onPress 返回 false 保持打开 | showButton |
 | `options.isClosable` | `boolean` | `true` | 显示关闭按钮 | showClose |
 | `options.timeout` | `number` | `4000` | 自动消失时间（ms），0 = 不自动消失 | — |
@@ -1135,7 +1135,7 @@ Figma：[Separator / 9608:136704](https://www.figma.com/design/72yiL7SnlbcIzmFnk
 |---|---|---|---|---|
 | `variant` | `"primary" \| "secondary" \| "tertiary"` | `"primary"` | 线条强度：border / border-secondary / border-tertiary | variant |
 | `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | 方向 | orientation |
-| `children` | `ReactNode` | — | 中间文字（Body/12-500、foreground-muted） | showText / text |
+| `children` | `ReactNode` | — | 中间文字（Body/12-500、foreground-tertiary；Figma 为 muted，按无障碍对比度调整） | showText / text |
 | `isDecorative` | `boolean` | `false` | 纯装饰，对读屏隐藏（仅无文字时） | — |
 
 **横向**
