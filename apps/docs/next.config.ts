@@ -7,7 +7,7 @@ const nextConfig: NextConfig = {
   distDir: process.env.DOCS_DIST_DIR ?? ".next",
   // 线上发布（Cloudflare Pages）用静态导出：DOCS_EXPORT=1 next build → out/；本地预览服务仍用 next start
   output: process.env.DOCS_EXPORT === "1" ? "export" : undefined,
-  // GitHub Pages 项目页部署在子路径下（NEXT_PUBLIC_BASE_PATH=/domoai-design-system-site）
+  // 部署在子路径下时设置 NEXT_PUBLIC_BASE_PATH（如 GitHub Pages 项目页）；线上组织站点在根路径，不设置
   basePath: process.env.NEXT_PUBLIC_BASE_PATH || undefined,
   // 静态导出时每页生成 xxx/index.html（GitHub Pages 直接打开 / 刷新子页面都能找到文件）
   trailingSlash: process.env.DOCS_EXPORT === "1",
