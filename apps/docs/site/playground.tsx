@@ -110,8 +110,10 @@ function SelectControl({ label, value, options, onChange }: { label: string; val
         {label}
       </span>
       <Dropdown>
-        <AriaButton aria-labelledby={id} className="docs-playground__select">
-          <span className="min-w-0 truncate">{value}</span>
+        <AriaButton aria-labelledby={`${id} ${id}-value`} className="docs-playground__select">
+          <span id={`${id}-value`} className="min-w-0 truncate">
+            {value}
+          </span>
           <DownSmallLineIcon />
         </AriaButton>
         <DropdownMenu

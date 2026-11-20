@@ -49,7 +49,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
 
 function Brand() {
   return (
-    <Link href="/" className="flex items-center gap-2 whitespace-nowrap px-2" aria-label="DomoAI Design System 首页">
+    <Link href="/" className="flex items-center gap-2 whitespace-nowrap px-2">
       <DomoAILogo variant="full" height={24} className="shrink-0" />
       <span className="mt-0.5 typo-body-12-400 text-foreground-tertiary">DS V3.0</span>
     </Link>

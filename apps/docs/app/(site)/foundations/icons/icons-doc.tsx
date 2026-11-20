@@ -26,7 +26,7 @@ function IconCell({ name, Icon }: { name: string; Icon: IconComp }) {
     >
       <Icon size={24} />
       <span className="w-full truncate text-center typo-body-10-400 text-foreground-tertiary">{copied ? "已复制 ✓" : name.replace(/Icon$/, "")}</span>
-      {kw ? <span className="w-full truncate text-center typo-body-10-400 text-foreground-muted">{kw.zh.slice(0, 2).join("、")}</span> : null}
+      {kw ? <span className="w-full truncate text-center typo-body-10-400 text-foreground-tertiary">{kw.zh.slice(0, 2).join("、")}</span> : null}
     </button>
   );
 }

@@ -13,7 +13,7 @@ function highlight(line: string): ReactNode[] {
   for (const m of line.matchAll(TOKEN)) {
     const i = m.index ?? 0;
     if (i > last) out.push(line.slice(last, i));
-    if (m[1]) out.push(<span key={i} className="text-foreground-muted">{m[1]}</span>);
+    if (m[1]) out.push(<span key={i} className="text-foreground-tertiary">{m[1]}</span>);
     else if (m[2]) out.push(<span key={i} className="text-extended-blue-soft-foreground">{m[2]}</span>);
     else if (m[3]) out.push(<span key={i} className="text-extended-pink-soft-foreground">{m[3]}</span>);
     else if (m[5]) {
@@ -59,11 +59,11 @@ export function CodeView({ code, collapsible = false }: { code: string; collapsi
       <div className={`absolute top-2 right-2 z-10 ${FLOATING}`}>
         <CopyButton text={code} />
       </div>
-      <pre className={`scrollbar-subtle overflow-x-auto py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
+      <pre tabIndex={0} aria-label="代码" className={`scrollbar-subtle overflow-x-auto outline-none focus-visible:focus-ring py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
         <code className="grid grid-cols-[auto_1fr] gap-x-5">
           {lines.map((l, i) => (
             <Fragment key={i}>
-              <span className="select-none text-end text-foreground-muted">{i + 1}</span>
+              <span className="select-none text-end text-foreground-tertiary">{i + 1}</span>
               <span className="whitespace-pre text-foreground">{highlight(l)}</span>
             </Fragment>
           ))}

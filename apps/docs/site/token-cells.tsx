@@ -34,7 +34,7 @@ export function TokenValue({ value, sub }: { value: ReactNode; sub?: ReactNode }
   return (
     <span className="flex flex-col">
       <span className="typo-code-12-400 whitespace-nowrap text-foreground">{value}</span>
-      {sub ? <span className="typo-code-10-400 whitespace-nowrap text-foreground-muted">{sub}</span> : null}
+      {sub ? <span className="typo-code-10-400 whitespace-nowrap text-foreground-tertiary">{sub}</span> : null}
     </span>
   );
 }

@@ -131,7 +131,7 @@ export function ComponentDoc({ slug }: { slug: string }) {
         rows={meta.props.map((p) => [
           <span key="n" className="whitespace-nowrap typo-code-12-500 text-foreground">{p.name}</span>,
           <span key="t" className="block max-w-80 typo-code-12-400 text-extended-blue-soft-foreground">{p.type}</span>,
-          p.default ? <Code key="d">{p.default}</Code> : <span key="d" className="text-foreground-muted">—</span>,
+          p.default ? <Code key="d">{p.default}</Code> : <span key="d" className="text-foreground-tertiary">—</span>,
           <span key="desc" className="block min-w-48">{p.description}</span>,
           <span key="f" className="typo-code-12-400 text-foreground-tertiary">{p.figmaProp ?? "—"}</span>,
         ])}

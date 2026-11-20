@@ -46,7 +46,7 @@ export function Card({ children }: { children: ReactNode }) {
 
 export function Table({ head, rows }: { head: string[]; rows: ReactNode[][] }) {
   return (
-    <div className="scrollbar-subtle overflow-x-auto">
+    <div tabIndex={0} role="region" aria-label="表格" className="scrollbar-subtle overflow-x-auto rounded-sm outline-none focus-visible:focus-ring">
       <table className="w-full min-w-[640px] text-left">
         <thead>
           <tr className="border-b border-border-secondary">
