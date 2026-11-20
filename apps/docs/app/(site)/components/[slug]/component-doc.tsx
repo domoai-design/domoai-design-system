@@ -7,6 +7,7 @@ import Link from "next/link";
 import { componentDocs } from "../../../../demos";
 import { allItems } from "../../../../lib/catalog";
 import compare from "../../../../lib/compare.json";
+import { withBase } from "../../../../lib/base-path";
 import { CodeBlock, DemoBlock } from "../../../../site/demo-block";
 import { Code, H2, H3, P, PageHeader, Table } from "../../../../site/prose";
 
@@ -94,7 +95,7 @@ export function ComponentDoc({ slug }: { slug: string }) {
                     <div key={img.label} className="flex flex-col gap-2 rounded-2xl bg-background p-4">
                       <span className="typo-body-12-400 text-foreground-tertiary">{img.label}</span>
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={img.src} alt={`${c.title} ${img.label}`} className="h-auto max-w-full self-start" />
+                      <img src={withBase(img.src)} alt={`${c.title} ${img.label}`} className="h-auto max-w-full self-start" />
                     </div>
                   ))}
                 </div>

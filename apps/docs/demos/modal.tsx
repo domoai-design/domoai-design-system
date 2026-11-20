@@ -4,9 +4,10 @@ import { CubeLineIcon, GiftLineIcon, InfoCircleLineIcon } from "@domoai/icons";
 import { Button, Modal, ModalBody, ModalChecklist, ModalFooter, ModalHeader, ModalImage, type ModalType } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
-const THUMBNAIL = "/visual/thumbnail-placeholder.png";
+const THUMBNAIL = withBase("/visual/thumbnail-placeholder.png");
 
 /** 按钮 + 弹窗：点击按钮打开，示例代码中的内容与 Figma 变体一致。 */
 function Demo({ label, render }: { label: string; render: (open: boolean, setOpen: (v: boolean) => void) => ReactNode }) {

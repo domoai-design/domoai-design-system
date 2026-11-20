@@ -9,7 +9,7 @@ import { join, relative } from "node:path";
 
 const root = new URL("..", import.meta.url).pathname;
 const targets = process.argv.slice(2).length ? process.argv.slice(2) : ["apps"];
-const IGNORE_DIRS = new Set(["node_modules", ".next", ".next-visual", "dist", ".turbo", "public"]);
+const IGNORE_DIRS = new Set(["node_modules", ".next", ".next-visual", ".next-export", "dist", ".turbo", "public"]);
 const EXT = /\.(tsx?|jsx?|css|mdx)$/;
 // 视觉比对用的测试页面需要还原 Figma 示例，允许例外
 const IGNORE_FILES = [/apps\/docs\/app\/visual\//];

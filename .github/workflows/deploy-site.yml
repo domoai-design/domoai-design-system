@@ -1,0 +1,47 @@
+# 文档站自动发布：main 有新提交时构建静态网站，推送到公开仓库 domoai-design-system-site，由 GitHub Pages 发布。
+# 源代码只在本（私有）仓库；公开仓库里只有构建好的网页和给 AI 读的 llms.txt / ai/*.md。
+# 需要的密钥：SITE_DEPLOY_KEY（公开仓库的可写 Deploy Key 私钥）。
+name: Deploy docs site
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # 构建 Token、图标和文档站（含类型检查）；文档站的 build 会先生成 llms.txt
+      - run: pnpm --filter "@domoai/docs..." build
+        env:
+          DOCS_EXPORT: "1"
+          DOCS_DIST_DIR: .next-export
+          NEXT_PUBLIC_BASE_PATH: /domoai-design-system-site
+
+      - name: Publish to the site repository
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          deploy_key: ${{ secrets.SITE_DEPLOY_KEY }}
+          external_repository: yyxyangyixinyy-cyber/domoai-design-system-site
+          publish_branch: main
+          publish_dir: apps/docs/.next-export
+          force_orphan: true # 公开仓库只保留最新一次构建，不累积历史
+          enable_jekyll: false # 写入 .nojekyll，否则 GitHub Pages 会忽略 _next 目录
+          commit_message: "Deploy docs site"

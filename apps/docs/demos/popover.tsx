@@ -4,10 +4,11 @@ import { HelpLineIcon } from "@domoai/icons";
 import { Button, Popover, PopoverContent, type PopoverPlacement } from "@domoai/ui";
 import { useState } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
 const BODY = "This is the body text. You can show or hide it depending on your use case.";
-const THUMBNAIL = "/visual/thumbnail-placeholder.png";
+const THUMBNAIL = withBase("/visual/thumbnail-placeholder.png");
 
 /** Figma 12 个 placement（左）与代码写法（右）。 */
 const PLACEMENTS: [string, PopoverPlacement][] = [

@@ -4,10 +4,11 @@ import { CloseLineIcon } from "@domoai/icons";
 import { Button, Drawer, DrawerBody, DrawerFooter, DrawerHeader, type DrawerPlacement } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
 const BODY = "This is the body text. You can show or hide it depending on your use case.";
-const THUMBNAIL = "/visual/thumbnail-placeholder.png";
+const THUMBNAIL = withBase("/visual/thumbnail-placeholder.png");
 
 function Demo({ label, children }: { label: string; children: (open: boolean, setOpen: (v: boolean) => void) => ReactNode }) {
   const [open, setOpen] = useState(false);

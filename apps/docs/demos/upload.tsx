@@ -3,9 +3,10 @@
 import { Upload, UploadMedia, type UploadFile, type UploadMediaKind, type UploadProps, type UploadSize } from "@domoai/ui";
 import { useEffect, useState } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
-const IMG = "/visual/thumbnail-placeholder.png";
+const IMG = withBase("/visual/thumbnail-placeholder.png");
 const MEDIA_KINDS: UploadMediaKind[] = ["image", "video", "audio", "r2v"];
 const UPLOAD_SIZES: UploadSize[] = ["desktop", "mobile"];
 const noop = () => {};

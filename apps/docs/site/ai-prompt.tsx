@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE_PATH } from "../lib/base-path";
 import { CodeBlock } from "./demo-block";
 
 /** 给其他项目里的 AI 工具用的提示词：网址取当前网站域名（线上 / 本地预览都正确）。 */
 export function AiPrompt() {
   const [origin, setOrigin] = useState("https://<组件库网站域名>");
-  useEffect(() => setOrigin(window.location.origin), []);
+  useEffect(() => setOrigin(window.location.origin + BASE_PATH), []);
   return (
     <CodeBlock
       code={`写页面前，先阅读 DomoAI Design System 的说明：${origin}/llms-full.txt

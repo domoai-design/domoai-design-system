@@ -15,6 +15,7 @@ import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
 import { Button, Dropdown, DropdownItem, DropdownMenu, Tag, type DropdownMenuProps } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
 /** 模型选择（Figma 产品用例 4507:69435）：模型 Logo 缩略图 + 标题 + NEW 标签 + 描述，单选。 */
@@ -89,7 +90,7 @@ type SelectionMode = "none" | "single" | "multiple";
 type MenuPlacement = NonNullable<DropdownMenuProps<object>["placement"]>;
 const SELECTION_MODES: SelectionMode[] = ["none", "single", "multiple"];
 const MENU_PLACEMENTS: MenuPlacement[] = ["bottom start", "bottom", "bottom end", "top start", "top", "top end", "left top", "right top"];
-const PG_THUMBNAIL = "/visual/thumbnail-placeholder.png";
+const PG_THUMBNAIL = withBase("/visual/thumbnail-placeholder.png");
 
 /** 调参面板的菜单项：第一项带 NEW 标签，最后一项在 isDisabled 打开时禁用。 */
 const PG_ITEMS: { id: string; title: string; description: string; icon: ReactNode; iconName: string }[] = [
@@ -258,8 +259,8 @@ export const dropdownDocs: ComponentDocs = {
             Choose style
           </Button>
           <DropdownMenu aria-label="Styles" selectionMode="single" defaultSelectedKeys={["anime"]}>
-            <DropdownItem id="anime" title="Anime" description="Japanese animation style" thumbnail="/visual/upload-sample-image.jpg" />
-            <DropdownItem id="pixel" title="Pixel" description="Retro pixel art" thumbnail="/visual/upload-sample-video-poster.jpg" />
+            <DropdownItem id="anime" title="Anime" description="Japanese animation style" thumbnail={withBase("/visual/upload-sample-image.jpg")} />
+            <DropdownItem id="pixel" title="Pixel" description="Retro pixel art" thumbnail={withBase("/visual/upload-sample-video-poster.jpg")} />
           </DropdownMenu>
         </Dropdown>
       ),

@@ -34,9 +34,10 @@ import {
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Playground } from "../site/playground";
+import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
-const AVATAR = "/visual/avatar-yiiona.jpg";
+const AVATAR = withBase("/visual/avatar-yiiona.jpg");
 
 const PRIMARY: { id: SidebarNavigationIconVariant; label: string }[] = [
   { id: "home", label: "Home" },
