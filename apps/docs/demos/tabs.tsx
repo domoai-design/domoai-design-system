@@ -13,7 +13,7 @@ const ITEMS = [
   { id: "drafts", label: "Drafts" },
 ];
 
-function Demo({ variant, density, withPanels = false }: { variant: TabsVariant; density: TabsDensity; withPanels?: boolean }) {
+function Demo({ variant, density, withPanels = true }: { variant: TabsVariant; density: TabsDensity; withPanels?: boolean }) {
   const [tab, setTab] = useState<string>("images");
   return (
     <div className="w-full">
@@ -45,6 +45,10 @@ const code = (variant: TabsVariant, density: TabsDensity, badge = true) =>
     <Tab id="audio">Audio</Tab>
     <Tab id="drafts">Drafts</Tab>
   </TabList>
+  <TabPanel id="images">…</TabPanel>
+  <TabPanel id="videos">…</TabPanel>
+  <TabPanel id="audio">…</TabPanel>
+  <TabPanel id="drafts">…</TabPanel>
 </Tabs>`;
 
 const VARIANTS: TabsVariant[] = ["primary", "secondary", "modal"];
@@ -83,7 +87,7 @@ function TabsPlayground() {
           const attrs = [`id="${it.id}"`, badge && it.count ? `badge={${it.count}}` : "", start ? "startIcon={<CubeLineIcon />}" : "", end ? "endIcon={<DownSmallLineIcon />}" : ""].filter(Boolean);
           return `    <Tab ${attrs.join(" ")}>${it.label}</Tab>`;
         });
-        return `import { Tab, TabList, Tabs } from "@domoai/ui";\n${icons.length ? `import { ${icons.join(", ")} } from "@domoai/icons";\n` : ""}\n<Tabs ${root.join(" ")}>\n  <TabList aria-label="Assets">\n${tabs.join("\n")}\n  </TabList>\n</Tabs>`;
+        return `import { Tab, TabList, TabPanel, Tabs } from "@domoai/ui";\n${icons.length ? `import { ${icons.join(", ")} } from "@domoai/icons";\n` : ""}\n<Tabs ${root.join(" ")}>\n  <TabList aria-label="Assets">\n${tabs.join("\n")}\n  </TabList>\n${ITEMS.map((it) => `  <TabPanel id="${it.id}">…</TabPanel>`).join("\n")}\n</Tabs>`;
       }}
     >
       {(v) => {
@@ -104,6 +108,11 @@ function TabsPlayground() {
                   </Tab>
                 ))}
               </TabList>
+              {ITEMS.map((it) => (
+                <TabPanel key={it.id} id={it.id}>
+                  <p className="typo-body-14-400 text-foreground-secondary">{it.label} panel</p>
+                </TabPanel>
+              ))}
             </Tabs>
           </div>
         );
@@ -157,6 +166,8 @@ export const tabsDocs: ComponentDocs = {
     <Tab id="all" startIcon={<CubeLineIcon />}>All</Tab>
     <Tab id="model" endIcon={<DownSmallLineIcon />}>Model</Tab>
   </TabList>
+  <TabPanel id="all">…</TabPanel>
+  <TabPanel id="model">…</TabPanel>
 </Tabs>`,
       render: () => (
         <Tabs variant="secondary" defaultSelectedKey="all">
@@ -168,6 +179,12 @@ export const tabsDocs: ComponentDocs = {
               Model
             </Tab>
           </TabList>
+          <TabPanel id="all">
+            <p className="typo-body-14-400 text-foreground-secondary">All assets</p>
+          </TabPanel>
+          <TabPanel id="model">
+            <p className="typo-body-14-400 text-foreground-secondary">Filtered by model</p>
+          </TabPanel>
         </Tabs>
       ),
     },

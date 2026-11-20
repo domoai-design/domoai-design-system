@@ -13,6 +13,7 @@ export const tabsMeta: ComponentMeta = {
       "TabList 必须有 `aria-label`；每个 Tab 的 `id` 与 TabPanel 的 `id` 对应。只做导航（每个 Tab 跳不同路由）时给 Tab 传 `href`，不渲染 TabPanel。",
     ],
     dont: [
+      "不要只放标签栏不放 TabPanel：每个 Tab 都要有同 id 的 TabPanel（读屏软件靠它跳到对应内容）。只是切换选项、没有对应内容区时，用 SelectionGroup（分段）。",
       "不要用 Tabs 做单选表单项，表单里的单选用 SelectionGroup / Radio。",
       "不要用 className 改标签的颜色、字号、下划线。",
     ],

@@ -923,6 +923,7 @@ Figma：[Tabs / 1202:3129](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 
 **不要**
 
+- 不要只放标签栏不放 TabPanel：每个 Tab 都要有同 id 的 TabPanel（读屏软件靠它跳到对应内容）。只是切换选项、没有对应内容区时，用 SelectionGroup（分段）。
 - 不要用 Tabs 做单选表单项，表单里的单选用 SelectionGroup / Radio。
 - 不要用 className 改标签的颜色、字号、下划线。
 

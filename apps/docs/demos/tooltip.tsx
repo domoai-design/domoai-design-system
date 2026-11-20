@@ -113,13 +113,13 @@ export const tooltipDocs: ComponentDocs = {
     {
       id: "trigger",
       title: "普通元素触发",
-      description: "图标、文字等不可聚焦的元素包一层 TooltipTrigger，键盘用户也能聚焦查看。",
+      description: "图标、文字等不可聚焦的元素包一层 TooltipTrigger，键盘用户也能聚焦查看。包住纯图标时要传 aria-label（读屏名称）。",
       code: `<Tooltip content="Credits never expire">
-  <TooltipTrigger><InfoCircleLineIcon size={16} className="text-foreground-secondary" /></TooltipTrigger>
+  <TooltipTrigger aria-label="More info"><InfoCircleLineIcon size={16} className="text-foreground-secondary" /></TooltipTrigger>
 </Tooltip>`,
       render: () => (
         <Tooltip content="Credits never expire">
-          <TooltipTrigger>
+          <TooltipTrigger aria-label="More info">
             <InfoCircleLineIcon size={16} className="text-foreground-secondary" />
           </TooltipTrigger>
         </Tooltip>

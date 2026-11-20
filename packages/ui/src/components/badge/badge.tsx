@@ -56,9 +56,13 @@ export interface BadgeProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color
  * </BadgeAnchor>
  */
 export function Badge({ variant, size, children, className, ...rest }: BadgeProps) {
+  // 普通 span 上的 aria-label 会被读屏忽略（ARIA 规范不允许）：传了 aria-label 时作为图形（role="img"）朗读，
+  // 如红点「有新通知」、数字「12 条未读」
+  const labelled = rest["aria-label"] != null;
   return (
     <HeroBadge
       {...rest}
+      role={rest.role ?? (labelled ? "img" : undefined)}
       color={variant === "dot" ? "danger" : variant === "neutral" ? "default" : "accent"}
       size={size === "md" || size === undefined ? "md" : "sm"}
       className={badgeStyles({ variant, size, className })}

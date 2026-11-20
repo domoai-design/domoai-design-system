@@ -63,11 +63,19 @@ export function Tooltip({ content, icon, placement = "top", offset, children, ..
 
 export interface TooltipTriggerProps {
   children: ReactNode;
+  /**
+   * 触发区域的读屏名称。包住纯图标（没有可见文字）时必填，如 "More info"；包住文字时可省略（文字即名称）。
+   */
+  "aria-label"?: string;
   /** 仅用于布局。 */
   className?: string;
 }
 
-/** 把不可聚焦的内容（图标、文字）变成可悬停 / 聚焦的 Tooltip 触发区域。 */
-export function TooltipTrigger({ children, className }: TooltipTriggerProps) {
-  return <HeroTooltip.Trigger className={className}>{children}</HeroTooltip.Trigger>;
+/** 把不可聚焦的内容（图标、文字）变成可悬停 / 聚焦的 Tooltip 触发区域（可聚焦的按钮角色）。 */
+export function TooltipTrigger({ children, className, "aria-label": ariaLabel }: TooltipTriggerProps) {
+  return (
+    <HeroTooltip.Trigger className={className} aria-label={ariaLabel}>
+      {children}
+    </HeroTooltip.Trigger>
+  );
 }

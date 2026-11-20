@@ -76,6 +76,8 @@ export interface AnnouncementBannerProps {
   accessory?: ReactNode;
   /** 底色：`accent` 品牌绿（Figma 原稿，默认）/ `dark` 深色底（Figma 待补）。 */
   tone?: AnnouncementBannerTone;
+  /** 区域的读屏名称，默认 "Announcement"。同一页面有多条横幅时传不同名称。 */
+  "aria-label"?: string;
   /** 仅用于布局 */
   className?: string;
 }
@@ -96,6 +98,7 @@ export function AnnouncementBanner({
   accessory,
   tone,
   className,
+  "aria-label": ariaLabel = "Announcement",
 }: AnnouncementBannerProps) {
   const s = announcementBannerStyles({ tone });
   const label = actionLabel && (
@@ -107,7 +110,7 @@ export function AnnouncementBanner({
   return (
     <div
       role="region"
-      aria-label="Announcement"
+      aria-label={ariaLabel}
       className={s.base({ className })}
       data-tone={tone ?? "accent"}
     >
