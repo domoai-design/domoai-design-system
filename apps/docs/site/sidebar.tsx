@@ -22,10 +22,13 @@ const foundations = [
 ];
 
 function NavLink({ href, label, sub }: { href: string; label: string; sub?: string }) {
-  const active = usePathname() === href;
+  // 线上静态站（trailingSlash）的路径带结尾斜杠（/foundations/colors/），比较前去掉
+  const pathname = usePathname().replace(/(.)\/$/, "$1");
+  const active = pathname === href;
   return (
     <Link
       href={href}
+      aria-current={active ? "page" : undefined}
       className={`flex h-8 items-center justify-between gap-2 rounded-lg px-2 typo-body-14-400 transition-colors ${
         active ? "bg-default text-foreground" : "text-foreground-secondary hover:text-foreground"
       }`}
