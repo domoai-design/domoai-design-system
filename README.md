@@ -10,29 +10,16 @@ DomoAI Design System V3.0（Figma）的代码实现，基于 Next.js 16、HeroUI
 | `apps/docs` | 文档站：Token 页、组件页，以及视觉比对用的测试页 |
 | `tests/visual` | Figma 截图与渲染结果的像素比对 |
 
-## 在业务应用里使用
+## 在其他项目里使用
 
-```css
-/* app/globals.css */
-@import "@domoai/ui/styles.css";
+组件包发布在本仓库的 [GitHub Releases](https://github.com/domoai-design/domoai-design-system/releases)（不经过 npm），用 .tgz 链接安装。完整步骤（安装、Tailwind、样式、字体、根布局）见文档站 [安装与使用](https://domoai-design.github.io/docs/usage/)；给 AI 读的版本是 [/ai/install.md](https://domoai-design.github.io/ai/install.md)。
+
+```bash
+pnpm add https://github.com/domoai-design/domoai-design-system/releases/download/v<版本>/domoai-ui-<版本>.tgz \
+  https://github.com/domoai-design/domoai-design-system/releases/download/v<版本>/domoai-icons-<版本>.tgz \
+  https://github.com/domoai-design/domoai-design-system/releases/download/v<版本>/domoai-tokens-<版本>.tgz
 ```
 
-```tsx
-// app/layout.tsx：字体用 next/font 加载，变量名必须和 @domoai/tokens 约定的一致
-import { Host_Grotesk, Instrument_Serif, Roboto_Mono } from "next/font/google";
-const sans = Host_Grotesk({ subsets: ["latin"], variable: "--font-sans-loaded" });
-const display = Instrument_Serif({ subsets: ["latin"], weight: "400", variable: "--font-display-loaded" });
-const mono = Roboto_Mono({ subsets: ["latin"], variable: "--font-mono-loaded" });
-// <html className={`dark ${sans.variable} ${display.variable} ${mono.variable}`} data-theme="dark">
-```
-
-```tsx
-import { Button, Input } from "@domoai/ui";
-import { CubeLineIcon } from "@domoai/icons";
-
-<Button variant="primary" startIcon={<CubeLineIcon />}>Generate</Button>;
-```
-
-`next.config.ts` 中需要设置 `transpilePackages: ["@domoai/ui", "@domoai/icons", "@domoai/tokens"]`。
+本仓库 `apps/` 下的应用直接用工作区里的源码，不需要安装；`next.config.ts` 里设置 `transpilePackages: ["@domoai/ui", "@domoai/icons", "@domoai/tokens"]`。
 
 开发规则见 [AGENTS.md](./AGENTS.md)，组件清单见 [COMPONENTS.md](./packages/ui/COMPONENTS.md)，Token 清单见 [TOKENS.md](./packages/tokens/TOKENS.md)。

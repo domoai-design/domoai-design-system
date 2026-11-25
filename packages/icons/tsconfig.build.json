@@ -1,0 +1,14 @@
+// 发布用编译配置（scripts/pack-packages.ts 调用）：src → dist（JS + .d.ts），相对导入的 .ts/.tsx 后缀改写为 .js
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["react"]
+  },
+  "include": ["src"]
+}

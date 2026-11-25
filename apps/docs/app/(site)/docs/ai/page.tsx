@@ -27,13 +27,14 @@ export default function AiPage() {
       />
       <H2 id="external">其他项目里的 AI 怎么读</H2>
       <P>
-        网站上有一组专门给 AI 读的说明文件（不需要登录，只含组件用法和规则，不含源代码）。在 Claude、Cursor 等工具里把下面这段话发给 AI，它就会先读说明再写页面。
+        网站上有一组专门给 AI 读的说明文件（不需要登录，包含安装步骤、组件用法和规则）。在 Claude、Cursor 等工具里把下面这段话发给 AI，它就会先读说明再写页面。
       </P>
       <Table
         head={["地址", "内容"]}
         rows={[
           [<Code key="1">/llms.txt</Code>, "入口：简介、规则摘要和下面几份文件的链接"],
-          [<Code key="2">/llms-full.txt</Code>, "规则 + 组件 + Token + 图标，一个文件读完（推荐）"],
+          [<Code key="2">/llms-full.txt</Code>, "安装 + 规则 + 组件 + Token + 图标，一个文件读完（推荐）"],
+          [<Code key="6">/ai/install.md</Code>, "在项目里安装组件包、引入样式和字体"],
           [<Code key="3">/ai/components.md</Code>, "全部组件、属性、用法、示例代码"],
           [<Code key="4">/ai/tokens.md</Code>, "颜色、文字、圆角、间距等类名，以及与 Figma 变量的对照"],
           [<Code key="5">/ai/icons.md</Code>, "全部图标和中英文关键词"],

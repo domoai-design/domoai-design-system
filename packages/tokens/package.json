@@ -9,6 +9,20 @@
     "./tokens.css": "./dist/tokens.css",
     "./tokens.json": "./dist/tokens.json"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./tokens.css": "./dist/tokens.css",
+      "./tokens.json": "./dist/tokens.json"
+    },
+    "files": [
+      "dist",
+      "TOKENS.md"
+    ]
+  },
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json"

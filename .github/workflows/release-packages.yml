@@ -1,0 +1,59 @@
+# 组件包发布：main 上 packages/*/package.json 的 version 还没有对应的 Release 时，
+# 打包 @domoai/tokens、@domoai/icons、@domoai/ui（scripts/pack-packages.ts），创建 Release v<版本> 并附上三个 .tgz。
+# 其他项目用 Release 里的 .tgz 链接安装（见 https://domoai-design.github.io/docs/usage/）。不经过 npm，不需要额外密钥。
+# 发新版本：把三个包的 version 改成同一个新版本号，合并到 main。
+name: Release packages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-packages
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check whether this version is already released
+        id: version
+        run: |
+          v=$(node -p "require('./packages/ui/package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" > /dev/null 2>&1; then
+            echo "Release v$v already exists, nothing to do."
+            echo "release=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "release=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - if: steps.version.outputs.release == 'true'
+        uses: pnpm/action-setup@v4
+
+      - if: steps.version.outputs.release == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - if: steps.version.outputs.release == 'true'
+        run: pnpm install --frozen-lockfile
+
+      - if: steps.version.outputs.release == 'true'
+        run: node scripts/pack-packages.ts
+
+      - if: steps.version.outputs.release == 'true'
+        name: Create the GitHub Release
+        run: |
+          v="${{ steps.version.outputs.version }}"
+          gh release create "v$v" release/*.tgz --title "v$v" --notes-file release/NOTES.md --target "$GITHUB_SHA"

@@ -1,3 +1,5 @@
+"use client";
+
 import type { HTMLAttributes, ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { tv, type VariantProps } from "../../lib/cn.ts";

@@ -1,0 +1,19 @@
+// 发布用编译配置（scripts/pack-packages.ts 调用）：src → dist（JS + .d.ts），相对导入的 .ts/.tsx 后缀改写为 .js
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "rewriteRelativeImportExtensions": true,
+    "declaration": true,
+    "rootDir": "src",
+    "outDir": "dist",
+    "types": ["react", "react-dom"],
+    // 依赖的 @domoai/* 包用它们已编译好的 .d.ts（不把对方的源码编译进本包 dist）
+    "paths": {
+      "@domoai/icons": ["../icons/dist/index.d.ts"],
+      "@domoai/icons/brand": ["../icons/dist/brand.d.ts"]
+    }
+  },
+  "include": ["src", "../icons/src/assets.d.ts"]
+}

@@ -1,6 +1,6 @@
 # 文档站自动发布：main 有新提交时构建静态网站，推送到公开仓库 domoai-design/domoai-design.github.io，
 # 由 GitHub Pages 发布在 https://domoai-design.github.io/ 。
-# 源代码只在本（私有）仓库；公开仓库里只有构建好的网页和给 AI 读的 llms.txt / ai/*.md。
+# 网站仓库里只有构建好的网页和给 AI 读的 llms.txt / ai/*.md；源代码和组件包 Release 在本仓库。
 # 需要的密钥：SITE_DEPLOY_KEY（公开仓库的可写 Deploy Key 私钥）。
 name: Deploy docs site
 

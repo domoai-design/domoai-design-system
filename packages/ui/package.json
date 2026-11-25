@@ -12,6 +12,23 @@
     "./styles.css": "./src/styles.css",
     "./meta": "./src/metas.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./styles.css": "./dist/styles.css",
+      "./meta": {
+        "types": "./dist/metas.d.ts",
+        "default": "./dist/metas.js"
+      }
+    },
+    "files": [
+      "dist",
+      "COMPONENTS.md"
+    ]
+  },
   "scripts": {
     "build": "node scripts/build-docs.ts",
     "typecheck": "tsc -p tsconfig.json",

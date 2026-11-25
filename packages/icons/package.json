@@ -10,6 +10,27 @@
     "./brand": "./src/brand.ts",
     "./keywords": "./src/keywords.ts"
   },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./brand": {
+        "types": "./dist/brand.d.ts",
+        "default": "./dist/brand.js"
+      },
+      "./keywords": {
+        "types": "./dist/keywords.d.ts",
+        "default": "./dist/keywords.js"
+      }
+    },
+    "files": [
+      "dist",
+      "assets",
+      "ICONS.md"
+    ]
+  },
   "scripts": {
     "build": "node scripts/build.ts",
     "typecheck": "tsc -p tsconfig.json"
