@@ -59,7 +59,8 @@ export function CodeView({ code, collapsible = false }: { code: string; collapsi
       <div className={`absolute top-2 right-2 z-10 ${FLOATING}`}>
         <CopyButton text={code} />
       </div>
-      <pre tabIndex={0} aria-label="代码" className={`scrollbar-subtle overflow-x-auto outline-none focus-visible:focus-ring py-4 ps-4 pe-12 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
+      {/* 右侧留出 48px 给复制按钮：滚动区本身变窄（me-12），长代码在按钮左边截断、横向滚动，不会滚到按钮下面 */}
+      <pre tabIndex={0} aria-label="代码" className={`scrollbar-subtle me-12 overflow-x-auto outline-none focus-visible:focus-ring py-4 ps-4 pe-4 typo-code-12-400 ${collapsed ? "max-h-28 overflow-hidden" : ""}`}>
         <code className="grid grid-cols-[auto_1fr] gap-x-5">
           {lines.map((l, i) => (
             <Fragment key={i}>
