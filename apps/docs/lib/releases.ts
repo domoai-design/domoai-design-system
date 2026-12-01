@@ -30,6 +30,16 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.0.1",
+    date: "2026-12-01",
+    highlights: ["修复安装：新版 pnpm 安装 @domoai/ui 时报错 ERR_PNPM_EXOTIC_SUBDEP"],
+    changes: {
+      fixed: [
+        "安装包：@domoai/ui 对 @domoai/icons、@domoai/tokens 改为同版本的 peerDependencies（安装命令不变，三个包一起装），pnpm 10 / 12 和 npm 都能直接安装",
+      ],
+    },
+  },
+  {
     version: "3.0.0",
     date: "2026-12-01",
     highlights: [

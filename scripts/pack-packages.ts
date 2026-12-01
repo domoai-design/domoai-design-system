@@ -5,10 +5,14 @@
  *   pnpm add https://github.com/domoai-design/domoai-design-system/releases/download/v3.0.0/domoai-ui-3.0.0.tgz
  *
  * 步骤：重新生成 Token / 图标 → tsc 编译 src 到 dist（JS + .d.ts）→ 复制 CSS 和静态资源
- *      → 生成发布用 package.json（@domoai/* 之间的依赖改成同一版本的 .tgz 链接）→ npm pack
+ *      → 生成发布用 package.json（@domoai/* 之间的依赖改成同一版本号的 peerDependencies）→ npm pack
+ *
+ * 为什么 @domoai/* 之间用 peerDependencies 而不是 .tgz 链接：新版 pnpm 默认禁止「依赖的依赖」是下载链接
+ * （blockExoticSubdeps），装 ui 会直接报 ERR_PNPM_EXOTIC_SUBDEP。三个包本来就要求业务项目一起安装，
+ * 由业务项目直接依赖三个链接、ui 声明 peer 即可，各版本 pnpm / npm 都能装。
  *
  * 运行：node scripts/pack-packages.ts
- * 环境变量：PACKAGES_BASE_URL 覆盖 .tgz 链接前缀（本地验证时可设为 file:/绝对路径/release）
+ * 环境变量：PACKAGES_BASE_URL 覆盖 Release 说明里的 .tgz 链接前缀
  */
 import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -26,6 +30,7 @@ type Manifest = Record<string, unknown> & {
   name: string;
   version: string;
   dependencies?: Record<string, string>;
+  peerDependencies?: Record<string, string>;
   publishConfig?: { exports?: unknown; files?: string[] };
 };
 
@@ -80,14 +85,18 @@ for (const p of packages) {
 
   // 4. 发布用 package.json
   const { publishConfig, private: _private, scripts: _scripts, devDependencies: _dev, ...rest } = m;
-  const dependencies = Object.fromEntries(
-    Object.entries(m.dependencies ?? {}).map(([dep, spec]) => [dep, spec.startsWith("workspace:") ? `${baseUrl}/${tarballName(dep)}` : spec]),
-  );
+  const deps = Object.entries(m.dependencies ?? {});
+  const dependencies = Object.fromEntries(deps.filter(([, spec]) => !spec.startsWith("workspace:")));
+  const peerDependencies = {
+    ...Object.fromEntries(deps.filter(([, spec]) => spec.startsWith("workspace:")).map(([dep]) => [dep, version])),
+    ...m.peerDependencies,
+  };
   const published = {
     ...rest,
     exports: publishConfig?.exports,
     files: publishConfig?.files,
-    ...(Object.keys(dependencies).length ? { dependencies } : {}),
+    ...(Object.keys(dependencies).length ? { dependencies } : { dependencies: undefined }),
+    ...(Object.keys(peerDependencies).length ? { peerDependencies } : {}),
     homepage: SITE,
     repository: { type: "git", url: `git+https://github.com/${REPO}.git`, directory: `packages/${p}` },
   };
