@@ -2,12 +2,13 @@ import Link from "next/link";
 import { primitiveTokens, semanticTokens, semanticValueTokens } from "@domoai/tokens";
 import { fixtures } from "@domoai/visual-tests/fixtures";
 import { allItems } from "../../lib/catalog";
+import { CURRENT_RELEASE, versionLabel } from "../../lib/releases";
 import { H2, P, PageHeader } from "../../site/prose";
 
 export default function Home() {
   return (
     <>
-      <PageHeader title="DomoAI Design System" description="DomoAI Design System V3.0 的代码实现。这里的代码是唯一事实来源：页面开发（人工或 AI）只使用这里的组件和 Token。" />
+      <PageHeader title="DomoAI Design System" description={`DomoAI Design System ${versionLabel(CURRENT_RELEASE.version)} 的代码实现。这里的代码是唯一事实来源：页面开发（人工或 AI）只使用这里的组件和 Token。`} />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {[
           { k: "基础组件", v: `${allItems.length}`, d: "全部基于 HeroUI v3 定制，属性与 Figma 组件一致" },

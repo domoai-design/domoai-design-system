@@ -7,12 +7,14 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 import { catalog } from "../lib/catalog";
+import { VersionSwitcher } from "./version";
 
 const guides = [
   { href: "/", label: "介绍" },
   { href: "/docs/usage", label: "安装与使用" },
   { href: "/docs/ai", label: "AI 使用规范" },
   { href: "/components", label: "组件总览" },
+  { href: "/docs/changelog", label: "更新日志" },
 ];
 const foundations = [
   { href: "/foundations/colors", label: "颜色" },
@@ -50,12 +52,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Brand() {
+/** Logo + 版本按钮。notice：这个位置在哪种屏幕宽度下负责弹更新提示（抽屉里的不弹）。 */
+function Brand({ notice }: { notice?: "desktop" | "mobile" }) {
   return (
-    <Link href="/" className="flex items-center gap-2 whitespace-nowrap px-2">
-      <DomoAILogo variant="full" height={24} className="shrink-0" />
-      <span className="mt-0.5 typo-body-12-400 text-foreground-tertiary">DS V3.0</span>
-    </Link>
+    <div className="flex items-center whitespace-nowrap pl-2">
+      <Link href="/" aria-label="DomoAI Design System 首页" className="flex shrink-0 items-center">
+        <DomoAILogo variant="full" height={24} className="shrink-0" />
+      </Link>
+      <VersionSwitcher notice={notice} />
+    </div>
   );
 }
 
@@ -96,12 +101,12 @@ export function Sidebar() {
   return (
     <>
       <aside className="scrollbar-subtle sticky top-0 hidden h-dvh w-56 shrink-0 xl:w-64 flex-col gap-6 overflow-y-auto px-3 pt-6 pb-10 md:flex">
-        <Brand />
+        <Brand notice="desktop" />
         <NavContent />
       </aside>
 
       <div className="sticky top-0 z-40 flex h-14 items-center justify-between bg-background px-4 md:hidden">
-        <Brand />
+        <Brand notice="mobile" />
         <Button variant="ghost" size="sm" isIconOnly aria-label="打开目录" onPress={() => setOpen(true)}>
           <MenuLineIcon />
         </Button>

@@ -2,7 +2,7 @@
  * 打包 @domoai/tokens、@domoai/icons、@domoai/ui，输出可直接安装的 .tgz 到 release/。
  * 发布方式：GitHub Releases（.github/workflows/release-packages.yml），不经过 npm。
  * 其他项目用 Release 里的 .tgz 链接安装，例如：
- *   pnpm add https://github.com/domoai-design/domoai-design-system/releases/download/v0.1.0/domoai-ui-0.1.0.tgz
+ *   pnpm add https://github.com/domoai-design/domoai-design-system/releases/download/v3.0.0/domoai-ui-3.0.0.tgz
  *
  * 步骤：重新生成 Token / 图标 → tsc 编译 src 到 dist（JS + .d.ts）→ 复制 CSS 和静态资源
  *      → 生成发布用 package.json（@domoai/* 之间的依赖改成同一版本的 .tgz 链接）→ npm pack
@@ -14,6 +14,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { releases } from "../apps/docs/lib/releases.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "release");
@@ -111,13 +112,23 @@ for (const p of packages) {
 
 rmSync(stageDir, { recursive: true, force: true });
 
-// Release 说明（release-packages.yml 用作 GitHub Release 的正文）
+// Release 说明（release-packages.yml 用作 GitHub Release 的正文）；更新内容取自 apps/docs/lib/releases.ts
 const url = (p: (typeof packages)[number]) => `${baseUrl}/${tarballName(manifests[p].name)}`;
+const release = releases.find((r) => r.version === version);
+const changeLabels = { added: "新增", changed: "修改", fixed: "修复", removed: "移除" } as const;
+const changes = release?.changes
+  ? Object.entries(changeLabels)
+      .filter(([k]) => release.changes?.[k as keyof typeof changeLabels]?.length)
+      .map(([k, label]) => `### ${label}\n\n${release.changes![k as keyof typeof changeLabels]!.map((t) => `- ${t}`).join("\n")}`)
+      .join("\n\n")
+  : (release?.highlights ?? []).map((t) => `- ${t}`).join("\n");
 writeFileSync(
   join(outDir, "NOTES.md"),
-  `DomoAI Design System 组件包 v${version}。
+  `DomoAI Design System 组件包 v${version}${release ? `（${release.date}）` : ""}。
 
-安装（三个包装同一版本）：
+${changes ? `## 更新内容\n\n${changes}\n\n更新日志：${SITE}/docs/changelog/\n\n` : ""}## 安装
+
+三个包装同一版本：
 
 \`\`\`bash
 pnpm add ${url("ui")} \\

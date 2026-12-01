@@ -3,6 +3,7 @@ dist
 .next
 .next-visual
 .next-export
+.next-snapshot
 next-env.d.ts
 .turbo
 *.tsbuildinfo
@@ -11,10 +12,11 @@ tests/visual/output
 tests/visual/report
 packages/icons/src/generated
 review/
-# 生成文件（apps/docs/scripts/build-llms.ts）
+# 生成文件（apps/docs/scripts/build-llms.ts、build-versions.ts）
 apps/docs/public/llms.txt
 apps/docs/public/llms-full.txt
 apps/docs/public/ai/
+apps/docs/public/versions.json
 apps/docs/out
 
 # 组件包打包输出（scripts/pack-packages.ts）

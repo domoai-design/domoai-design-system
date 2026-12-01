@@ -5,11 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "next dev -p 3100",
-    "build": "node scripts/build-llms.ts && next build",
+    "build": "node scripts/build-llms.ts && node scripts/build-versions.ts && next build",
     "start": "next start -p 3100",
     "typecheck": "tsc --noEmit",
     "lint": "tsc --noEmit",
-    "llms": "node scripts/build-llms.ts"
+    "llms": "node scripts/build-llms.ts && node scripts/build-versions.ts"
   },
   "dependencies": {
     "@domoai/icons": "workspace:*",

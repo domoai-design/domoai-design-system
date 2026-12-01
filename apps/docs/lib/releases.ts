@@ -1,0 +1,113 @@
+/**
+ * 版本记录。版本切换菜单、更新提示气泡、更新日志页、/versions.json 和 GitHub Release 说明都从这里读取。
+ *
+ * 发新版本：在 releases 最前面加一条，同时把 packages/{tokens,icons,ui}/package.json 的 version 改成同一个号；
+ * 构建时 scripts/build-versions.ts 会检查两边一致。合并到 main 后自动发布组件包、更新网站并保存版本快照。
+ * - 3.x.0（新增组件、修改规范）：网站新增「V3.x」版本，老访客打开网站会看到更新提示。
+ * - 3.x.y（修 bug）：刷新 V3.x 的快照，不弹更新提示。
+ * - 只改网站文案或说明：不改版本号，直接上线。
+ *
+ * 本文件只放数据和纯函数，Next 页面和 Node 脚本（node xxx.ts）都会直接 import。
+ */
+
+export interface ReleaseChanges {
+  added?: string[];
+  changed?: string[];
+  fixed?: string[];
+  removed?: string[];
+}
+
+export interface Release {
+  /** 组件包版本号，如 "3.1.0" */
+  version: string;
+  /** 发布日期 YYYY-MM-DD */
+  date: string;
+  /** 更新提示气泡里的要点：2–3 条，每条一句话。修 bug 版本不弹提示，可以只写一条 */
+  highlights: string[];
+  /** 更新日志页的完整改动 */
+  changes?: ReleaseChanges;
+}
+
+export const releases: Release[] = [
+  {
+    version: "3.0.0",
+    date: "2026-12-01",
+    highlights: [
+      "首个正式版本：32 个组件、全部 Token 和图标，与 Figma DomoAI Design System V3.0 一致",
+      "其他项目可以直接安装组件包，AI 工具可以读取 /llms.txt 按规范写页面",
+      "网站新增版本切换、更新提示和更新日志",
+    ],
+    changes: {
+      added: [
+        "组件：Button、Input、Dropdown、Modal、Popover、Toast 等 32 个基础组件，每个组件都有示例、属性表和 Figma 链接",
+        "基础规范：颜色、文字、圆角、阴影、间距 Token，以及全部图标",
+        "安装包：@domoai/ui、@domoai/icons、@domoai/tokens 发布在 GitHub Releases",
+        "给 AI 读的说明：/llms.txt、/llms-full.txt",
+        "网站：版本切换、更新提示、更新日志",
+      ],
+    },
+  },
+];
+
+/** "3.1.2" → "3.1" */
+export const minorOf = (version: string) => version.split(".").slice(0, 2).join(".");
+/** "3.1.2" → "V3.1"（界面上显示的版本名） */
+export const versionLabel = (version: string) => `V${minorOf(version)}`;
+
+/** 比较两位版本号 "3.10" 与 "3.9"：返回正数表示 a 更新 */
+export function compareMinor(a: string, b: string) {
+  const [a1 = 0, a2 = 0] = a.split(".").map(Number);
+  const [b1 = 0, b2 = 0] = b.split(".").map(Number);
+  return a1 - b1 || a2 - b2;
+}
+
+/** 这次构建的版本（最新一条） */
+export const CURRENT_RELEASE = releases[0]!;
+export const CURRENT_MINOR = minorOf(CURRENT_RELEASE.version);
+
+/** 网站上的一个版本（同一个两位版本号下的所有发布合并为一项） */
+export interface SiteVersion {
+  /** "3.1" */
+  minor: string;
+  /** "V3.1" */
+  label: string;
+  /** 该版本下最新的组件包版本号，如 "3.1.2" */
+  version: string;
+  /** x.y.0 的发布日期 */
+  date: string;
+  /** x.y.0 的要点（更新提示用） */
+  highlights: string[];
+  /** 网站路径：最新版本是 "/"，旧版本是 "/v/3.0/" */
+  path: string;
+}
+
+/** /versions.json 的内容。旧版本快照在浏览器里读取根路径的这个文件，所以总能知道最新版本。 */
+export interface VersionsManifest {
+  latest: string;
+  versions: SiteVersion[];
+}
+
+export const snapshotPath = (minor: string) => `/v/${minor}/`;
+
+export function buildManifest(list: Release[] = releases): VersionsManifest {
+  const byMinor = new Map<string, Release[]>();
+  for (const r of list) {
+    const m = minorOf(r.version);
+    byMinor.set(m, [...(byMinor.get(m) ?? []), r]);
+  }
+  const minors = [...byMinor.keys()].sort((a, b) => compareMinor(b, a));
+  const versions = minors.map((minor, i): SiteVersion => {
+    const group = byMinor.get(minor)!;
+    // 同一个两位版本号下：最新的补丁版本号 + 第一次发布（x.y.0）的日期和要点
+    const first = group[group.length - 1]!;
+    return {
+      minor,
+      label: `V${minor}`,
+      version: group[0]!.version,
+      date: first.date,
+      highlights: first.highlights,
+      path: i === 0 ? "/" : snapshotPath(minor),
+    };
+  });
+  return { latest: minors[0]!, versions };
+}

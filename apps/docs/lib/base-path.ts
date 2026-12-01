@@ -5,3 +5,11 @@
  */
 export const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export const withBase = (path: string) => (path.startsWith("/") ? `${BASE_PATH}${path}` : path);
+
+/**
+ * 版本快照：每个版本另存一份网站在 /v/<x.y>/（构建时 NEXT_PUBLIC_BASE_PATH=/v/<x.y>）。
+ * IS_SNAPSHOT：当前构建是不是快照；SITE_ROOT：网站根路径（快照的 BASE_PATH 去掉 /v/<x.y>）。
+ * 跨版本的链接（/versions.json、其他版本的页面）要用 SITE_ROOT 拼，不能用 withBase。
+ */
+export const IS_SNAPSHOT = /\/v\/[^/]+$/.test(BASE_PATH);
+export const SITE_ROOT = BASE_PATH.replace(/\/v\/[^/]+$/, "");

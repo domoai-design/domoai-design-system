@@ -1,6 +1,6 @@
 {
   "name": "@domoai/ui",
-  "version": "0.1.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "description": "DomoAI Design System components (HeroUI v3 based). Pages must import UI only from here.",

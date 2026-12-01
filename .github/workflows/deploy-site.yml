@@ -1,6 +1,8 @@
 # 文档站自动发布：main 有新提交时构建静态网站，推送到公开仓库 domoai-design/domoai-design.github.io，
 # 由 GitHub Pages 发布在 https://domoai-design.github.io/ 。
 # 网站仓库里只有构建好的网页和给 AI 读的 llms.txt / ai/*.md；源代码和组件包 Release 在本仓库。
+# 版本快照：每个版本（packages/ui 的 version 前两位，如 3.0）另存一份网站在 /v/3.0/，供版本切换菜单打开旧版本。
+#   发新版本或修 bug 版本（version 变了）时构建快照；平时的推送只更新根路径，已发布的快照原样保留。
 # 需要的密钥：SITE_DEPLOY_KEY（公开仓库的可写 Deploy Key 私钥）。
 name: Deploy docs site
 
@@ -12,6 +14,9 @@ on:
 concurrency:
   group: deploy-site
   cancel-in-progress: true
+
+env:
+  SITE_REPO: domoai-design/domoai-design.github.io
 
 jobs:
   deploy:
@@ -36,13 +41,55 @@ jobs:
           DOCS_DIST_DIR: .next-export
           # 网站在域名根路径（组织站点 domoai-design.github.io），不需要 NEXT_PUBLIC_BASE_PATH
 
+      # 取回已发布的版本快照（网站仓库是公开的，不需要密钥）
+      - name: Fetch published version snapshots
+        run: git clone --depth 1 https://github.com/${{ env.SITE_REPO }}.git ../published-site
+
+      - name: Check whether this version has a snapshot
+        id: snapshot
+        run: |
+          v=$(node -p "require('./packages/ui/package.json').version")
+          minor="${v%.*}"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "minor=$minor" >> "$GITHUB_OUTPUT"
+          if [ "$(cat "../published-site/v/$minor/.ds-version" 2>/dev/null)" = "$v" ]; then
+            echo "Snapshot v/$minor is already v$v."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # 同一份代码再构建一次，放在 /v/<x.y>/ 下（Token、图标在上一步已构建）
+      - if: steps.snapshot.outputs.build == 'true'
+        name: Build version snapshot
+        working-directory: apps/docs
+        run: |
+          pnpm exec next build
+          echo "${{ steps.snapshot.outputs.version }}" > .next-snapshot/.ds-version
+        env:
+          DOCS_EXPORT: "1"
+          DOCS_DIST_DIR: .next-snapshot
+          DOCS_SKIP_TYPECHECK: "1" # 上一步已做过类型检查
+          NEXT_PUBLIC_BASE_PATH: /v/${{ steps.snapshot.outputs.minor }}
+
+      - name: Add version snapshots to the site
+        run: |
+          out=apps/docs/.next-export
+          mkdir -p "$out/v"
+          if [ -d ../published-site/v ]; then cp -R ../published-site/v/. "$out/v/"; fi
+          if [ "${{ steps.snapshot.outputs.build }}" = "true" ]; then
+            rm -rf "$out/v/${{ steps.snapshot.outputs.minor }}"
+            cp -R apps/docs/.next-snapshot "$out/v/${{ steps.snapshot.outputs.minor }}"
+          fi
+          ls "$out/v"
+
       - name: Publish to the site repository
         uses: peaceiris/actions-gh-pages@v4
         with:
           deploy_key: ${{ secrets.SITE_DEPLOY_KEY }}
-          external_repository: domoai-design/domoai-design.github.io
+          external_repository: ${{ env.SITE_REPO }}
           publish_branch: main
           publish_dir: apps/docs/.next-export
-          force_orphan: true # 公开仓库只保留最新一次构建，不累积历史
+          force_orphan: true # 公开仓库只保留最新一次构建，不累积历史（版本快照已在上一步放进 v/）
           enable_jekyll: false # 写入 .nojekyll，否则 GitHub Pages 会忽略 _next 目录
           full_commit_message: "Deploy docs site" # 不附带私有仓库名和提交号

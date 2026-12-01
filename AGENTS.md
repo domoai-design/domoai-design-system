@@ -39,7 +39,7 @@
   - `index.ts`：导出入口。
 - 新组件要在这四处登记：`src/index.ts`（导出）、`src/metas.ts`（元数据）、`src/styles.css`（CSS 导入）、`apps/docs/demos/index.tsx`（示例）。
 - Token 改动：编辑 `packages/tokens/src/*.ts`，然后运行 `pnpm tokens`，会同时生成 CSS、JSON 和 TOKENS.md。
-- 发布新版本：把 `packages/{tokens,icons,ui}/package.json` 的 `version` 改成同一个新版本号，合并到 main 后 GitHub Actions 会自动打包并创建 Release（`v<版本>`，附三个 .tgz），文档站的安装说明同步更新。本地试打包：`node scripts/pack-packages.ts`（输出到 `release/`）。组件文件第一行必须是 `"use client";`，打包时会检查。
+- 发布新版本：在 `apps/docs/lib/releases.ts` 最前面加一条版本记录（版本号、日期、2–3 条更新要点、改动列表），同时把 `packages/{tokens,icons,ui}/package.json` 的 `version` 改成同一个号（两处不一致时文档站构建会失败）。合并到 main 后自动完成：创建 Release（`v<版本>`，附三个 .tgz，说明取自 releases.ts）、更新文档站、把这个版本的网站存成快照 `/v/<x.y>/`（顶部版本菜单可切换）。版本号规则：新增组件或修改规范升第二位（3.1.0，老访客会看到更新提示），修 bug 升第三位（3.1.1，刷新 V3.1 快照，不弹提示），只改网站说明不改版本号。本地试打包：`node scripts/pack-packages.ts`（输出到 `release/`）。组件文件第一行必须是 `"use client";`，打包时会检查。
 - 视觉回归：在 `tests/visual/fixtures.ts` 里加用例，在 `tests/visual/baseline/` 里放 Figma 截图，然后运行 `pnpm test:visual`。
 
 ## 常用命令
