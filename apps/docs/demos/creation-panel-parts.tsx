@@ -536,7 +536,7 @@ export const partsExamples: Example[] = [
     render: () => <ParamsPopoverDemo />,
   },
   {
-    id: "multi-frame",
+    id: "frames-rail",
     title: "多帧模式（Frames to Video）",
     description:
       "打开 Multi-Frame Mode 后，面板右侧 8px 出现帧轨道（160 宽、与面板同高）：图片帧之间是过渡卡片（提示词 + 时长），点开在右侧编辑（时长 1–8s，Save 保存、Reset 清空）；末尾「+」在右侧弹出 Upload Image / Select from Assets，最多 8 帧。",
