@@ -1,6 +1,6 @@
 "use client";
 
-import { CheckCircleFillIcon, CloseLineIcon } from "@domoai/icons";
+import { CheckCircleFillIcon, CloseCircleFillIcon, CloseLineIcon } from "@domoai/icons";
 import { Modal as HeroModal } from "@heroui/react";
 import { createContext, use, type ReactNode } from "react";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
@@ -282,20 +282,23 @@ export function ModalImage({ src, alt, className }: ModalImageProps) {
 export interface ModalChecklistProps {
   /** 每条说明文字（Body/14-400，foreground/secondary），前面带 12px CheckCircleFill 图标。 */
   items: ReactNode[];
+  /** 不支持 / 不要这样做的条目，排在最后，前面带 12px CloseCircleFill 图标（Figma 生成页教程物料 Multi-Frame Mode Guide）。 */
+  excludedItems?: ReactNode[];
   /** 仅用于布局。 */
   className?: string;
 }
 
 /** 教程弹窗的要点列表（Figma `textArea` 插槽）。放在 `ModalBody` 中。 */
-export function ModalChecklist({ items, className }: ModalChecklistProps) {
+export function ModalChecklist({ items, excludedItems = [], className }: ModalChecklistProps) {
+  const rows = [...items.map((content) => ({ content, excluded: false })), ...excludedItems.map((content) => ({ content, excluded: true }))];
   return (
     <ul className={cn("flex flex-col gap-2 typo-body-14-400 text-foreground-secondary", className)} data-slot="textArea">
-      {items.map((item, i) => (
+      {rows.map(({ content, excluded }, i) => (
         <li key={i} className="flex items-start gap-2">
           <span className="flex shrink-0 py-1" aria-hidden>
-            <CheckCircleFillIcon size={12} />
+            {excluded ? <CloseCircleFillIcon size={12} /> : <CheckCircleFillIcon size={12} />}
           </span>
-          <span className="min-w-0 flex-1">{item}</span>
+          <span className="min-w-0 flex-1">{content}</span>
         </li>
       ))}
     </ul>

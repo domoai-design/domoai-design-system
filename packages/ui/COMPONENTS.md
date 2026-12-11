@@ -488,6 +488,7 @@ Figma：[Modal / 692:2182](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 | `ModalFooter.children` | `ReactNode` | — | 底部按钮（自动平分宽度） | footer |
 | `ModalImage.src / alt` | `string` | — | tutorial 配图（16:9、radius/md） | image |
 | `ModalChecklist.items` | `ReactNode[]` | — | tutorial 要点列表（CheckCircleFill + Body/14-400） | textArea |
+| `ModalChecklist.excludedItems` | `ReactNode[]` | — | 不支持 / 不要这样做的条目，排在最后（CloseCircleFill），如「Multi-Frame Mode is not available for Seedance.」 | — |
 
 **二次确认（default）**
 
@@ -1699,6 +1700,7 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 - 浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。
 - 模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。
 - 多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement="right" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size="mobile"`（67 × 90）。
+- 教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction`）、Multi-Frame Mode 的帮助图标都打开 `<Modal type="tutorial">`：`ModalHeader` 标题 + `ModalImage`（演示图 / 视频封面）+ `ModalChecklist`（要点，不支持的写进 `excludedItems`）。每种功能的文案见 Figma 生成页教程物料（8478:38031）。
 - 参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type="selectableCard">`（选项多时传 `columns`）；开关面板用 `size="sm"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。
 
 **不要**

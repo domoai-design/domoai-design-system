@@ -55,6 +55,11 @@ import {
   CreationSettingsPopover,
   CreationSettingsSection,
   Dropdown,
+  Modal,
+  ModalBody,
+  ModalChecklist,
+  ModalHeader,
+  ModalImage,
   Popover,
   SelectionGroup,
   Shot,
@@ -67,6 +72,7 @@ import {
   type UploadMediaKind,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
+import { Button as AriaButton } from "react-aria-components";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
 import { IMAGE_FUNCTIONS, partsExamples, RATIOS, TogglesContent, VIDEO_FUNCTIONS } from "./creation-panel-parts";
@@ -404,6 +410,78 @@ export const PANELS: PanelSpec[] = [
 
 const noop = () => {};
 
+/* ── 教程弹窗（Figma 生成页教程物料 8478:38031，Modal type=tutorial） ─────────── */
+
+type TutorialKey = "i2v" | "t2v" | "avatar" | "audio" | "v2v" | "tts" | "frames-start" | "frames-end" | "multi-frame";
+const FRAMES_TIPS = [
+  "Step 1: Upload your starting First Frame.",
+  "Step 2: Upload your ending Last Frame.",
+  "The DomoAI automatically generates a seamless, cinematic transition between them. Enjoy your stunning video output!",
+];
+/** 文案照抄 Figma；配图是 Figma 里演示视频 / 图片的画面 */
+const TUTORIALS: Record<TutorialKey, { title: string; tips: string[]; excluded?: string[] }> = {
+  i2v: { title: "Image to Video Guide", tips: ["Upload one image and describe the video you want with prompt."] },
+  t2v: {
+    title: "Text to Video Guide",
+    tips: ["To ensure better results, you prompt should be more detailed.", "If you have trouble finding inspirations, try AI Prompt optimization!"],
+  },
+  avatar: {
+    title: "Upload Guide for Talking Avatar",
+    tips: [
+      "Upload a photo or video with a clear, visible face.",
+      "Upload or record audio, or generate with Text to Speech",
+      "Describe the avatar’s actions or expressions (not the spoken script), e.g., smile, wave, nod.",
+      "Generate your talking avatar in seconds.",
+    ],
+  },
+  audio: {
+    title: "Audio Upload Guide",
+    tips: [
+      "To ensure better results, please upload audio with no background noise and contains only one speaker.",
+      "Please upload audio of the same length as the video or longer.",
+    ],
+  },
+  v2v: { title: "Video Upload Guide", tips: ["Your video should have a clear subject.", "The subject should not be too close or too far away from the camera."] },
+  tts: {
+    title: "Text to Speech Guide",
+    tips: [
+      "Pick a voice and upload your script to generate speech.",
+      "Highlight text to change the emotional tone of any segment (not supported for custom voices).",
+      "Insert tags like [happy] to set emotions. Use [ ] to end  or reset.",
+    ],
+  },
+  "frames-start": { title: "Upload Guide for Frames to Video", tips: FRAMES_TIPS },
+  "frames-end": { title: "Upload Guide for Frames to Video", tips: FRAMES_TIPS },
+  "multi-frame": {
+    title: "Multi-Frame Mode Guide",
+    tips: [
+      "Upload 2 to 8 keyframe images to create a seamless, one-shot visual effect.",
+      "Freely set the per-frame duration (1–8s) to control rhythm and better match story beats.",
+      "Add camera-movement prompts to ensure smooth, natural transitions and visual coherence.",
+      "Ideal for diverse scenarios like product showcases, spatial walkthroughs, storytelling, and anime dance. Perfect for achieving a seamless \"one-shot\" effect with cinematic transitions and consistent pacing.",
+    ],
+    excluded: ["Multi-Frame Mode is not available for Seedance."],
+  },
+};
+const tutorialImage = (k: TutorialKey) => withBase(`/visual/creation-panel/tutorial-${k}.jpg`);
+
+/** 面板里每个 Tutorial 入口（「面板 id/位置」）打开哪一份教程；Figma 没有设计的入口（Omni Reference、Character to Video、Text to Image）不打开 */
+const TUTORIAL_OF: Record<string, TutorialKey> = {
+  "image-to-video/upload": "i2v",
+  "i2v-seedance/upload": "i2v",
+  "frames-to-video/frame-0": "frames-start",
+  "frames-to-video/frame-1": "frames-end",
+  "frames-to-video/multi-frame": "multi-frame",
+  "multi-frame/multi-frame": "multi-frame",
+  "video-to-video/upload": "v2v",
+  "talking-avatar/upload-0": "avatar",
+  "talking-avatar/upload-1": "audio",
+  "text-to-video/prompt": "t2v",
+  "text-to-speech/prompt": "tts",
+};
+/** 按入口位置拿到「打开教程」的回调；没有对应教程时返回 undefined */
+type TutorialOpener = (slot: string) => (() => void) | undefined;
+
 /* ── render ───────────────────────────────────────────────────────────── */
 
 function NewTag() {
@@ -414,7 +492,7 @@ function NewTag() {
   );
 }
 
-function renderUpload(u: UploadSpec, state: State, index = 1) {
+function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: () => void) {
   return (
     <Upload
       media={u.media}
@@ -424,20 +502,28 @@ function renderUpload(u: UploadSpec, state: State, index = 1) {
       index={index}
       defaultFiles={state === "filled" ? u.filled : undefined}
       onAssetsPress={u.assets ? noop : undefined}
-      onTutorialPress={u.tutorial ? noop : undefined}
+      onTutorialPress={u.tutorial ? (onTutorial ?? noop) : undefined}
       onEdit={state === "filled" ? noop : undefined}
       onAddToAssets={state === "filled" ? noop : undefined}
     />
   );
 }
 
-function MultiFrameRow({ on }: { on: boolean }) {
+function MultiFrameRow({ on, onHelp }: { on: boolean; onHelp?: () => void }) {
   return (
     <CreationPanelItem
       appearance="attached"
       icon={<MoreFramesLineIcon />}
       title="Multi-Frame Mode"
-      titleIcon={<HelpFillIcon />}
+      titleIcon={
+        onHelp ? (
+          <AriaButton aria-label="Multi-Frame Mode guide" onPress={onHelp} className="flex cursor-pointer rounded-full outline-none data-[focus-visible]:focus-ring">
+            <HelpFillIcon size={14} />
+          </AriaButton>
+        ) : (
+          <HelpFillIcon />
+        )
+      }
       endContent={<Switch size="sm" aria-label="Multi-Frame Mode" defaultSelected={on} />}
     />
   );
@@ -471,7 +557,7 @@ function ModelSelect({ initial, list }: { initial: Model; list: ModelOption[] })
   );
 }
 
-function renderBlock(b: Block, state: State, key: number): ReactNode {
+function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpener): ReactNode {
   switch (b.kind) {
     case "model": {
       const m: Model = MODELS[b.model];
@@ -491,13 +577,13 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
       return <ModelSelect key={key} initial={m} list={MODEL_LISTS[listKey]} />;
     }
     case "upload":
-      return <div key={key}>{renderUpload(b.upload, state)}</div>;
+      return <div key={key}>{renderUpload(b.upload, state, undefined, tutorial?.("upload"))}</div>;
     case "uploadRow":
       return (
         <div key={key} className="flex w-full gap-2">
           {b.uploads.map((u, i) => (
             <div key={i} className="min-w-0 flex-1">
-              {renderUpload(u, state)}
+              {renderUpload(u, state, undefined, tutorial?.(`upload-${i}`))}
             </div>
           ))}
         </div>
@@ -516,7 +602,7 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
             <CreationPanelGroup.Row>
               {b.uploads!.map((u, i) => (
                 <div key={i} className="min-w-0 flex-1">
-                  {renderUpload(u, state)}
+                  {renderUpload(u, state, undefined, tutorial?.(`frame-${i}`))}
                 </div>
               ))}
               {filled ? (
@@ -528,7 +614,7 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
               ) : null}
             </CreationPanelGroup.Row>
           )}
-          <MultiFrameRow on={!!b.multi} />
+          <MultiFrameRow on={!!b.multi} onHelp={tutorial?.("multi-frame")} />
         </CreationPanelGroup>
       );
     }
@@ -542,7 +628,13 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
           placeholder={b.placeholder}
           defaultValue={filled ? b.filledValue : undefined}
           maxLength={b.maxLength}
-          headerEnd={b.tutorial ? <TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction> : undefined}
+          headerEnd={
+            b.tutorial ? (
+              <TextAreaAction icon={<HelpFillIcon />} onPress={tutorial?.("prompt") ?? noop}>
+                Tutorial
+              </TextAreaAction>
+            ) : undefined
+          }
           footer={
             b.optimize ? (
               <Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>
@@ -685,59 +777,85 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
   const spec = PANELS.find((p) => p.id === currentId) ?? PANELS[0]!;
   // 只有初始那一种功能沿用传入的 state；切换到别的功能时显示它的默认状态
   const filled = state === "filled" && currentId === id && Boolean(spec.hasFilled);
+  // 点 Tutorial 打开教程弹窗；关闭时保留内容，等退场动画播完
+  const [tutorial, setTutorial] = useState<TutorialKey | null>(null);
+  const [tutorialOpen, setTutorialOpen] = useState(false);
+  const openTutorial: TutorialOpener = (slot) => {
+    const key = TUTORIAL_OF[`${spec.id}/${slot}`];
+    return key
+      ? () => {
+          setTutorial(key);
+          setTutorialOpen(true);
+        }
+      : undefined;
+  };
+  const guide = tutorial ? TUTORIALS[tutorial] : null;
   const fnId = FUNCTION_OF[spec.id] ?? spec.id;
   const functions = IMAGE_FUNCTIONS.some((f) => f.id === fnId) ? IMAGE_FUNCTIONS : VIDEO_FUNCTIONS;
   return (
-    <CreationPanel
-      className={className}
-      header={
-        <Dropdown>
-          <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
-          <CreationFunctionMenu
-            aria-label="Functions"
-            selectionMode="single"
-            selectedKeys={[fnId]}
-            onAction={(key) => {
-              const next = String(key);
-              if (next !== fnId && PANELS.some((p) => p.id === next)) setCurrentId(next);
-            }}
-          >
-            {functions.map((f) => (
-              <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
-                {f.label}
-              </CreationFunctionItem>
-            ))}
-          </CreationFunctionMenu>
-        </Dropdown>
-      }
-      footer={
-        <>
-          {spec.params ? (
-            <>
-              <Popover>
-                <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
-                  <AdjustLineIcon />
-                </Button>
-                <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
-                  <TogglesContent />
-                </CreationSettingsPopover>
-              </Popover>
-              <Popover>
-                <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} />
-                <CreationSettingsPopover aria-label="Generation settings">
-                  <ParamsContent params={spec.params} />
-                </CreationSettingsPopover>
-              </Popover>
-            </>
-          ) : null}
-          <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
-            Generate
-          </Button>
-        </>
-      }
-    >
-      {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i))}
-    </CreationPanel>
+    <>
+      <CreationPanel
+        className={className}
+        header={
+          <Dropdown>
+            <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
+            <CreationFunctionMenu
+              aria-label="Functions"
+              selectionMode="single"
+              selectedKeys={[fnId]}
+              onAction={(key) => {
+                const next = String(key);
+                if (next !== fnId && PANELS.some((p) => p.id === next)) setCurrentId(next);
+              }}
+            >
+              {functions.map((f) => (
+                <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
+                  {f.label}
+                </CreationFunctionItem>
+              ))}
+            </CreationFunctionMenu>
+          </Dropdown>
+        }
+        footer={
+          <>
+            {spec.params ? (
+              <>
+                <Popover>
+                  <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+                    <AdjustLineIcon />
+                  </Button>
+                  <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+                    <TogglesContent />
+                  </CreationSettingsPopover>
+                </Popover>
+                <Popover>
+                  <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} />
+                  <CreationSettingsPopover aria-label="Generation settings">
+                    <ParamsContent params={spec.params} />
+                  </CreationSettingsPopover>
+                </Popover>
+              </>
+            ) : null}
+            <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
+              Generate
+            </Button>
+          </>
+        }
+      >
+        {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i, openTutorial))}
+      </CreationPanel>
+      <Modal type="tutorial" isOpen={tutorialOpen} onOpenChange={setTutorialOpen}>
+        {guide && tutorial ? (
+          <>
+            <ModalHeader title={guide.title} />
+            <ModalBody>
+              <ModalImage src={tutorialImage(tutorial)} alt="" />
+              <ModalChecklist items={guide.tips} excludedItems={guide.excluded} />
+            </ModalBody>
+          </>
+        ) : null}
+      </Modal>
+    </>
   );
 }
 

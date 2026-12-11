@@ -32,6 +32,7 @@ export const modalMeta: ComponentMeta = {
     { name: "ModalFooter.children", type: "ReactNode", description: "底部按钮（自动平分宽度）", figmaProp: "footer" },
     { name: "ModalImage.src / alt", type: "string", description: "tutorial 配图（16:9、radius/md）", figmaProp: "image" },
     { name: "ModalChecklist.items", type: "ReactNode[]", description: "tutorial 要点列表（CheckCircleFill + Body/14-400）", figmaProp: "textArea" },
+    { name: "ModalChecklist.excludedItems", type: "ReactNode[]", description: "不支持 / 不要这样做的条目，排在最后（CloseCircleFill），如「Multi-Frame Mode is not available for Seedance.」" },
   ],
   examples: [
     {
