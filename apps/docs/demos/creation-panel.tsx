@@ -48,6 +48,12 @@ import {
   CreationPanelItem,
   CreationPanelParams,
   CreationPanelTip,
+  CreationFunctionItem,
+  CreationFunctionMenu,
+  CreationSettingsPopover,
+  CreationSettingsSection,
+  Dropdown,
+  Popover,
   SelectionGroup,
   Shot,
   Switch,
@@ -61,7 +67,7 @@ import {
 import type { ReactNode } from "react";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
-import { partsExamples } from "./creation-panel-parts";
+import { IMAGE_FUNCTIONS, partsExamples, RATIOS, TogglesContent, VIDEO_FUNCTIONS } from "./creation-panel-parts";
 import type { ComponentDocs } from "./types";
 
 const IMG = withBase("/visual/upload-sample-image.jpg");
@@ -575,22 +581,77 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
   }
 }
 
-/** 按 spec 渲染一种生成功能的面板（文档示例与视觉比对共用）。 */
+/** 示例里每种功能对应功能菜单的哪一项（Omni Reference 不在菜单设计里） */
+const FUNCTION_OF: Record<string, string> = { "i2v-seedance": "image-to-video", "multi-frame": "frames-to-video", "tts-multi": "text-to-speech" };
+
+/** 参数浮层内容：按参数摘要里有的项生成分组（Figma 生成页 3.2.3：Ratio + Duration） */
+function ParamsContent({ params }: { params: Param[] }) {
+  const kinds = new Set(params.map(([k]) => k));
+  const duration = params.find(([k]) => k === "duration")?.[1];
+  const durations = duration === "30s" ? ["5s", "10s", "15s", "30s"] : duration === "3s" ? ["3s", "5s", "10s"] : ["5s", "10s"];
+  return (
+    <>
+      {kinds.has("auto") ? (
+        <CreationSettingsSection label="Ratio">
+          <SelectionGroup type="selectableCard" aria-label="Ratio" defaultValue="auto" options={RATIOS} />
+        </CreationSettingsSection>
+      ) : null}
+      {duration ? (
+        <CreationSettingsSection label="Duration">
+          <SelectionGroup type="selectableCard" aria-label="Duration" defaultValue={duration} options={durations.map((d) => ({ id: d, label: d }))} />
+        </CreationSettingsSection>
+      ) : null}
+      {kinds.has("k4") ? (
+        <CreationSettingsSection label="Resolution">
+          <SelectionGroup type="selectableCard" aria-label="Resolution" defaultValue="4K" options={["1K", "2K", "4K"].map((d) => ({ id: d, label: d }))} />
+        </CreationSettingsSection>
+      ) : null}
+    </>
+  );
+}
+
+/**
+ * 按 spec 渲染一种生成功能的面板（文档示例与视觉比对共用）。
+ * 交互与 Figma 生成页（3009:106337）一致：点顶部按钮打开功能菜单；点设置按钮 / 参数摘要从底部操作栏向上弹出浮层。
+ */
 export function CreationPanelPreset({ id, state = "default", className = "h-[852px] w-[460px]" }: { id: string; state?: State; className?: string }) {
   const spec = PANELS.find((p) => p.id === id) ?? PANELS[0]!;
   const filled = state === "filled";
+  const fnId = FUNCTION_OF[spec.id] ?? spec.id;
+  const functions = IMAGE_FUNCTIONS.some((f) => f.id === fnId) ? IMAGE_FUNCTIONS : VIDEO_FUNCTIONS;
   return (
     <CreationPanel
       className={className}
-      header={<CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>}
+      header={
+        <Dropdown>
+          <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
+          <CreationFunctionMenu aria-label="Functions" selectionMode="single" selectedKeys={[fnId]}>
+            {functions.map((f) => (
+              <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
+                {f.label}
+              </CreationFunctionItem>
+            ))}
+          </CreationFunctionMenu>
+        </Dropdown>
+      }
       footer={
         <>
           {spec.params ? (
             <>
-              <Button variant="secondary" size="lg" isIconOnly aria-label="Settings">
-                <AdjustLineIcon />
-              </Button>
-              <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} onPress={noop} />
+              <Popover>
+                <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+                  <AdjustLineIcon />
+                </Button>
+                <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+                  <TogglesContent />
+                </CreationSettingsPopover>
+              </Popover>
+              <Popover>
+                <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} />
+                <CreationSettingsPopover aria-label="Generation settings">
+                  <ParamsContent params={spec.params} />
+                </CreationSettingsPopover>
+              </Popover>
             </>
           ) : null}
           <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
@@ -686,13 +747,25 @@ export function panelCode(id: string) {
   const spec = PANELS.find((p) => p.id === id) ?? PANELS[0]!;
   const footer = spec.params
     ? `<>
-      <Button variant="secondary" size="lg" isIconOnly aria-label="Settings" onPress={openSettings}>
-        <AdjustLineIcon />
-      </Button>
-      <CreationPanelParams
-        items={[${spec.params.map(([icon, label]) => `{ icon: ${PARAM_ICONS[icon].code}, label: "${label}" }`).join(", ")}]}
-        onPress={openSettings}
-      />
+      {/* 设置按钮 → 开关浮层；参数摘要 → 参数浮层。两者都从底部操作栏向上弹出，自动与面板对齐 */}
+      <Popover>
+        <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+          <AdjustLineIcon />
+        </Button>
+        <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+          <CreationSettingsToggle title="No Watermark" isSelected={noWatermark} onChange={setNoWatermark} />
+          {/* … */}
+        </CreationSettingsPopover>
+      </Popover>
+      <Popover>
+        <CreationPanelParams items={[${spec.params.map(([icon, label]) => `{ icon: ${PARAM_ICONS[icon].code}, label: "${label}" }`).join(", ")}]} />
+        <CreationSettingsPopover aria-label="Generation settings">
+          <CreationSettingsSection label="Ratio">
+            <SelectionGroup type="selectableCard" aria-label="Ratio" value={ratio} onChange={setRatio} options={ratioOptions} />
+          </CreationSettingsSection>
+          {/* … */}
+        </CreationSettingsPopover>
+      </Popover>
       <Button variant="primary" size="lg" className="flex-1" isDisabled={!canGenerate}>
         Generate
       </Button>
@@ -702,7 +775,16 @@ export function panelCode(id: string) {
     </Button>`;
   return `<CreationPanel
   className="h-full w-[460px]"
-  header={<CreationPanelHeader icon={${spec.header.iconCode}}>${spec.header.title}</CreationPanelHeader>}
+  header={
+    <Dropdown>
+      <CreationPanelHeader icon={${spec.header.iconCode}}>${spec.header.title}</CreationPanelHeader>
+      <CreationFunctionMenu aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={switchFunction}>
+        {functions.map((f) => (
+          <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>{f.label}</CreationFunctionItem>
+        ))}
+      </CreationFunctionMenu>
+    </Dropdown>
+  }
   footer={
     ${footer}
   }

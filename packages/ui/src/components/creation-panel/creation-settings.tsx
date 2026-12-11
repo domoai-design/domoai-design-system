@@ -2,11 +2,12 @@
 
 import { CheckSmallLineIcon, InfoCircleLineIcon } from "@domoai/icons";
 import { Popover as HeroPopover } from "@heroui/react";
-import type { ComponentProps, ReactNode } from "react";
+import { useContext, type ComponentProps, type ReactNode } from "react";
 import { ColorSwatch, ColorSwatchPicker as AriaColorSwatchPicker, ColorSwatchPickerItem, type ColorSwatchPickerProps as AriaColorSwatchPickerProps } from "react-aria-components";
 import { cn, tv } from "../../lib/cn.ts";
 import { Switch } from "../switch/switch.tsx";
 import { Tooltip, TooltipTrigger } from "../tooltip/tooltip.tsx";
+import { CreationPanelContext } from "./creation-panel.tsx";
 
 /**
  * 生成参数设置 — Figma：BusinessComponents / CreationPanel 区块（Web）
@@ -30,7 +31,11 @@ export const creationSettingsPanelStyles = tv({
 });
 
 export interface CreationSettingsPopoverProps extends Omit<HeroContentProps, "children" | "className"> {
-  /** md = 参数面板（默认，444 宽）；sm = 开关面板（260 宽）。 */
+  /**
+   * md = 参数面板（默认）；sm = 开关面板（宽 260，用 className 设定）。
+   * 放在 CreationPanel 的 footer 里时自动以底部操作栏为锚点（Figma 生成页 3.2.3 / 3.2.4）：
+   * md 宽度 = 面板宽度 − 16、居中；sm 左边与面板对齐；底边距按钮顶部 4px。不在面板里时以触发按钮定位（placement）。
+   */
   size?: "md" | "sm";
   /** 读屏名称，如 "Video settings"。 */
   "aria-label": string;
@@ -51,9 +56,20 @@ export interface CreationSettingsPopoverProps extends Omit<HeroContentProps, "ch
  * </Popover>
  */
 export function CreationSettingsPopover({ size = "md", children, className, "aria-label": ariaLabel, placement = "top start", ...rest }: CreationSettingsPopoverProps) {
+  const panel = useContext(CreationPanelContext);
+  // 在面板里：锚点 = 底部操作栏（上沿比按钮高 8px，所以 offset -4 = 浮层底边距按钮 4px）
+  const anchored = panel != null;
   return (
-    <HeroPopover.Content {...rest} placement={placement} className="domo-settings-popover">
-      <HeroPopover.Dialog aria-label={ariaLabel} className={creationSettingsPanelStyles({ size, className })}>
+    <HeroPopover.Content
+      {...rest}
+      {...(anchored ? { triggerRef: panel!.footerRef, offset: -4, placement: size === "md" ? "top" : "top start" } : { placement })}
+      className="domo-settings-popover"
+    >
+      <HeroPopover.Dialog
+        aria-label={ariaLabel}
+        className={creationSettingsPanelStyles({ size, className })}
+        style={anchored && size === "md" ? { width: "calc(var(--trigger-width) - 16px)" } : undefined}
+      >
         {children}
       </HeroPopover.Dialog>
     </HeroPopover.Content>

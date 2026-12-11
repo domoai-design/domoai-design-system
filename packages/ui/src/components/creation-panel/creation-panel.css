@@ -49,7 +49,7 @@
   }
   /* Web：与下拉菜单同款浮层（surface、border-secondary、radius xl、shadow/200） */
   .dropdown__popover.domo-function-menu--grid {
-    width: 460px;
+    width: var(--trigger-width, 460px); /* 与面板顶部按钮同宽 */
     border-radius: var(--radius-xl);
     background-color: var(--surface);
     box-shadow:

@@ -107,8 +107,9 @@
     resize: none;
     color: var(--foreground);
     @apply typo-body-14-400;
+    /* 占位文字 foreground/muted（白 40%，Figma 2026-12-11 调整；对比度 3.6:1，低于 AA 4.5:1，按设计决定保留） */
     &::placeholder {
-      color: var(--foreground-tertiary);
+      color: var(--foreground-muted);
     }
     @media (hover: hover) {
       &:hover:not(:focus):not(:focus-visible),

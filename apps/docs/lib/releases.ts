@@ -30,6 +30,18 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.1.1",
+    date: "2026-12-11",
+    highlights: ["TextArea 占位文字按 Figma 改为 foreground/muted；创作面板浮层位置与生成页设计稿一致"],
+    changes: {
+      changed: ["TextArea 占位文字颜色 foreground/tertiary → foreground/muted（白 40%，Figma 调整）"],
+      fixed: [
+        "CreationFunctionMenu：在面板顶部按钮下方 4px、与按钮同宽，打开时按钮箭头朝上；移动端菜单与底部输入条左对齐",
+        "CreationSettingsPopover：在 CreationPanel 里自动以底部操作栏为锚点（参数浮层宽 = 面板宽 − 16 居中，开关浮层与面板左对齐，底边距按钮 4px）",
+      ],
+    },
+  },
+  {
     version: "3.1.0",
     date: "2026-12-11",
     highlights: [

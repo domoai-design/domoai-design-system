@@ -15,6 +15,7 @@ export const creationPanelMeta: ComponentMeta = {
       "底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className=\"flex-1\"）；没有参数的功能只放 Generate。",
       "提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。",
       "功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant=\"list\"` + `<CreationFunctionSection>` 分组。",
+      "浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。",
       "参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type=\"selectableCard\">`（选项多时传 `columns`）；开关面板用 `size=\"sm\"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。",
     ],
     dont: [

@@ -38,6 +38,6 @@ export const fixture: Fixture = {
   baseline: "textarea.png",
   width: 930,
   height: 770,
-  background: "transparent",
+  background: "rgb(18 18 18)", // Figma 组件集画框底色（2026-12 起组件集加了底色）
   cells,
 };

@@ -29,7 +29,7 @@ export const semanticTokens: AliasToken[] = [
   { css: "--foreground", figma: "foreground/default", ref: "color/white", description: "主文本 / 主图标色" },
   { css: "--foreground-secondary", figma: "foreground/secondary", ref: "color/alpha/white/80", description: "弱文本 / 次级内容" },
   { css: "--foreground-tertiary", figma: "foreground/tertiary", ref: "color/alpha/white/60", description: "极弱文本 / 不显眼内容" },
-  { css: "--foreground-muted", figma: "foreground/muted", ref: "color/alpha/white/40", description: "禁用文本 / 禁用图标（对比度 3.6:1，不要用于正常文字；正常的弱文字用 foreground-tertiary）" },
+  { css: "--foreground-muted", figma: "foreground/muted", ref: "color/alpha/white/40", description: "禁用文本 / 禁用图标、多行输入框（TextArea）的占位文字（对比度 3.6:1，不要用于正常文字；正常的弱文字用 foreground-tertiary）" },
   { css: "--foreground-inverse", figma: "foreground/inverse", ref: "color/black", description: FG_INVERSE_DESC },
 
   // ── Border ─────────────────────────────────────────────────

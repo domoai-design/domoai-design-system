@@ -109,7 +109,7 @@ function MobileFunctionSwitcher() {
         functionButton={
           <Dropdown>
             <CreationChatBoxFunctionButton icon={fn.icon} label={fn.label} />
-            <CreationFunctionMenu variant="list" placement="top start" aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={(k) => setCurrent(String(k))}>
+            <CreationFunctionMenu variant="list" aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={(k) => setCurrent(String(k))}>
               <CreationFunctionSection title="AI Video">
                 {VIDEO_FUNCTIONS.map((f) => (
                   <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
@@ -134,7 +134,7 @@ function MobileFunctionSwitcher() {
 
 /* ── 参数 / 开关 ──────────────────────────────────────────────────────── */
 
-const RATIOS = [
+export const RATIOS = [
   { id: "auto", label: "Auto", icon: <RadioAutoLineIcon /> },
   { id: "3:4", label: "3:4", icon: <Ratio3x4LineIcon /> },
   { id: "4:3", label: "4:3", icon: <Ratio4x3LineIcon /> },
@@ -248,19 +248,22 @@ export function FunctionMenuStatic({ group }: { group: "video" | "image" | "mobi
       </Dropdown>
     );
   const list = group === "video" ? VIDEO_FUNCTIONS : IMAGE_FUNCTIONS;
+  // 菜单与触发按钮同宽：用 460 宽的面板顶部按钮（透明）作为触发器，与产品里一致
   return (
-    <Dropdown isOpen>
-      <Button variant="secondary" className="opacity-0">
-        Trigger
-      </Button>
-      <CreationFunctionMenu aria-label="Functions" selectionMode="single" selectedKeys={[list[0]!.id]}>
-        {list.map((f) => (
-          <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
-            {f.label}
-          </CreationFunctionItem>
-        ))}
-      </CreationFunctionMenu>
-    </Dropdown>
+    <div className="w-[460px]">
+      <Dropdown isOpen>
+        <CreationPanelHeader icon={list[0]!.icon} className="opacity-0">
+          {list[0]!.label}
+        </CreationPanelHeader>
+        <CreationFunctionMenu aria-label="Functions" selectionMode="single" selectedKeys={[list[0]!.id]}>
+          {list.map((f) => (
+            <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
+              {f.label}
+            </CreationFunctionItem>
+          ))}
+        </CreationFunctionMenu>
+      </Dropdown>
+    </div>
   );
 }
 
@@ -311,7 +314,7 @@ export const partsExamples: Example[] = [
   functionButton={
     <Dropdown>
       <CreationChatBoxFunctionButton icon={<ImageToVideoLineIcon />} label="Image to Video" />
-      <CreationFunctionMenu variant="list" placement="top start" aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={…}>
+      <CreationFunctionMenu variant="list" aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={…}>
         <CreationFunctionSection title="AI Video">
           <CreationFunctionItem id="image-to-video" icon={<ImageToVideoLineIcon />}>Image to Video</CreationFunctionItem>
           {/* … */}

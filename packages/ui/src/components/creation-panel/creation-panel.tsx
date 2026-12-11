@@ -1,7 +1,7 @@
 "use client";
 
 import { DownSmallLineIcon, ResetLineIcon, RightSmallLineIcon, TipsFillIcon } from "@domoai/icons";
-import { Fragment, type ReactNode } from "react";
+import { createContext, Fragment, useRef, type ReactNode, type RefObject } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
 
@@ -51,16 +51,29 @@ export interface CreationPanelProps {
  *   <TextArea title="Prompt" height="fill" />
  * </CreationPanel>
  */
+/**
+ * 面板内部共享的定位信息：底部操作栏（ButtonArea）。
+ * CreationSettingsPopover 在面板里时以它为锚点（Figma 生成页 3.2.3 / 3.2.4：浮层贴着操作栏向上弹出，与面板边缘对齐）。
+ */
+export const CreationPanelContext = createContext<{ footerRef: RefObject<HTMLDivElement | null> } | null>(null);
+
 export function CreationPanel({ header, children, footer, className }: CreationPanelProps) {
   const s = creationPanelStyles();
+  const footerRef = useRef<HTMLDivElement>(null);
   return (
-    <section className={s.base({ className })}>
-      {header}
-      <div className={s.card()}>
-        <div className={s.content()}>{children}</div>
-        {footer != null ? <div className={s.footer()}>{footer}</div> : null}
-      </div>
-    </section>
+    <CreationPanelContext.Provider value={{ footerRef }}>
+      <section className={s.base({ className })}>
+        {header}
+        <div className={s.card()}>
+          <div className={s.content()}>{children}</div>
+          {footer != null ? (
+            <div ref={footerRef} className={s.footer()}>
+              {footer}
+            </div>
+          ) : null}
+        </div>
+      </section>
+    </CreationPanelContext.Provider>
   );
 }
 
@@ -76,14 +89,14 @@ export interface CreationPanelHeaderProps extends Omit<AriaButtonProps, "classNa
 
 /**
  * 面板顶部的功能切换按钮：52px 高、radius 3xl、surface 底 + border-secondary 描边，右侧 DownSmallLine。
- * 放进 <Dropdown> 作为触发器，菜单里列出全部生成功能。
+ * 放进 <Dropdown> 作为触发器，菜单里列出全部生成功能；菜单打开时箭头朝上（Figma 生成页 3.2.1）。
  */
 export function CreationPanelHeader({ icon, children, className, ...rest }: CreationPanelHeaderProps) {
   return (
     <AriaButton
       {...rest}
       className={cn(
-        "flex h-[52px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-3xl border border-border-secondary bg-surface px-4 text-foreground outline-none data-[focus-visible]:focus-ring [&_svg]:shrink-0",
+        "group flex h-[52px] w-full shrink-0 cursor-pointer items-center justify-center gap-2 rounded-3xl border border-border-secondary bg-surface px-4 text-foreground outline-none data-[focus-visible]:focus-ring [&_svg]:shrink-0",
         className,
       )}
     >
@@ -91,7 +104,7 @@ export function CreationPanelHeader({ icon, children, className, ...rest }: Crea
         {icon ? <span className="flex size-[22px] items-center justify-center [&>svg]:size-full">{icon}</span> : null}
         <span className="typo-body-16-700 whitespace-nowrap">{children}</span>
       </span>
-      <DownSmallLineIcon size={18} />
+      <DownSmallLineIcon size={18} className="transition-transform duration-150 group-aria-expanded:rotate-180" />
     </AriaButton>
   );
 }

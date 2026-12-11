@@ -23,9 +23,16 @@ export type CreationFunctionMenuVariant = "grid" | "list";
 export interface CreationFunctionMenuProps<T extends object> extends Omit<HeroMenuProps<T>, "className"> {
   /** grid = Web 功能卡片（默认）；list = 移动端分组列表（配合 <CreationFunctionSection>）。 */
   variant?: CreationFunctionMenuVariant;
-  /** 浮层位置，默认 bottom（Web 面板顶部按钮下方居中）。 */
+  /**
+   * 浮层位置。grid 默认 bottom：面板顶部按钮正下方、与按钮同宽、间距 4（Figma 生成页 3.2.1）；
+   * list 默认 top start：底部输入条上方，左边与输入条对齐、距功能按钮 8（Figma Mobile 区块）。
+   */
   placement?: HeroPopoverProps["placement"];
-  /** 仅用于布局。宽度：grid 460（与面板同宽），list 359。 */
+  /** 与触发按钮的距离。grid 默认 4，list 默认 8。 */
+  offset?: number;
+  /** 水平偏移。list 默认 -8（从功能按钮左移到输入条左边）。 */
+  crossOffset?: number;
+  /** 仅用于布局。宽度：grid 跟随触发按钮（面板宽，默认 460），list 359。 */
   className?: string;
 }
 
@@ -40,9 +47,15 @@ export interface CreationFunctionMenuProps<T extends object> extends Omit<HeroMe
  *   </CreationFunctionMenu>
  * </Dropdown>
  */
-export function CreationFunctionMenu<T extends object>({ variant = "grid", placement = "bottom", className, ...rest }: CreationFunctionMenuProps<T>) {
+export function CreationFunctionMenu<T extends object>({ variant = "grid", placement, offset, crossOffset, className, ...rest }: CreationFunctionMenuProps<T>) {
+  const grid = variant === "grid";
   return (
-    <HeroDropdown.Popover placement={placement} className={cn("domo-function-menu", `domo-function-menu--${variant}`, className)}>
+    <HeroDropdown.Popover
+      placement={placement ?? (grid ? "bottom" : "top start")}
+      offset={offset ?? (grid ? 4 : 8)}
+      crossOffset={crossOffset ?? (grid ? 0 : -8)}
+      className={cn("domo-function-menu", `domo-function-menu--${variant}`, className)}
+    >
       <HeroDropdown.Menu {...rest} className="domo-function-menu__menu" />
     </HeroDropdown.Popover>
   );
