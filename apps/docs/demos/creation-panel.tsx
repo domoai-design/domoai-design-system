@@ -66,7 +66,7 @@ import {
   type UploadFile,
   type UploadMediaKind,
 } from "@domoai/ui";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
 import { IMAGE_FUNCTIONS, partsExamples, RATIOS, TogglesContent, VIDEO_FUNCTIONS } from "./creation-panel-parts";
@@ -113,7 +113,13 @@ type ModelKey = keyof typeof MODELS;
 /** 模型行点开后的模型列表（Figma Web UI A018 / A047；最大高度 355，超出滚动） */
 const SEEDANCE = <BytedanceIcon size={22} />;
 const DOMO = <DomoAILogo variant="icon" height={28} alt="" />;
-const MODEL_LISTS: Record<"video" | "upscale", { title: string; description: string; isNew?: boolean; thumb: ReactNode }[]> = {
+interface ModelOption {
+  title: string;
+  description: string;
+  isNew?: boolean;
+  thumb: ReactNode;
+}
+const MODEL_LISTS: Record<"video" | "upscale", ModelOption[]> = {
   video: [
     { title: "Seedance 2.0 Fast", description: "Quicker generation with audio & cinematic shots", isNew: true, thumb: SEEDANCE },
     { title: "Seedance 2.0", description: "1080p cinematic video with audio & multi-shot support", isNew: true, thumb: SEEDANCE },
@@ -437,6 +443,34 @@ function MultiFrameRow({ on }: { on: boolean }) {
   );
 }
 
+/** 模型行 + 模型列表：选中的模型同步到行上（标题、描述、Logo、NEW） */
+function ModelSelect({ initial, list }: { initial: Model; list: ModelOption[] }) {
+  const items = list.some((x) => x.title === initial.title) ? list : [{ title: initial.title, description: initial.description, isNew: initial.isNew, thumb: initial.thumb as ReactNode }, ...list];
+  const [selected, setSelected] = useState(initial.title);
+  const current = items.find((x) => x.title === selected) ?? items[0]!;
+  // 行上的 Logo 比列表里大一号（Seedance 24 / 列表 22），与 MODELS 里同名模型保持一致
+  const rowThumb = Object.values(MODELS as Record<string, Model>).find((x) => x.title === current.title)?.thumb ?? (current.thumb === SEEDANCE ? <BytedanceIcon size={24} /> : current.thumb);
+  return (
+    <Dropdown>
+      <CreationPanelItem thumbnail={rowThumb} title={current.title} tag={current.isNew ? <NewTag /> : undefined} description={current.description} onPress={noop} />
+      <CreationModelMenu
+        aria-label="Model"
+        selectionMode="single"
+        disallowEmptySelection
+        selectedKeys={[selected]}
+        onSelectionChange={(k) => {
+          const next = [...k][0];
+          if (next != null) setSelected(String(next));
+        }}
+      >
+        {items.map((x) => (
+          <DropdownItem key={x.title} id={x.title} thumbnail={x.thumb} title={x.title} tag={x.isNew ? <NewTag /> : undefined} description={x.description} />
+        ))}
+      </CreationModelMenu>
+    </Dropdown>
+  );
+}
+
 function renderBlock(b: Block, state: State, key: number): ReactNode {
   switch (b.kind) {
     case "model": {
@@ -454,18 +488,7 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
       );
       const listKey = MODEL_LIST_OF[b.model];
       if (!listKey) return row;
-      const list = MODEL_LISTS[listKey];
-      const items = list.some((x) => x.title === m.title) ? list : [{ title: m.title, description: m.description, isNew: m.isNew, thumb: m.thumb as ReactNode }, ...list];
-      return (
-        <Dropdown key={key}>
-          {row}
-          <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection defaultSelectedKeys={[m.title]}>
-            {items.map((x) => (
-              <DropdownItem key={x.title} id={x.title} thumbnail={x.thumb} title={x.title} tag={x.isNew ? <NewTag /> : undefined} description={x.description} />
-            ))}
-          </CreationModelMenu>
-        </Dropdown>
-      );
+      return <ModelSelect key={key} initial={m} list={MODEL_LISTS[listKey]} />;
     }
     case "upload":
       return <div key={key}>{renderUpload(b.upload, state)}</div>;
@@ -722,7 +745,8 @@ function blockCode(b: Block): string {
       const m: Model = MODELS[b.model];
       const item = `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={() => {}}\n/>`;
       if (!MODEL_LIST_OF[b.model]) return item.replace("onPress={() => {}}", "onPress={openStyles}");
-      return `{/* 点模型行：列表在行下方 4px 弹出、与行同宽、最大高度 355 */}\n<Dropdown>\n${ind(item, 2)}\n  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(k) => setModel([...k][0])}>\n    {models.map((m) => (\n      <DropdownItem key={m.id} id={m.id} thumbnail={m.logo} title={m.name} tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined} description={m.description} />\n    ))}\n  </CreationModelMenu>\n</Dropdown>`;
+      const row = `{/* 行上显示当前选中的模型：current = models.find((m) => m.id === model) */}\n<CreationPanelItem\n  thumbnail={current.logo}\n  title={current.name}\n  tag={current.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined}\n  description={current.description}\n  onPress={() => {}}\n/>`;
+      return `{/* 点模型行：列表在行下方 4px 弹出、与行同宽、最大高度 355 */}\n<Dropdown>\n${ind(row, 2)}\n  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(k) => setModel([...k][0])}>\n    {models.map((m) => (\n      <DropdownItem key={m.id} id={m.id} thumbnail={m.logo} title={m.name} tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined} description={m.description} />\n    ))}\n  </CreationModelMenu>\n</Dropdown>`;
     }
     case "upload":
       return uploadCode(b.upload);
