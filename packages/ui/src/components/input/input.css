@@ -15,6 +15,10 @@
     gap: 8px; /* space/8 */
     padding-inline: 12px; /* space/12 */
     border-width: 0;
+    /* 聚焦 / 出错时描边颜色渐变（预设 fast + standard） */
+    transition:
+      outline-color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
     border-radius: var(--radius-lg);
     box-shadow: none;
     /* Figma 描边 INSIDE 1.5px */
@@ -130,6 +134,7 @@
     white-space: nowrap;
     color: var(--foreground);
     outline: none;
+    transition: color var(--duration-fast) var(--ease-standard);
     @apply typo-body-14-400;
     @media (hover: hover) {
       &[data-hovered] { color: var(--foreground-secondary); }

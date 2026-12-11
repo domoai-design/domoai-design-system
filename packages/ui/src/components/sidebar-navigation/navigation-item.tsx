@@ -13,7 +13,7 @@ import { NavigationItemContext, useSidebarNavigation } from "./sidebar-navigatio
 export const navigationItemStyles = tv({
   slots: {
     base: [
-      "domo-navigation-item relative flex h-9 shrink-0 cursor-pointer items-center rounded-full outline-none",
+      "domo-navigation-item relative flex h-9 shrink-0 cursor-pointer items-center rounded-full outline-none transition-colors",
       // 侧栏主区域可滚动，焦点环画在内侧，避免被裁切
       "data-[focus-visible]:ring-2 data-[focus-visible]:ring-focus data-[focus-visible]:ring-inset",
       "data-[disabled]:cursor-default data-[disabled]:opacity-(--disabled-opacity)",

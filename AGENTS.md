@@ -12,6 +12,7 @@
 
 - 简单变色（背景、文字、描边颜色、透明度）：CSS transition，`transition-colors` 默认就是预设 fast + standard。
 - 组件库里的进场 / 退场、位移、尺寸、布局变化、弹簧：Motion（`motion/react`），transition 传 `motionSpring("snappy" | "smooth" | "bouncy")` 或 `motionTween(时长, 曲线)`（`@domoai/tokens`）。开启「减少动态效果」时用 `useReducedMotion()` 跳过位移和缩放。
+- 例外：浮层（Popover、菜单、Tooltip、Modal、Drawer、Toast）的出现 / 消失用 CSS 动画，统一写在 `packages/ui/src/motion.css`。React Aria 等元素上的 CSS 动画播完才移除浮层，用 Motion 驱动会把退场截断。
 - 活动页 / 主视觉的编排：GSAP，`registerGsapEases(CustomEase)` 后用 `gsapEase()` / `gsapDuration()`。GSAP 只装在页面项目里，不进组件包。
 - 预设的数值与用途见 `packages/tokens/TOKENS.md`「动效」和文档站「动效」页；Figma 原型用 Custom bezier / Custom spring 填同样的数。
 

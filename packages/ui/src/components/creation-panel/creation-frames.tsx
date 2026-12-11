@@ -1,8 +1,10 @@
 "use client";
 
 import { CloseSmallLineIcon, DurationLineIcon, LeftSmallLineIcon, PlusLineIcon, PromptLineIcon, ReeditLineIcon, ResizerLineIcon, RightSmallLineIcon } from "@domoai/icons";
+import { motionSpring, motionTween } from "@domoai/tokens";
 import { Popover as HeroPopover } from "@heroui/react";
-import { useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from "react";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { Children, isValidElement, useLayoutEffect, useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from "react";
 import {
   Button as AriaButton,
   Group,
@@ -25,11 +27,36 @@ import { Button } from "../button/button.tsx";
 
 /* ── 帧轨道 ───────────────────────────────────────────────────────────── */
 
-/** 帧轨道（Figma MoreFramesPannel）：160 宽、surface 底、内描边 border-secondary、radius 2xl、padding 8、shadow/200，帧间距 8，超出滚动。 */
+// 加帧：淡入 + 从 0.9 放大（smooth 弹簧）；删帧：fast + exit 淡出，后面的帧用同一弹簧补位
+const FRAME_ENTER = motionSpring("smooth");
+const FRAME_EXIT = motionTween("fast", "exit");
+
+/**
+ * 帧轨道（Figma MoreFramesPannel）：160 宽、surface 底、内描边 border-secondary、radius 2xl、padding 8、shadow/200，帧间距 8，超出滚动。
+ * 子元素按 key 识别：加帧、删帧、换顺序时有布局动画（Motion），子元素请带稳定的 key。
+ */
 export function CreationFramesRail({ children, className, "aria-label": ariaLabel = "Frames" }: { children: ReactNode; className?: string; "aria-label"?: string }) {
   return (
     <section aria-label={ariaLabel} className={cn("domo-frames-rail relative flex w-40 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface p-2 shadow-200", className)}>
-      <div className="flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">{children}</div>
+      <MotionConfig reducedMotion="user">
+        <motion.div layoutScroll className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+          <AnimatePresence initial={false} mode="popLayout">
+            {Children.toArray(children).map((child, i) => (
+              <motion.div
+                key={isValidElement(child) && child.key != null ? child.key : i}
+                layout
+                initial={{ opacity: 0, scale: 0.9 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.9, transition: FRAME_EXIT }}
+                transition={FRAME_ENTER}
+                className="w-full shrink-0"
+              >
+                {child}
+              </motion.div>
+            ))}
+          </AnimatePresence>
+        </motion.div>
+      </MotionConfig>
     </section>
   );
 }

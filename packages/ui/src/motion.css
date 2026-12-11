@@ -1,0 +1,98 @@
+/*
+ * 动效预设覆盖 HeroUI 自带的浮层动画和过渡（时长、曲线都来自 @domoai/tokens 的动效预设）。
+ * 关键帧沿用 HeroUI（淡入 + 轻微缩放 + 从触发方向位移 4px），只换时长和曲线：
+ * - 小浮层（Popover、Dropdown 菜单）：进场 normal + enter，退场 fast + exit；Tooltip 进场 fast
+ * - Modal：背景 normal 淡入；内容 slow + enter；退场 fast + exit
+ * - Drawer：滑入 slow + enter，滑出 normal + exit
+ * - Toast：进场 slow + enter，退场 normal + exit
+ * - HeroUI 内部写死的 200 / 300 / 350ms 过渡对齐到 fast / normal
+ * 浮层的进出场必须是 CSS 动画：React Aria 等元素上的 CSS 动画播完才把浮层移除，改用 Motion（JS）驱动会把退场截断。
+ * 只在系统没有开启「减少动态效果」时生效；开启时沿用 HeroUI 自带的 motion-reduce 规则（不播放动画）。
+ * 选择器的优先级与 HeroUI 对应规则相同或更高，本文件在组件样式之后引入。
+ */
+@layer components {
+  @media (prefers-reduced-motion: no-preference) {
+    /* ── 小浮层 ── */
+    :is(.popover, .dropdown__popover, .tooltip)[data-entering="true"] {
+      animation-duration: var(--duration-normal);
+      animation-timing-function: var(--ease-enter);
+    }
+    .tooltip[data-entering="true"] {
+      animation-duration: var(--duration-fast);
+    }
+    :is(.popover, .dropdown__popover, .tooltip)[data-exiting="true"],
+    :is(.popover, .dropdown__popover, .tooltip)[data-exiting="true"][data-placement] {
+      animation-duration: var(--duration-fast);
+      animation-timing-function: var(--ease-exit);
+    }
+
+    /* ── Modal ── */
+    .modal__backdrop[data-entering="true"] {
+      animation-duration: var(--duration-normal);
+      animation-timing-function: var(--ease-standard);
+    }
+    .modal__backdrop[data-exiting="true"] {
+      animation-duration: var(--duration-fast);
+      animation-timing-function: var(--ease-exit);
+    }
+    .modal__container[data-entering="true"],
+    .modal__container[data-entering="true"][data-placement] {
+      animation-duration: var(--duration-slow);
+      animation-timing-function: var(--ease-enter);
+    }
+    .modal__container[data-exiting="true"],
+    .modal__container[data-exiting="true"][data-placement] {
+      animation-duration: var(--duration-fast);
+      animation-timing-function: var(--ease-exit);
+    }
+
+    /* ── Drawer（HeroUI 用变量控制滑入滑出） ── */
+    .drawer__content {
+      --drawer-enter-duration: var(--duration-slow);
+      --drawer-enter-ease: var(--ease-enter);
+      --drawer-exit-duration: var(--duration-normal);
+      --drawer-exit-ease: var(--ease-exit);
+    }
+    .drawer__backdrop {
+      transition-duration: var(--duration-normal);
+      transition-timing-function: var(--ease-standard);
+    }
+    .drawer__backdrop[data-exiting="true"] {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-exit);
+    }
+
+    /* ── Toast（HeroUI 用变量控制进出场） ── */
+    .toast {
+      --toast-ease: var(--ease-enter);
+      --toast-enter-duration: var(--duration-slow);
+      --toast-exit-duration: var(--duration-normal);
+      --toast-opacity-duration: var(--duration-fast);
+    }
+    .toast[data-exiting="true"][data-expanded="true"]:not([data-frontmost="true"]),
+    .toast[data-exiting="true"]:not([data-expanded="true"]):not([data-frontmost="true"]) {
+      --toast-translate-duration: var(--duration-normal);
+    }
+    .toast > :not([data-slot="toast-close"]) {
+      transition-duration: var(--duration-fast);
+    }
+
+    /* ── 选择控件（HeroUI 200ms → fast） ── */
+    .checkbox__control,
+    .checkbox__control::before,
+    .radio__control,
+    .radio__indicator:empty::before {
+      transition-duration: var(--duration-fast);
+      transition-timing-function: var(--ease-standard);
+    }
+    .menu-item[data-selection-mode="multiple"] .menu-item__indicator [data-slot="menu-item-indicator--checkmark"] {
+      transition-duration: var(--duration-normal);
+    }
+
+    /* ── 表单错误提示的高度过渡（HeroUI 350ms → normal） ── */
+    :is(.field-error, .error-message) {
+      transition-duration: var(--duration-normal);
+      transition-timing-function: var(--ease-standard);
+    }
+  }
+}

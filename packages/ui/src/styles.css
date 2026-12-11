@@ -33,6 +33,9 @@
 @import "./components/top-bar-mobile/top-bar-mobile.css";
 @import "./components/creation-panel/creation-panel.css";
 
+/* 动效预设覆盖 HeroUI 自带的浮层动画和过渡（放在组件样式之后） */
+@import "./motion.css";
+
 /* 让 Tailwind 扫描组件源码中的类名 */
 @source "./";
 

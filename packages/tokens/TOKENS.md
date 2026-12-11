@@ -238,7 +238,7 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 
 ## 动效
 
-分工：简单变色（背景、文字、描边颜色、透明度）用 CSS transition，Tailwind 的 `transition-colors` 等默认就是 fast + standard；进场 / 退场、位移、尺寸、布局变化和弹簧用 Motion（`motion/react`）；活动页 / 主视觉的编排用 GSAP。Figma 原型里用 Custom bezier / Custom spring 填同样的数。
+分工：简单变色（背景、文字、描边颜色、透明度）用 CSS transition，Tailwind 的 `transition-colors` 等默认就是 fast + standard；进场 / 退场、位移、尺寸、布局变化和弹簧用 Motion（`motion/react`），浮层的出现 / 消失是例外（CSS 动画，组件库已统一）；活动页 / 主视觉的编排用 GSAP。Figma 原型里用 Custom bezier / Custom spring 填同样的数。
 
 ### 时长
 

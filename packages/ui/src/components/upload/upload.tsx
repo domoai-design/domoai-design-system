@@ -26,7 +26,7 @@ import {
   type DropZoneProps,
 } from "react-aria-components";
 import { motionSpring, motionTween } from "@domoai/tokens";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { tv } from "../../lib/cn.ts";
 import { Button } from "../button/button.tsx";
 import { MediaTile, UploadAction, uploadActionStyles } from "./upload-media.tsx";
@@ -146,7 +146,7 @@ export const uploadStyles = tv({
     index:
       "absolute left-1 top-1 flex items-center justify-center rounded-md bg-surface-inverse typo-body-14-500 text-foreground backdrop-blur-sm",
     toolbar: "absolute bottom-2 left-1/2 z-[1] flex -translate-x-1/2 items-center gap-1",
-    grid: "grid w-full grid-cols-3 gap-1.5",
+    grid: "relative grid w-full grid-cols-3 gap-1.5",
     tile: "relative flex aspect-square w-full flex-col items-center justify-center overflow-hidden rounded-xl bg-surface-inverse",
   },
   variants: {
@@ -290,6 +290,16 @@ const R2V_TILES: { key: R2vTile; rotate: number; icon: ReactNode; tone: string }
 // 原型：移入图标 → Smart Animate「Bouncy」→ 预设 bouncy 弹簧（Motion 物理弹簧，打断时保留当前速度）；
 // 移出 → 原型 ease-out 250ms → 预设 normal + standard
 const R2V_ENTER = motionSpring("bouncy");
+
+/** 多素材网格的格子：新格子淡入 + 从 0.9 放大（smooth 弹簧），删掉的 fast + exit 淡出，其余格子补位。 */
+const GRID_ITEM_MOTION = {
+  layout: true,
+  initial: { opacity: 0, scale: 0.9 },
+  animate: { opacity: 1, scale: 1 },
+  exit: { opacity: 0, scale: 0.9, transition: motionTween("fast", "exit") },
+  transition: motionSpring("smooth"),
+  className: "min-w-0",
+} as const;
 const R2V_LEAVE = motionTween("normal", "standard");
 
 function R2vIcons({ onPress, isDisabled }: { onPress: () => void; isDisabled?: boolean }) {
@@ -603,56 +613,68 @@ export function Upload({
       >
         {/* DropZone 本身不接受 onPaste；用 display: contents 的容器接住从内部按钮冒泡上来的粘贴事件 */}
         <div className="contents" onPaste={onPaste}>
-          {files.map((f) => {
-            const n = ++counters[f.type];
-            if (f.status === "uploading") {
-              return (
-                <div key={f.id} className={s.tile()}>
-                  <Spinner text={uploadingText} progress={f.progress} gapClass="gap-3" />
-                </div>
-              );
-            }
-            if (f.type === "audio") {
-              return (
-                <div key={f.id} className={`${s.tile()} px-2`}>
-                  <span className="domo-upload__chip absolute left-1 top-1">{labelFor(f, n)}</span>
-                  {f.duration != null ? (
-                    <span className="absolute right-1 top-1 flex h-[18px] items-center rounded-full bg-extended-black-hover px-1 typo-body-10-500 text-extended-black-foreground backdrop-blur-lg">
-                      {formatTime(f.duration)}
-                    </span>
-                  ) : null}
-                  <div className="w-full">
-                    <AudioPreview item={f} compact showTime={false} />
+          {/* 增删素材：新格子淡入放大、删掉的淡出，其余格子用 smooth 弹簧补位 */}
+          <MotionConfig reducedMotion="user">
+            <AnimatePresence initial={false} mode="popLayout">
+              {files.map((f) => {
+                const n = ++counters[f.type];
+                let tile: ReactNode;
+                if (f.status === "uploading") {
+                  tile = (
+                    <div className={s.tile()}>
+                      <Spinner text={uploadingText} progress={f.progress} gapClass="gap-3" />
+                    </div>
+                  );
+                } else if (f.type === "audio") {
+                  tile = (
+                    <div className={`${s.tile()} px-2`}>
+                      <span className="domo-upload__chip absolute left-1 top-1">{labelFor(f, n)}</span>
+                      {f.duration != null ? (
+                        <span className="absolute right-1 top-1 flex h-[18px] items-center rounded-full bg-extended-black-hover px-1 typo-body-10-500 text-extended-black-foreground backdrop-blur-lg">
+                          {formatTime(f.duration)}
+                        </span>
+                      ) : null}
+                      <div className="w-full">
+                        <AudioPreview item={f} compact showTime={false} />
+                      </div>
+                      {audioToolbar(f)}
+                    </div>
+                  );
+                } else {
+                  tile = (
+                    <MediaTile
+                      type={f.type}
+                      src={f.url}
+                      poster={f.poster}
+                      alt={f.name}
+                      label={labelFor(f, n)}
+                      alwaysShowActions={!desktop}
+                      onRemove={() => removeFile(f)}
+                      onEdit={onEdit ? () => onEdit(f) : undefined}
+                      className="aspect-square w-full rounded-xl"
+                    />
+                  );
+                }
+                return (
+                  <motion.div key={f.id} {...GRID_ITEM_MOTION}>
+                    {tile}
+                  </motion.div>
+                );
+              })}
+              {files.length < max ? (
+                <motion.div key="__add" {...GRID_ITEM_MOTION}>
+                  <div className={`${s.tile()} gap-3 px-2`}>
+                    {picker(ariaLabel)}
+                    <div className={s.content()}>
+                      {icon ?? <AddFileLineIcon size={36} className={s.icon()} />}
+                      <span className={s.title()}>Add Files</span>
+                    </div>
+                    {assetsButton("md")}
                   </div>
-                  {audioToolbar(f)}
-                </div>
-              );
-            }
-            return (
-              <MediaTile
-                key={f.id}
-                type={f.type}
-                src={f.url}
-                poster={f.poster}
-                alt={f.name}
-                label={labelFor(f, n)}
-                alwaysShowActions={!desktop}
-                onRemove={() => removeFile(f)}
-                onEdit={onEdit ? () => onEdit(f) : undefined}
-                className="aspect-square w-full rounded-xl"
-              />
-            );
-          })}
-          {files.length < max ? (
-            <div className={`${s.tile()} gap-3 px-2`}>
-              {picker(ariaLabel)}
-              <div className={s.content()}>
-                {icon ?? <AddFileLineIcon size={36} className={s.icon()} />}
-                <span className={s.title()}>Add Files</span>
-              </div>
-              {assetsButton("md")}
-            </div>
-          ) : null}
+                </motion.div>
+              ) : null}
+            </AnimatePresence>
+          </MotionConfig>
         </div>
       </DropZone>
     );

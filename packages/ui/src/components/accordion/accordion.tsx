@@ -19,7 +19,9 @@ export const accordionStyles = tv({
       "flex w-full cursor-pointer items-center gap-2 rounded-md py-4 text-left text-foreground typo-body-16-700 outline-none data-[focus-visible]:focus-ring",
     title: "min-w-0 flex-1",
     icon: "shrink-0 text-foreground",
-    panel: "typo-body-14-400 text-foreground-secondary",
+    // 展开 / 收起：高度过渡用 smooth 弹簧（React Aria 写入 --disclosure-panel-height，过渡结束后再隐藏面板）
+    panel:
+      "h-(--disclosure-panel-height) overflow-clip transition-[height] duration-spring-smooth ease-spring-smooth motion-reduce:transition-none typo-body-14-400 text-foreground-secondary",
     panelInner: "pb-4",
   },
 });

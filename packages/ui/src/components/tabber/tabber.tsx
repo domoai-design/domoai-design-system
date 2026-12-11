@@ -52,7 +52,7 @@ export function Tabber({ children, "aria-label": ariaLabel = "Main", className }
 export const tabberItemStyles = tv({
   slots: {
     base: [
-      "domo-tabber-item relative flex h-[38px] min-w-0 flex-1 basis-0 cursor-pointer flex-col items-center justify-center rounded-md px-4 outline-none",
+      "domo-tabber-item relative flex h-[38px] min-w-0 flex-1 basis-0 cursor-pointer flex-col items-center justify-center rounded-md px-4 outline-none transition-colors",
       "data-[focus-visible]:focus-ring data-[disabled]:cursor-default data-[disabled]:opacity-(--disabled-opacity)",
     ],
     icon: "relative flex shrink-0 items-center justify-center",
