@@ -24,7 +24,7 @@ export const textAreaMeta: ComponentMeta = {
     { name: "footerEnd", type: "ReactNode", description: "底部右侧插槽（字数统计之后，如生成面板的收起按钮），仅 default" },
     { name: "maxLength", type: "number", description: "最大字数；传入后显示「当前/最大」统计" },
     { name: "counterFormatter", type: "(length, maxLength) => ReactNode", description: "自定义字数统计文案" },
-    { name: "isResizable", type: "boolean", description: "右下角缩放手柄，拖动调整高度" },
+    { name: "isResizable", type: "boolean", description: "右下角缩放手柄，拖动调整高度（120–400；初始 height 更高时以初始值为上限）" },
     { name: "height", type: 'number | "fill"', default: "160", description: "初始高度（px）；\"fill\" 占满父容器（纵向 flex）剩余高度，如 CreationPanel 里的提示词框" },
     { name: "placeholder", type: "string", description: "占位文字" },
     { name: "isInvalid / errorMessage", type: "boolean / ReactNode", description: "错误态（Figma 未设计，沿用 Input：红色描边 + 提示）" },

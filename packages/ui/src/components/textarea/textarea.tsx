@@ -22,9 +22,10 @@ export const textAreaStyles = tv({
 
 export type TextAreaVariant = NonNullable<VariantProps<typeof textAreaStyles>["variant"]>;
 
-/** Figma 组件高度 160px；拖动缩放时不小于 MIN_HEIGHT。 */
+/** Figma 组件高度 160px；拖动缩放时在 MIN_HEIGHT–MAX_HEIGHT 之间（初始 height 更高时以初始值为上限）。 */
 const DEFAULT_HEIGHT = 160;
 const MIN_HEIGHT = 120;
+const MAX_HEIGHT = 400;
 
 export interface TextAreaProps extends Omit<TextFieldProps, "children" | "className" | "variant"> {
   /** 外观，对应 Figma `variant`：default（标题 + 输入 + 底部操作栏）/ speech（配音段落：顶部说话人选择 + 关闭，无底部栏）。 */
@@ -125,7 +126,8 @@ export function TextArea({
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
-    setHeight(Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y));
+    const max = Math.max(MAX_HEIGHT, typeof initialHeight === "number" ? initialHeight : 0);
+    setHeight(Math.min(max, Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y)));
   };
   const onResizeEnd = () => {
     drag.current = null;

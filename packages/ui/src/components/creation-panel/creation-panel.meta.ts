@@ -54,7 +54,7 @@ export const creationPanelMeta: ComponentMeta = {
     { name: "CreationFrameTransition.prompt / duration", type: "string / ReactNode", description: "两帧之间的过渡卡片：没有提示词时显示 PromptLine + 时长，有提示词时显示提示词（按卡片高度省略）+ 时长；放进 Popover 作为触发器", figmaProp: "type=prompt" },
     { name: "CreationFrameAdd", type: "AriaButtonProps", description: "末尾的「+」添加帧，放进 Dropdown 作为触发器；满 8 帧时 isDisabled", figmaProp: "type=add" },
     { name: "CreationFrame*.size", type: '"web" | "mobile"', default: '"web"', description: "web = 正方形占满轨道宽（144）、radius xl；mobile = 67 × 90、radius lg" },
-    { name: "CreationFramePromptPopover", type: "prompt, onPromptChange, duration, onDurationChange, onReset, onSave …", description: "过渡提示词编辑浮层（360 宽，右侧 4px 弹出）：标题 + 可拖动调高的 TextArea + 时长步进 + Reset / Save；静态展示或抽屉里用 CreationFramePrompt" },
+    { name: "CreationFramePromptPopover", type: "prompt, onPromptChange, duration, onDurationChange, onReset, onSave …", description: "过渡提示词编辑浮层（360 宽，右侧 4px 弹出）：标题 + 可拖动调高的 TextArea（输入区 80–400，浮层不超出窗口）+ 时长步进 + Reset / Save；静态展示或抽屉里用 CreationFramePrompt" },
     { name: "CreationDurationStepper.value / minValue / maxValue", type: "number", default: "1 – 8", description: "时长步进（秒）：两侧 − / +，到边界时置灰" },
     { name: "ColorSwatchPicker", type: "colors?, value, onChange, aria-label", description: "颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色）" },
   ],

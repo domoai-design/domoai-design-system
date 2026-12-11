@@ -290,11 +290,16 @@ export interface CreationFramePromptProps {
   className?: string;
 }
 
+/** 输入区默认 140（Figma）；拖动调整时 80–400，且整个浮层不超出窗口（上下各留 12）。 */
+const DEFAULT_INPUT_HEIGHT = 140;
 const MIN_INPUT_HEIGHT = 80;
+const MAX_INPUT_HEIGHT = 400;
+const VIEWPORT_PADDING = 12;
 
 /**
  * 过渡提示词编辑（Figma MoreFramesPrompt 2888:38113，State Default / Filled）：360 宽、surface 底、padding 16、间距 8、shadow/200；
- * 标题 Body/16-700，正文输入 Body/14-400（占位 foreground/muted），右下角拖动调整高度；底部 时长步进 + Reset（ghost）+ Save（primary）。
+ * 标题 Body/16-700，正文输入 Body/14-400（占位 foreground/muted），右下角拖动调整高度（输入区 80–400，超出后输入区内滚动；浮层不超出窗口）；
+ * 底部 时长步进 + Reset（ghost）+ Save（primary）。
  */
 export function CreationFramePrompt({
   title = "Prompt",
@@ -313,18 +318,24 @@ export function CreationFramePrompt({
   saveLabel = "Save",
   className,
 }: CreationFramePromptProps) {
-  const [height, setHeight] = useState(140);
-  const drag = useRef<{ y: number; h: number } | null>(null);
+  const [height, setHeight] = useState(DEFAULT_INPUT_HEIGHT);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; h: number; max: number } | null>(null);
   const onDown = (e: PointerEvent<HTMLSpanElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { y: e.clientY, h: height };
+    // 输入区以外的高度（浮层外层内边距、卡片 padding、标题、底栏）；输入区最多长到浮层碰到窗口上下 12px
+    const card = cardRef.current;
+    const outer = (card?.closest<HTMLElement>(".popover") ?? card)?.offsetHeight ?? height;
+    const fit = window.innerHeight - VIEWPORT_PADDING * 2 - (outer - height);
+    drag.current = { y: e.clientY, h: height, max: Math.max(MIN_INPUT_HEIGHT, Math.min(MAX_INPUT_HEIGHT, fit)) };
   };
   const onMove = (e: PointerEvent<HTMLSpanElement>) => {
-    if (drag.current) setHeight(Math.max(MIN_INPUT_HEIGHT, drag.current.h + e.clientY - drag.current.y));
+    const d = drag.current;
+    if (d) setHeight(Math.min(d.max, Math.max(MIN_INPUT_HEIGHT, d.h + e.clientY - d.y)));
   };
   return (
-    <div className={cn("flex w-[360px] flex-col gap-2 rounded-xl bg-surface p-4 text-foreground shadow-200", className)}>
+    <div ref={cardRef} className={cn("flex w-[360px] flex-col gap-2 rounded-xl bg-surface p-4 text-foreground shadow-200", className)}>
       <TextField aria-label={typeof title === "string" ? title : "Prompt"} value={prompt} defaultValue={defaultPrompt} onChange={onPromptChange} className="flex flex-col gap-2">
         <span className="typo-body-16-700">{title}</span>
         <span className="flex flex-col gap-1">
