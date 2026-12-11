@@ -30,6 +30,14 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.3.1",
+    date: "2026-12-11",
+    highlights: ["Upload 去掉聚焦时的白色描边，键盘聚焦改为图标和文字变亮"],
+    changes: {
+      fixed: ["Upload：整块上传区聚焦时不再显示白色焦点框（focus-ring）；键盘聚焦时图标、标题变亮，与悬停一致"],
+    },
+  },
+  {
     version: "3.3.0",
     date: "2026-12-11",
     highlights: [

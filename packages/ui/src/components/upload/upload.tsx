@@ -130,13 +130,13 @@ export interface UploadProps {
 export const uploadStyles = tv({
   slots: {
     base: "group/upload relative flex shrink-0 flex-col items-center justify-center rounded-xl outline-none data-[disabled]:opacity-(--disabled-opacity)",
-    picker:
-      "absolute inset-0 cursor-pointer rounded-xl outline-none data-[disabled]:cursor-default data-[focus-visible]:focus-ring",
+    // 不画焦点框（白描边）：键盘聚焦时图标、标题变亮，同悬停
+    picker: "absolute inset-0 cursor-pointer rounded-xl outline-none data-[disabled]:cursor-default",
     content: "pointer-events-none flex flex-col items-center gap-1",
     // Figma：默认 foreground/secondary，悬停 / 拖入时变 foreground（与标题一致）
-    icon: "size-9 shrink-0 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground",
+    icon: "size-9 shrink-0 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground group-has-[[data-upload-picker][data-focus-visible]]/upload:text-foreground",
     title:
-      "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground",
+      "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground group-has-[[data-upload-picker][data-focus-visible]]/upload:text-foreground",
     actions: "relative z-[1] flex items-start justify-center gap-1",
     tutorial:
       "absolute right-1 top-1 z-[1] flex h-7 cursor-pointer items-center justify-center gap-1 rounded-full text-foreground-secondary outline-none transition-colors data-[hovered]:bg-default-hover data-[hovered]:text-foreground data-[focus-visible]:focus-ring",
@@ -531,7 +531,7 @@ export function Upload({
       allowsMultiple={max > 1}
       onSelect={(list) => addFiles(Array.from(list ?? []))}
     >
-      <AriaButton ref={pickerRef} aria-label={label} isDisabled={isDisabled} className={s.picker()} />
+      <AriaButton ref={pickerRef} data-upload-picker="" aria-label={label} isDisabled={isDisabled} className={s.picker()} />
     </FileTrigger>
   );
 

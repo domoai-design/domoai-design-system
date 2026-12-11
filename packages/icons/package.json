@@ -1,6 +1,6 @@
 {
   "name": "@domoai/icons",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "private": true,
   "type": "module",
   "description": "DomoAI icons exported from Figma as tree-shakable React components.",
