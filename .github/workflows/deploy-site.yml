@@ -107,6 +107,12 @@ jobs:
               rm -rf "$out/v/${{ steps.snapshot.outputs.minor }}"
               cp -R apps/docs/.next-snapshot "$out/v/${{ steps.snapshot.outputs.minor }}"
             fi
+            # 快照只保留版本记录里还有的版本（versions.json 由 releases.ts 生成；合并掉的版本不再出现在版本菜单里）
+            keep=" $(node -p "require('./apps/docs/.next-export/versions.json').versions.map((v) => v.minor).join(' ')") "
+            for d in "$out"/v/*/; do
+              m=$(basename "$d")
+              case "$keep" in *" $m "*) ;; *) echo "Remove snapshot v/$m"; rm -rf "$d" ;; esac
+            done
             if [ -d ../published-site/staging ]; then cp -R ../published-site/staging "$out/staging"; fi
           fi
           ls "$out" "$out/v"
