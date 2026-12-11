@@ -30,6 +30,27 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.1.0",
+    date: "2026-12-11",
+    highlights: [
+      "新增 CreationPanel 创作面板：15 种生成功能的面板与组成部件，逐个变体与 Figma 像素比对一致",
+      "新增功能切换菜单、参数 / 开关浮层、颜色选择和移动端底部输入条",
+      "TextArea 可占满剩余高度、Upload 可自定义高度，SelectionGroup 支持多列换行",
+    ],
+    changes: {
+      added: [
+        "CreationPanel（BusinessComponents 1919:3142）：面板外壳、功能切换按钮、选择行（模型 / 音色 / 模板 / 多帧模式）、上传组、参数摘要、提示、多帧缩略图、素材引用 Shot；文档站有 15 种功能的完整示例",
+        "CreationFunctionMenu：Web 两列功能卡片 / 移动端分组列表（Figma ControlPanelFunction）",
+        "CreationSettingsPopover、CreationSettingsSection、CreationSettingsToggle、ColorSwatchPicker：参数面板与开关面板",
+        "CreationChatBox：移动端生成页底部输入条",
+        "TextArea：height=\"fill\"（占满父容器剩余高度）、footerEnd（底部右侧插槽）",
+        "Upload：height / aspectRatio（自定义上传区尺寸，已上传缩略图随之占满）",
+        "SelectionGroup：columns（卡片式多列换行）",
+      ],
+      changed: ["TextArea 标题行固定 24 高（与 Figma 一致，没有 Tutorial 时正文位置不变）"],
+    },
+  },
+  {
     version: "3.0.1",
     date: "2026-12-01",
     highlights: ["修复安装：新版 pnpm 安装 @domoai/ui 时报错 ERR_PNPM_EXOTIC_SUBDEP"],

@@ -40,3 +40,25 @@ export const fixtures: Fixture[] = VARIANTS.map(([id, state, nodeId]) => {
     cells: [{ nodeId, label: `${id} ${state}`, x: 0, y: 0, w: 460, h: 852, state: "default", props: { id, state } }],
   };
 });
+
+// 配套部件（Figma CreationPanel 区块的 Web / Mobile）。菜单在 Dropdown 里常开，按选择器截图；
+// 参数 / 开关面板的 Figma 截图带 shadow/200 的阴影区域（左右 32、上 16、下 48），格子放在 (32, 16)。
+const part = (slug: string, title: string, figmaNode: string, width: number, height: number, cell: Partial<Fixture["cells"][number]>): Fixture => ({
+  slug,
+  title,
+  figmaNode,
+  baseline: `${slug}.png`,
+  width,
+  height,
+  background: "transparent",
+  cells: [{ nodeId: figmaNode, label: title, x: 0, y: 0, w: width, h: height, state: "default", props: { part: slug }, ...cell }],
+});
+
+fixtures.push(
+  part("creation-function-menu-video", "CreationFunctionMenu / grid / AI Video", "3036:144629", 460, 388, { selector: ".domo-function-menu" }),
+  part("creation-function-menu-image", "CreationFunctionMenu / grid / AI Image", "3036:144603", 460, 200, { selector: ".domo-function-menu" }),
+  part("creation-function-menu-mobile", "CreationFunctionMenu / list", "2939:61932", 359, 368, { selector: ".domo-function-menu" }),
+  part("creation-settings-video", "CreationSettings / 参数面板", "6353:54355", 508, 492, { x: 32, y: 16, w: 444, h: 428 }),
+  part("creation-settings-toggles", "CreationSettings / 开关面板", "2688:6637", 324, 420, { x: 32, y: 16, w: 260, h: 356 }),
+  part("creation-chatbox", "CreationChatBox", "6138:202020", 375, 56, {}),
+);

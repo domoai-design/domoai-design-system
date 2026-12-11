@@ -398,6 +398,7 @@ Figma：[Radio / 683:1175](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/D
 | `variant` | `"filled" \| "plain"` | `"filled"` | 仅 segmentedOption：filled 有 surface/tertiary 底；plain 无底、选项平分宽度、固定 36px | — |
 | `isDisabled` | `boolean` | `false` | 整组禁用；单个选项用 option.isDisabled | state=disabled |
 | `aria-label / aria-labelledby` | `string` | — | 读屏用的组名（二选一，必填） | — |
+| `columns` | `number` | — | 卡片式按 N 列网格排布、自动换行（如 4s–15s 时长 6 列）；不传则一行平分 | — |
 
 **月付 / 年付**
 
@@ -1689,6 +1690,8 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 - 提示词框用 `<TextArea height="fill">` 占满剩余高度；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
 - 底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className="flex-1"）；没有参数的功能只放 Generate。
 - 提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。
+- 功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant="list"` + `<CreationFunctionSection>` 分组。
+- 参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type="selectableCard">`（选项多时传 `columns`）；开关面板用 `size="sm"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。
 
 **不要**
 
@@ -1712,6 +1715,14 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 | `CreationPanelTip.children` | `ReactNode` | — | 提示文字（TipsFill + Body/12-400 tertiary） | — |
 | `CreationPanelFrames.images / onReset` | `string[] / () => void` | — | 多帧模式已上传的帧（叠放）/ 右上角 Reset | — |
 | `Shot.thumbnail / children / isDisabled` | `string / ReactNode / boolean` | — | 提示词里的素材引用：16px 缩略图 + 名称；失效时显示 @名称（foreground-muted） | state |
+| `CreationFunctionMenu.variant` | `"grid" \| "list"` | `"grid"` | grid = Web 功能卡片（460 宽、两列、卡片 90 高）；list = 移动端分组列表（359 宽、两列紧凑项 44 高）。其余同菜单（selectionMode、selectedKeys、onAction） | — |
+| `CreationFunctionItem.icon / children` | `ReactNode / string` | — | 功能图标（grid 34 / list 20）与名称；选中 accent-soft 底 | ControlPanelFunction isSelected / state |
+| `CreationFunctionSection.title` | `string` | — | list 菜单的分组标题，如 AI Video / AI Image | — |
+| `CreationChatBox` | `functionIcon, functionLabel, onPress, onSubmit, functionButton …` | — | 移动端底部输入条：功能按钮 + 输入条（点按打开创作抽屉）+ 生成按钮 | — |
+| `CreationSettingsPopover.size` | `"md" \| "sm"` | `"md"` | md 参数面板（padding 16、组间距 16）；sm 开关面板（padding 8、行间距 4）。需传 aria-label；静态展示 / 抽屉里用 CreationSettingsPanel | — |
+| `CreationSettingsSection.label` | `ReactNode` | — | 参数组标题（Body/14-500 tertiary），下面放 SelectionGroup | — |
+| `CreationSettingsToggle` | `title, info?, isSelected, onChange …` | — | 开关行：名称 + 可选说明（InfoCircleLine 悬停提示）+ Switch sm | — |
+| `ColorSwatchPicker` | `colors?, value, onChange, aria-label` | — | 颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色） | — |
 
 **Image to Video**
 

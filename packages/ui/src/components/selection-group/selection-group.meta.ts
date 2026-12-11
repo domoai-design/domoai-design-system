@@ -27,6 +27,7 @@ export const selectionGroupMeta: ComponentMeta = {
     { name: "variant", type: '"filled" | "plain"', default: '"filled"', description: "仅 segmentedOption：filled 有 surface/tertiary 底；plain 无底、选项平分宽度、固定 36px" },
     { name: "isDisabled", type: "boolean", default: "false", description: "整组禁用；单个选项用 option.isDisabled", figmaProp: "state=disabled" },
     { name: "aria-label / aria-labelledby", type: "string", description: "读屏用的组名（二选一，必填）" },
+    { name: "columns", type: "number", description: "卡片式按 N 列网格排布、自动换行（如 4s–15s 时长 6 列）；不传则一行平分" },
   ],
   examples: [
     {

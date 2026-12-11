@@ -19,4 +19,29 @@ export {
   type CreationPanelProps,
   type ShotProps,
 } from "./creation-panel.tsx";
+export {
+  CreationChatBox,
+  CreationChatBoxFunctionButton,
+  CreationFunctionItem,
+  CreationFunctionMenu,
+  CreationFunctionSection,
+  type CreationChatBoxProps,
+  type CreationFunctionItemProps,
+  type CreationFunctionMenuProps,
+  type CreationFunctionMenuVariant,
+  type CreationFunctionSectionProps,
+} from "./creation-function-menu.tsx";
+export {
+  ColorSwatchPicker,
+  CreationSettingsDivider,
+  CreationSettingsPanel,
+  CreationSettingsPopover,
+  CreationSettingsSection,
+  CreationSettingsToggle,
+  KEYING_COLORS,
+  creationSettingsPanelStyles,
+  type ColorSwatchPickerProps,
+  type CreationSettingsPopoverProps,
+  type CreationSettingsToggleProps,
+} from "./creation-settings.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";

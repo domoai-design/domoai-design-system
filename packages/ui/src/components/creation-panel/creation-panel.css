@@ -40,3 +40,140 @@
     border-radius: 0;
   }
 }
+
+/* ── 功能切换菜单（Figma ControlPanelFunction 2236:2707 / 移动端 2939:61932） ── */
+@layer components {
+  .dropdown__popover.domo-function-menu {
+    padding: 8px; /* space/8 */
+    outline: none;
+  }
+  /* Web：与下拉菜单同款浮层（surface、border-secondary、radius xl、shadow/200） */
+  .dropdown__popover.domo-function-menu--grid {
+    width: 460px;
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-200);
+  }
+  /* 移动端：80% background-secondary + 背景模糊 blur/xs、radius 2xl */
+  .dropdown__popover.domo-function-menu--list {
+    width: 359px;
+    border-radius: var(--radius-2xl);
+    background-color: color-mix(in srgb, var(--background-secondary) 80%, transparent);
+    backdrop-filter: blur(var(--blur-xs));
+    box-shadow: inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary);
+  }
+  .dropdown__menu.domo-function-menu__menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 0;
+    outline: none;
+  }
+  .domo-function-menu--grid .domo-function-menu__menu {
+    column-gap: 8px; /* space/8 */
+    row-gap: 4px; /* space/4 */
+  }
+  .domo-function-menu--list .domo-function-menu__menu {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px; /* 分组之间 space/8 */
+  }
+
+  /* 功能项：重置 HeroUI 菜单项默认样式 */
+  .menu-item.domo-function-item {
+    min-height: 0;
+    cursor: pointer;
+    color: var(--foreground);
+    outline: none;
+    transition: background-color 150ms;
+    &[data-focus-visible="true"] {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+  }
+  .domo-function-item__icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    & > svg {
+      width: 100%;
+      height: 100%;
+    }
+  }
+  .domo-function-item__label {
+    white-space: nowrap;
+  }
+
+  /* grid：卡片 padding 16、gap 4、radius xl，图标 34，Body/14-500；hover surface-tertiary；选中 accent-soft + Body/14-700 */
+  .domo-function-menu--grid .menu-item.domo-function-item {
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    height: 90px;
+    padding: 16px;
+    border-radius: var(--radius-xl);
+    .domo-function-item__icon {
+      width: 34px;
+      height: 34px;
+    }
+    .domo-function-item__label {
+      @apply typo-body-14-500;
+    }
+    &[data-hovered="true"]:not([data-selected="true"]) {
+      background-color: var(--surface-tertiary);
+    }
+    &[data-selected="true"] {
+      background-color: var(--accent-soft);
+      color: var(--accent-soft-foreground);
+      .domo-function-item__label {
+        @apply typo-body-14-700;
+      }
+    }
+  }
+
+  /* list：紧凑项 padding 12、gap 12、高 44、radius lg，图标 20，Body/12-500；选中 accent-soft-hover */
+  .domo-function-menu--list .menu-item.domo-function-item {
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 12px;
+    height: 44px;
+    padding: 12px;
+    border-radius: var(--radius-lg);
+    .domo-function-item__icon {
+      width: 20px;
+      height: 20px;
+    }
+    .domo-function-item__label {
+      @apply typo-body-12-500;
+    }
+    &[data-hovered="true"]:not([data-selected="true"]) {
+      background-color: var(--surface-tertiary);
+    }
+    &[data-selected="true"] {
+      background-color: var(--accent-soft-hover);
+      color: var(--accent-soft-foreground);
+    }
+  }
+
+  /* 分组：标题占满两列；组内两列、间距 4 */
+  .domo-function-section {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .domo-function-section__title {
+    grid-column: 1 / -1;
+    padding: 8px 12px 0; /* 上 space/8、左右 space/12 */
+    color: var(--foreground-tertiary);
+    @apply typo-body-14-500;
+  }
+
+  /* 参数 / 开关浮层：外层只负责定位，样式在 Dialog 上 */
+  .popover.domo-settings-popover {
+    padding: 0;
+    background: transparent;
+    box-shadow: none;
+    outline: none;
+  }
+}

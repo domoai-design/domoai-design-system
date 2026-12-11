@@ -61,6 +61,7 @@ import {
 import type { ReactNode } from "react";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
+import { partsExamples } from "./creation-panel-parts";
 import type { ComponentDocs } from "./types";
 
 const IMG = withBase("/visual/upload-sample-image.jpg");
@@ -738,6 +739,7 @@ export const creationPanelDocs: ComponentDocs = {
     </div>
   ),
   playground: CreationPanelPlayground,
+  canvas: "page",
   examples: [
     ...PANELS.map((p) => ({
       id: p.id,
@@ -770,5 +772,6 @@ export const creationPanelDocs: ComponentDocs = {
         </div>
       ),
     },
+    ...partsExamples,
   ],
 };

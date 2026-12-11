@@ -150,6 +150,11 @@ interface SelectionGroupBaseProps<K extends string> {
   "aria-label"?: string;
   /** 关联可见标题的 id（如 Agent 面板里的「Ratio」） */
   "aria-labelledby"?: string;
+  /**
+   * 卡片式（type="selectableCard"）按 N 列网格排布、自动换行，如生成参数面板的 4s–15s 时长（6 列）。
+   * 不传则所有选项排成一行平分宽度。
+   */
+  columns?: number;
   /** 仅用于布局 */
   className?: string;
 }
@@ -255,6 +260,7 @@ export function SelectionGroup<K extends string>(props: SelectionGroupProps<K>) 
         if (next !== undefined) onChange?.(next as K);
       }}
       className={selectionGroupStyles({ type, variant }).base({ className })}
+      style={props.columns && type === "selectableCard" ? { display: "grid", gridTemplateColumns: `repeat(${props.columns}, minmax(0, 1fr))` } : undefined}
     >
       {options.map((o) =>
         type === "selectableCard" ? (
