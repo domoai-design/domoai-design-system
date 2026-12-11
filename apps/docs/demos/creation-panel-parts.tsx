@@ -18,6 +18,7 @@ import {
   ImageEditingLineIcon,
   ImageToVideoLineIcon,
   RadioAutoLineIcon,
+  ReferenceToVideoLineIcon,
   Ratio16x9LineIcon,
   Ratio1x1LineIcon,
   Ratio3x4LineIcon,
@@ -78,7 +79,12 @@ const LONG_PROMPT = "Please describe the content between the two frames. Please 
 
 /* ── 功能列表 ─────────────────────────────────────────────────────────── */
 
-export const VIDEO_FUNCTIONS: { id: string; label: string; icon: ReactNode }[] = [
+type FunctionDef = { id: string; label: string; icon: ReactNode };
+const fnOf = (list: FunctionDef[], ids: string[]) => ids.map((id) => list.find((f) => f.id === id)!);
+
+/** Web 功能菜单（Figma DropdownMenuWeb AI Video 15625:137931）：Omni Reference 排第一，2 列 × 5 行 */
+export const VIDEO_FUNCTIONS: FunctionDef[] = [
+  { id: "omni-reference", label: "Omni Reference", icon: <ReferenceToVideoLineIcon /> },
   { id: "image-to-video", label: "Image to Video", icon: <ImageToVideoLineIcon /> },
   { id: "frames-to-video", label: "Frames to Video", icon: <FramesToVideoLineIcon /> },
   { id: "character-to-video", label: "Character to Video", icon: <CharacterToVideoLineIcon /> },
@@ -86,13 +92,17 @@ export const VIDEO_FUNCTIONS: { id: string; label: string; icon: ReactNode }[] =
   { id: "text-to-video", label: "Text to Video", icon: <TextToVideoFillIcon /> },
   { id: "talking-avatar", label: "Talking Avatar", icon: <TalkingAvatarLineIcon /> },
   { id: "text-to-speech", label: "Text to Speech", icon: <TextToSpeechFillIcon /> },
-  { id: "video-upscale", label: "Video Upscaler", icon: <UpscaleLineIcon /> },
+  { id: "video-upscale", label: "Video Upscale", icon: <UpscaleLineIcon /> },
 ];
-export const IMAGE_FUNCTIONS: { id: string; label: string; icon: ReactNode }[] = [
-  { id: "text-to-image", label: "Text to Image", icon: <TextToImageFillIcon /> },
+/** Web 功能菜单（Figma DropdownMenuWeb AI Image 3036:144603）：Image Editing 排第一 */
+export const IMAGE_FUNCTIONS: FunctionDef[] = [
   { id: "image-editing", label: "Image Editing", icon: <ImageEditingLineIcon /> },
+  { id: "text-to-image", label: "Text to Image", icon: <TextToImageFillIcon /> },
   { id: "image-upscale", label: "Image Upscaler", icon: <UpscaleLineIcon /> },
 ];
+/** 移动端功能菜单（Figma 2939:61932，未改版）：没有 Omni Reference，图片组 Text to Image 在前 */
+const MOBILE_VIDEO_FUNCTIONS = VIDEO_FUNCTIONS.filter((f) => f.id !== "omni-reference");
+const MOBILE_IMAGE_FUNCTIONS = fnOf(IMAGE_FUNCTIONS, ["text-to-image", "image-editing", "image-upscale"]);
 /** 移动端菜单里的叫法（Figma：Video Upscale / Image Upscale） */
 const mobileLabel = (label: string) => label.replace("Upscaler", "Upscale");
 
@@ -135,14 +145,14 @@ function MobileFunctionSwitcher() {
             <CreationChatBoxFunctionButton icon={fn.icon} label={fn.label} />
             <CreationFunctionMenu variant="list" aria-label="Functions" selectionMode="single" selectedKeys={[current]} onAction={(k) => setCurrent(String(k))}>
               <CreationFunctionSection title="AI Video">
-                {VIDEO_FUNCTIONS.map((f) => (
+                {MOBILE_VIDEO_FUNCTIONS.map((f) => (
                   <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
                     {mobileLabel(f.label)}
                   </CreationFunctionItem>
                 ))}
               </CreationFunctionSection>
               <CreationFunctionSection title="AI Image">
-                {IMAGE_FUNCTIONS.map((f) => (
+                {MOBILE_IMAGE_FUNCTIONS.map((f) => (
                   <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
                     {mobileLabel(f.label)}
                   </CreationFunctionItem>
@@ -411,14 +421,14 @@ export function FunctionMenuStatic({ group }: { group: "video" | "image" | "mobi
         </Button>
         <CreationFunctionMenu variant="list" aria-label="Functions" selectionMode="single" selectedKeys={["image-to-video"]}>
           <CreationFunctionSection title="AI Video">
-            {VIDEO_FUNCTIONS.map((f) => (
+            {MOBILE_VIDEO_FUNCTIONS.map((f) => (
               <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
                 {mobileLabel(f.label)}
               </CreationFunctionItem>
             ))}
           </CreationFunctionSection>
           <CreationFunctionSection title="AI Image">
-            {IMAGE_FUNCTIONS.map((f) => (
+            {MOBILE_IMAGE_FUNCTIONS.map((f) => (
               <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
                 {mobileLabel(f.label)}
               </CreationFunctionItem>

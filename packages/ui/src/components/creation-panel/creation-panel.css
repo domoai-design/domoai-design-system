@@ -94,8 +94,7 @@
     outline: none;
   }
   .domo-function-menu--grid .domo-function-menu__menu {
-    column-gap: 8px; /* space/8 */
-    row-gap: 4px; /* space/4 */
+    gap: 4px; /* 行、列间距都是 space/4（Figma DropdownMenuWeb 15625:137931） */
   }
   .domo-function-menu--list .domo-function-menu__menu {
     grid-template-columns: minmax(0, 1fr);

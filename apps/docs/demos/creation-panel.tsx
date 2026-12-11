@@ -738,7 +738,7 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
   }
 }
 
-/** 示例里每种功能对应功能菜单的哪一项（Omni Reference 不在菜单设计里） */
+/** 示例里每种功能对应功能菜单的哪一项（同一功能的变体示例指向同一项） */
 const FUNCTION_OF: Record<string, string> = { "i2v-seedance": "image-to-video", "multi-frame": "frames-to-video", "tts-multi": "text-to-speech" };
 
 /** 参数浮层内容：按参数摘要里有的项生成分组（Figma 生成页 3.2.3：Ratio + Duration） */
