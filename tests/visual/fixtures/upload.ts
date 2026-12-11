@@ -152,6 +152,8 @@ const KNOWN: Record<string, string> = {
   "2658:6707": "Figma 移动端已上传的按钮右侧贴边（右 padding 0），代码保留 4px 内边距",
   "12906:88439": "Figma 移动端已上传的按钮右侧贴边（右 padding 0），代码保留 4px 内边距",
   "1784:2122": "Figma 背景模糊元素在透明画布上被渲染成不透明深灰（角标、按钮），页面上不可见；播放进度 00:01 与播放线位置（约 14%）自相矛盾",
+  "9777:44750":
+    "按 Web UI 原型 12428:177864（2026-12-11 确认）：悬停空白处图标组不动，只有悬停单张图标时放大，见 upload-r2v-icon-hover；本变体（整体上移、变亮）待 Figma 同步",
 };
 for (const cell of cells) if (KNOWN[cell.nodeId]) cell.knownDifference = KNOWN[cell.nodeId];
 
@@ -164,4 +166,27 @@ export const fixture: Fixture = {
   height: 1979,
   background: "transparent",
   cells,
+};
+
+/**
+ * r2v 图标组悬停动效的终态（Figma Web UI A018 Upload 原型 12428:177864，组件集 8810:43228）：
+ * default / icon-hover-1（视频卡）/ icon-hover-2（音频卡）/ icon-hover-3（图片卡）。
+ * 基准图：图标区域（x 130–320、y 10–106）取自 Web UI 变体导出（底色 rgb 18），其余取自设计系统 r2v default（Web UI 文件的标题仍是旧的 60% 白）。
+ * 测试时关掉了过渡，比的是停稳后的位置和尺寸；过渡本身（Bouncy 弹簧 / ease-out 250ms）见 upload.tsx R2vIcons。
+ */
+const R2V = { ...D, media: "r2v", state: "default" };
+export const r2vIconHoverFixture: Fixture = {
+  slug: "upload-r2v-icon-hover",
+  title: "Upload r2v 图标悬停（Web UI 原型）",
+  figmaNode: "8810:43228",
+  baseline: "upload-r2v-icon-hover.png",
+  width: 948,
+  height: 500,
+  background: "rgb(18 18 18)",
+  cells: [
+    c("8810:43153", "default", 20, 20, 444, 220, R2V),
+    c("8815:117", "icon-hover-1（视频卡）", 484, 20, 444, 220, R2V, [181, 66]),
+    c("8815:135", "icon-hover-2（音频卡）", 20, 260, 444, 220, R2V, [263, 66]),
+    c("8815:153", "icon-hover-3（图片卡）", 484, 260, 444, 220, R2V, [222, 63]),
+  ],
 };

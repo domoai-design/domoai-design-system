@@ -134,9 +134,9 @@ export const uploadStyles = tv({
       "absolute inset-0 cursor-pointer rounded-xl outline-none data-[disabled]:cursor-default data-[focus-visible]:focus-ring",
     content: "pointer-events-none flex flex-col items-center gap-1",
     // Figma：默认 foreground/secondary，悬停 / 拖入时变 foreground（与标题一致）
-    icon: "size-9 shrink-0 text-foreground-secondary transition-colors group-hover/upload:text-foreground group-data-[drop-target]/upload:text-foreground",
+    icon: "size-9 shrink-0 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground",
     title:
-      "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-hover/upload:text-foreground group-data-[drop-target]/upload:text-foreground",
+      "whitespace-pre-line text-center typo-body-14-400 text-foreground-secondary transition-colors group-data-[drop-target]/upload:text-foreground",
     actions: "relative z-[1] flex items-start justify-center gap-1",
     tutorial:
       "absolute right-1 top-1 z-[1] flex h-7 cursor-pointer items-center justify-center gap-1 rounded-full text-foreground-secondary outline-none transition-colors data-[hovered]:bg-default-hover data-[hovered]:text-foreground data-[focus-visible]:focus-ring",
@@ -152,7 +152,12 @@ export const uploadStyles = tv({
       desktop: { base: "w-full", tutorial: "px-2 typo-body-12-500", index: "size-[22px]" },
       mobile: { base: "size-[136px]", tutorial: "w-7", index: "size-[18px]" },
     },
+    /** 悬停整块时图标、标题变亮。r2v desktop 空状态不变（Figma 9777:44750 标题不变，图标改为单张悬停，见 R2vIcons） */
+    hoverHighlight: {
+      true: { icon: "group-hover/upload:text-foreground", title: "group-hover/upload:text-foreground" },
+    },
   },
+  defaultVariants: { hoverHighlight: true },
 });
 
 /* ── 默认文案 / 图标 / 格式 ─────────────────────────────────────────────── */
@@ -256,28 +261,74 @@ function Spinner({
   );
 }
 
-/** r2v 空状态的三张倾斜图标卡（视频 / 图片 / 音频），悬停时散开。 */
-function R2vIcons() {
-  // Figma 白 15%（未绑变量）→ default/hover（白 15%）
-  const card =
-    "absolute flex items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm transition-all duration-200";
+/* ── r2v 空状态：三张图标卡（悬停单张时放大弹跳） ───────────────────────── */
+
+type R2vTile = "video" | "audio" | "image";
+
+/**
+ * 每张卡的中心点 x、y（相对 147.226 × 75 的图标组左上角）与边长，单位 px。
+ * Figma：Web UI A018 Upload 原型（12428:177864，变体 default / icon-hover-1 / icon-hover-2 / icon-hover-3）——
+ * 悬停哪张，哪张从 49.78 放大到 57.25（×1.15，图标同比放大、圆角保持 16），另外两张按原型让位；悬停空白处不变。
+ */
+const R2V_LAYOUT: Record<R2vTile | "none", Record<R2vTile, readonly [number, number, number]>> = {
+  none: { video: [32.86, 37.56, 49.78], audio: [114.37, 37.44, 49.78], image: [73.64, 34.33, 49.78] },
+  video: { video: [35.92, 37.5, 57.25], audio: [116.23, 36.19, 49.78], image: [75.51, 33.08, 49.78] },
+  audio: { video: [33.02, 36.42, 49.78], audio: [109.27, 37.5, 57.25], image: [73.8, 33.19, 49.78] },
+  image: { video: [32.86, 37.56, 49.78], audio: [114.37, 37.44, 49.78], image: [73.64, 34.33, 57.25] },
+};
+
+// 叠放顺序同 Figma：图片卡在最上层。旋转方向：Figma 正角度为逆时针，CSS 相反。
+// 图标颜色照 Figma：视频、图片 foreground/secondary；音频第 1 根声波 secondary、其余 foreground
+const R2V_TILES: { key: R2vTile; rotate: number; icon: ReactNode; tone: string }[] = [
+  { key: "video", rotate: -24, icon: <ImageToVideoLineIcon />, tone: "text-foreground-secondary" },
+  { key: "audio", rotate: 24, icon: <TextToSpeechFillIcon />, tone: "text-foreground [&>svg>path:first-child]:text-foreground-secondary" },
+  { key: "image", rotate: 0, icon: <ImageLineIcon />, tone: "text-foreground-secondary" },
+];
+
+/**
+ * Figma 弹簧预设换算成 CSS linear()：按弹簧方程每 10ms 取一点，取到离终点 < 0.1% 为止。
+ * 只支持欠阻尼（damping < 2√(stiffness × mass)），Figma 的 Bouncy / Gentle / Quick 都是。
+ */
+function springTransition(stiffness: number, damping: number, mass = 1) {
+  const w0 = Math.sqrt(stiffness / mass);
+  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
+  const wd = w0 * Math.sqrt(1 - zeta * zeta);
+  const at = (t: number) => 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + ((zeta * w0) / wd) * Math.sin(wd * t));
+  let settle = 0;
+  for (let ms = 0; ms <= 3000; ms += 1) if (Math.abs(1 - at(ms / 1000)) > 0.001) settle = ms;
+  const steps = Math.ceil(settle / 10);
+  const points = Array.from({ length: steps + 1 }, (_, i) => (i === steps ? 1 : Number(at((i * 10) / 1000).toFixed(4))));
+  return { duration: steps * 10, easing: `linear(${points.join(", ")})` };
+}
+
+// 原型：移入图标 → Smart Animate「Bouncy」（mass 1、stiffness 600、damping 15，约 870ms、回弹 36%）；移出 → ease-out 250ms
+const R2V_ENTER = springTransition(600, 15);
+
+function R2vIcons({ onPress, isDisabled }: { onPress: () => void; isDisabled?: boolean }) {
+  const [active, setActive] = useState<R2vTile | null>(null);
+  const layout = R2V_LAYOUT[(!isDisabled && active) || "none"];
+  const motion = active
+    ? { transitionDuration: `${R2V_ENTER.duration}ms`, transitionTimingFunction: R2V_ENTER.easing }
+    : { transitionDuration: "250ms", transitionTimingFunction: "ease-out" };
   return (
-    <span className="relative block h-[75px] w-[147px]">
-      <span
-        className={`${card} left-0 top-[25px] size-[50px] origin-top-left -rotate-[24deg] group-hover/upload:top-5`}
-      >
-        <ImageToVideoLineIcon size={28} />
-      </span>
-      <span
-        className={`${card} left-[102px] top-[5px] size-[50px] origin-top-left rotate-[24deg] group-hover/upload:top-0`}
-      >
-        <TextToSpeechFillIcon size={28} />
-      </span>
-      <span
-        className={`${card} left-[49px] top-[9px] size-[50px] group-hover/upload:left-[46px] group-hover/upload:top-0 group-hover/upload:size-[55px] [&>svg]:size-7 group-hover/upload:[&>svg]:size-[31px]`}
-      >
-        <ImageLineIcon size={28} />
-      </span>
+    <span aria-hidden className="relative block h-[75px] w-[147.226px]">
+      {R2V_TILES.map(({ key, rotate, icon, tone }) => {
+        const [x, y, size] = layout[key];
+        return (
+          <span
+            key={key}
+            // 叠在整块的选择按钮上面才能单独感知悬停；点击转给选择按钮
+            onPointerEnter={(e) => e.pointerType !== "touch" && setActive(key)}
+            onPointerLeave={() => setActive((cur) => (cur === key ? null : cur))}
+            onClick={onPress}
+            className={`pointer-events-auto absolute flex cursor-pointer items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm transition-[left,top,width,height] motion-reduce:transition-none data-[disabled]:pointer-events-none [&>svg]:size-[56.25%] ${tone}`}
+            data-disabled={isDisabled || undefined}
+            style={{ left: x, top: y, width: size, height: size, transform: `translate(-50%, -50%) rotate(${rotate}deg)`, ...motion }}
+          >
+            {icon}
+          </span>
+        );
+      })}
     </span>
   );
 }
@@ -389,6 +440,7 @@ export function Upload({
   ...rest
 }: UploadProps) {
   const s = uploadStyles({ size });
+  const pickerRef = useRef<HTMLButtonElement>(null);
   const desktop = size === "desktop";
   const multi = media === "r2v";
   const max = maxFiles ?? (multi ? 50 : 1);
@@ -479,7 +531,7 @@ export function Upload({
       allowsMultiple={max > 1}
       onSelect={(list) => addFiles(Array.from(list ?? []))}
     >
-      <AriaButton aria-label={label} isDisabled={isDisabled} className={s.picker()} />
+      <AriaButton ref={pickerRef} aria-label={label} isDisabled={isDisabled} className={s.picker()} />
     </FileTrigger>
   );
 
@@ -646,11 +698,13 @@ export function Upload({
             {picker(ariaLabel)}
             <div className={s.content()}>
               {media === "r2v" && desktop ? (
-                <R2vIcons />
+                <R2vIcons onPress={() => pickerRef.current?.click()} isDisabled={isDisabled} />
               ) : (
                 (icon ?? <DefaultIcon media={media} className={s.icon()} />)
               )}
-              <span className={s.title()}>{title ?? defaultTitle(media, size, max)}</span>
+              <span className={media === "r2v" && desktop ? uploadStyles({ size, hoverHighlight: false }).title() : s.title()}>
+                {title ?? defaultTitle(media, size, max)}
+              </span>
             </div>
             {assetsButton(desktop ? "md" : "sm")}
             {tutorial}

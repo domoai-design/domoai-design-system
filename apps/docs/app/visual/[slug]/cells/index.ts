@@ -72,6 +72,7 @@ export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode>
   popover: PopoverCell,
   tooltip: TooltipCell,
   upload: UploadCell,
+  "upload-r2v-icon-hover": UploadCell,
   "upload-media": UploadMediaCell,
   slider: SliderCell,
   "slider-thumb": SliderCell,

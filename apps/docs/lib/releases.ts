@@ -30,6 +30,20 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.3.0",
+    date: "2026-12-11",
+    highlights: [
+      "Upload（r2v）三张图标卡的悬停动效按 Web UI 原型还原：悬停哪张，哪张放大 1.15 倍并弹跳，另外两张让位，移开后缓出复原",
+    ],
+    changes: {
+      changed: [
+        "Upload r2v（desktop）空状态：悬停单张图标卡 → Smart Animate「Bouncy」弹簧（mass 1、stiffness 600、damping 15，约 870ms），移开 → ease-out 250ms；终态位置与尺寸照 Web UI 原型 12428:177864 的 icon-hover-1/2/3",
+        "Upload r2v（desktop）空状态：悬停空白处图标组不再整体上移、标题不再变亮（与原型一致）；点击图标卡同样打开选择文件",
+      ],
+      fixed: ["Upload r2v 图标颜色按 Figma：视频、图片 foreground/secondary，音频第 1 根声波 secondary、其余 foreground"],
+    },
+  },
+  {
     version: "3.2.1",
     date: "2026-12-11",
     highlights: ["多帧轨道里的过渡卡片在提示词较长时保持正方形"],

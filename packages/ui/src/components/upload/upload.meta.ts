@@ -16,6 +16,7 @@ export const uploadMeta: ComponentMeta = {
     dont: [
       "不要用 className 改背景、圆角、高度。",
       "state（default / hover / uploading / filled）不是 prop：由文件列表与鼠标交互决定。",
+      "r2v（desktop）空状态的三张图标卡：悬停哪张，哪张放大 1.15 倍并弹跳（Figma 弹簧 Bouncy），另外两张让位；移开后 250ms 缓出复原。悬停空白处图标不动（Web UI 原型 12428:177864）。",
       "不要在组件外再包一层 input[type=file]，点击、拖入、粘贴都已处理。",
     ],
   },
