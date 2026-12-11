@@ -843,6 +843,7 @@ function CreationPanelPlayground() {
   return (
     <Playground
       minHeight="min-h-[900px]"
+      canvas="page"
       defaults={{ type: "image-to-video", state: "default" as State }}
       controls={[
         { prop: "type", type: "select", options: PANELS.map((p) => p.id) },
