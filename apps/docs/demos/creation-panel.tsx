@@ -680,8 +680,11 @@ function ParamsContent({ params }: { params: Param[] }) {
  * 交互与 Figma 生成页（3009:106337）一致：点顶部按钮打开功能菜单；点设置按钮 / 参数摘要从底部操作栏向上弹出浮层。
  */
 export function CreationPanelPreset({ id, state = "default", className = "h-[852px] w-[460px]" }: { id: string; state?: State; className?: string }) {
-  const spec = PANELS.find((p) => p.id === id) ?? PANELS[0]!;
-  const filled = state === "filled";
+  // 顶部功能菜单可以切换：选中另一个功能就换成那个功能的面板（菜单项 id 与 PANELS 的 id 一致）
+  const [currentId, setCurrentId] = useState(id);
+  const spec = PANELS.find((p) => p.id === currentId) ?? PANELS[0]!;
+  // 只有初始那一种功能沿用传入的 state；切换到别的功能时显示它的默认状态
+  const filled = state === "filled" && currentId === id && Boolean(spec.hasFilled);
   const fnId = FUNCTION_OF[spec.id] ?? spec.id;
   const functions = IMAGE_FUNCTIONS.some((f) => f.id === fnId) ? IMAGE_FUNCTIONS : VIDEO_FUNCTIONS;
   return (
@@ -690,7 +693,15 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
       header={
         <Dropdown>
           <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
-          <CreationFunctionMenu aria-label="Functions" selectionMode="single" selectedKeys={[fnId]}>
+          <CreationFunctionMenu
+            aria-label="Functions"
+            selectionMode="single"
+            selectedKeys={[fnId]}
+            onAction={(key) => {
+              const next = String(key);
+              if (next !== fnId && PANELS.some((p) => p.id === next)) setCurrentId(next);
+            }}
+          >
             {functions.map((f) => (
               <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
                 {f.label}
@@ -725,7 +736,7 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
         </>
       }
     >
-      {spec.blocks.map((b, i) => renderBlock(b, state, i))}
+      {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i))}
     </CreationPanel>
   );
 }
