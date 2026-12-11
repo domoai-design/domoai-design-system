@@ -88,6 +88,8 @@ export const uploadMeta: ComponentMeta = {
       description: "音频「加入素材库」按钮（传入才显示）",
     },
     { name: "isDisabled", type: "boolean", default: "false", description: "禁用" },
+    { name: "height", type: "number", description: "desktop 自定义高度（px），覆盖默认 212 / 272 / 220；已上传缩略图随之占满（如生成面板 250 → 234）" },
+    { name: "aspectRatio", type: "string", description: "desktop 按宽高比撑开（如 \"1 / 1\"），用于并排的方形上传区；与 height 二选一" },
   ],
   examples: [
     {

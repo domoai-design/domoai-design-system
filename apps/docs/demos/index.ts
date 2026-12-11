@@ -10,6 +10,7 @@ import { toastDocs } from "./toast";
 import { alertDocs } from "./alert";
 import { skeletonDocs } from "./skeleton";
 import { announcementBannerDocs } from "./announcement-banner";
+import { creationPanelDocs } from "./creation-panel";
 
 
 import { checkboxDocs } from "./checkbox";
@@ -70,4 +71,5 @@ export const componentDocs: Record<string, ComponentDocs> = {
   "audio-player": audioPlayerDocs,
   form: formDocs,
   navigation: navigationDocs,
+  "creation-panel": creationPanelDocs,
 };

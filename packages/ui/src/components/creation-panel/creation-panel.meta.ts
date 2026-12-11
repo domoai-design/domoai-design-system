@@ -1,0 +1,77 @@
+import { figmaUrl, type ComponentMeta } from "../../meta.ts";
+
+export const creationPanelMeta: ComponentMeta = {
+  name: "CreationPanel",
+  description:
+    "生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。",
+  figma: { page: "BusinessComponents", nodeId: "1919:3142", url: figmaUrl("1919:3142") },
+  usage: {
+    do: [
+      "外壳用 `<CreationPanel header footer>`，宽高由父容器决定（Figma 460 × 852）；内容区超出时自动滚动。",
+      "顶部放 `<CreationPanelHeader icon>`，放进 `<Dropdown>` 作为功能切换菜单的触发器。",
+      "模型、音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`；Templates 放在提示词框下方用 `appearance=\"footer\"`。",
+      "上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance=\"attached\"`，并排的上传区放进 `<CreationPanelGroup.Row>`。",
+      "提示词框用 `<TextArea height=\"fill\">` 占满剩余高度；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。",
+      "底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className=\"flex-1\"）；没有参数的功能只放 Generate。",
+      "提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。",
+    ],
+    dont: [
+      "不要在内容区自己写卡片背景和圆角：上传区、提示词框、选择组都用组件自带样式（面板内圆角会自动放大一级，与 Figma 一致）。",
+      "不要把 Switch 放进可点击的行里：右侧放开关时，CreationPanelItem 不要传 onPress。",
+      "Generate 在必填内容没填好时用 `isDisabled`，不要隐藏。",
+    ],
+  },
+  props: [
+    { name: "CreationPanel.header", type: "ReactNode", description: "顶部功能切换（第 1 区），通常是 <CreationPanelHeader>" },
+    { name: "CreationPanel.children", type: "ReactNode", description: "内容区（Figma Content），padding 8、gap 8" },
+    { name: "CreationPanel.footer", type: "ReactNode", description: "底部操作栏（Figma ButtonArea 插槽），padding 8、gap 4", figmaProp: "ButtonArea" },
+    { name: "CreationPanelHeader.icon / children", type: "ReactNode", description: "功能图标（22px）/ 功能名称（Body/16-700），右侧固定 DownSmallLine", figmaProp: "type" },
+    { name: "CreationPanelItem.appearance", type: '"filled" | "attached" | "footer"', default: '"filled"', description: "filled 单独一行（surface/inverse 底、radius xl、高 62）/ attached 接在上传区下方（上描边、高 56）/ footer 提示词框底部（上描边、上下 16）" },
+    { name: "CreationPanelItem.thumbnail / icon", type: "string | ReactNode", description: "左侧 38px 缩略图（图片地址或模型 Logo）/ 28px 图标，二选一" },
+    { name: "CreationPanelItem.title / description / tag", type: "ReactNode", description: "标题 Body/14-500、描述 Body/12-400（单行省略）、标题后的标签（如 NEW）" },
+    { name: "CreationPanelItem.titleIcon / descriptionIcon", type: "ReactNode", description: "标题后 14px 图标（如 HelpFill）/ 描述前 12px 图标" },
+    { name: "CreationPanelItem.endContent", type: "ReactNode", description: "右侧内容；可点击的行默认 RightSmallLine，开关行传 <Switch>" },
+    { name: "CreationPanelItem.onPress", type: "() => void", description: "传了才是按钮（打开模型 / 音色选择等）" },
+    { name: "CreationPanelParams.items", type: "{ icon?: ReactNode; label: ReactNode }[]", description: "参数摘要（比例、时长、清晰度…），竖线分隔；onPress 打开参数设置" },
+    { name: "CreationPanelTip.children", type: "ReactNode", description: "提示文字（TipsFill + Body/12-400 tertiary）" },
+    { name: "CreationPanelFrames.images / onReset", type: "string[] / () => void", description: "多帧模式已上传的帧（叠放）/ 右上角 Reset" },
+    { name: "Shot.thumbnail / children / isDisabled", type: "string / ReactNode / boolean", description: "提示词里的素材引用：16px 缩略图 + 名称；失效时显示 @名称（foreground-muted）", figmaProp: "state" },
+  ],
+  examples: [
+    {
+      title: "Image to Video",
+      code: `<CreationPanel
+  className="h-[852px] w-[460px]"
+  header={<CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>}
+  footer={
+    <>
+      <Button variant="secondary" size="lg" isIconOnly aria-label="Settings"><AdjustLineIcon /></Button>
+      <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }, { icon: <Resolution720pLineIcon />, label: "720P" }]} onPress={openSettings} />
+      <Button variant="primary" size="lg" className="flex-1" isDisabled={!image}>Generate</Button>
+    </>
+  }
+>
+  <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" onPress={openModels} />
+  <Upload media="image" height={250} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+  <CreationPanelGroup className="min-h-0 flex-1">
+    <TextArea title="Prompt" height="fill" placeholder="Describe the video you want. Clear details make the result better." />
+    <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />
+  </CreationPanelGroup>
+</CreationPanel>`,
+    },
+    {
+      title: "Frames to Video：首尾帧 + Multi-Frame Mode",
+      code: `<CreationPanelGroup>
+  <CreationPanelGroup.Row>
+    <div className="min-w-0 flex-1"><Upload media="image" title="Start Frame" height={221} /></div>
+    <div className="min-w-0 flex-1"><Upload media="image" title="End Frame" height={221} /></div>
+  </CreationPanelGroup.Row>
+  <CreationPanelItem appearance="attached" icon={<MoreFramesLineIcon />} title="Multi-Frame Mode" titleIcon={<HelpFillIcon />} endContent={<Switch size="sm" aria-label="Multi-Frame Mode" />} />
+</CreationPanelGroup>`,
+    },
+    {
+      title: "提示词里的素材引用",
+      code: `<p>A robot dancing in neon lights. <Shot thumbnail={img}>Image1</Shot> …</p>\n<Shot isDisabled>Image1</Shot>`,
+    },
+  ],
+};

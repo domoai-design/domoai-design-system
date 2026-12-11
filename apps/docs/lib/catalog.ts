@@ -44,6 +44,7 @@ export const catalog: CatalogCategory[] = [
   { title: "数据展示", items: [item("tag", "Tag", "标签"), item("badge", "Badge", "徽标"), item("indicator", "Indicator", "指示器")] },
   { title: "布局", items: [item("separator", "Separator", "分割线"), item("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
   { title: "媒体", items: [item("audio-player", "AudioPlayer", "音频播放器")] },
+  { title: "业务组件", items: [item("creation-panel", "CreationPanel", "创作面板", "BusinessComponents")] },
 ];
 
 export const allItems = catalog.flatMap((c) => c.items);

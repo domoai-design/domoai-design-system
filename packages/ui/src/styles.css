@@ -31,6 +31,7 @@
 @import "./components/avatar/avatar.css";
 @import "./components/sidebar-navigation/sidebar-navigation.css";
 @import "./components/top-bar-mobile/top-bar-mobile.css";
+@import "./components/creation-panel/creation-panel.css";
 
 /* 让 Tailwind 扫描组件源码中的类名 */
 @source "./";

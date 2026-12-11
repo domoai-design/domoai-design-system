@@ -1,0 +1,42 @@
+/*
+ * CreationPanel 面板内的样式差异（Figma CreationPanel #1919:3142）。
+ * Figma 在面板里把部分组件的圆角统一放大一级；写在 utilities 层，才能覆盖组件自身的 rounded-* 工具类。
+ * 只作用于 CreationPanel 内部，其他地方使用这些组件不受影响。
+ */
+@layer components {
+  /*
+   * Figma 的描边是「内描边、不占布局」：用覆盖层画，不用 border（border 会把内容挤进 1px，底部操作栏和第一行会错位）。
+   */
+  .domo-creation-panel__card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-secondary);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* 上描边（ButtonArea、接在上传区下方的行、提示词框底部的行） */
+  .domo-creation-divider {
+    box-shadow: inset 0 1px 0 var(--border-secondary);
+  }
+}
+
+@layer utilities {
+  /* 提示词框：radius lg 12 → xl 16 */
+  .domo-creation-panel .domo-textarea__box {
+    border-radius: var(--radius-xl);
+  }
+  /* SelectionGroup（卡片式）：容器 lg 12 → xl 16，卡片 md 8 → lg 12 */
+  .domo-creation-panel .domo-selection-group--card {
+    border-radius: var(--radius-xl);
+    & > * {
+      border-radius: var(--radius-lg);
+    }
+  }
+  /* CreationPanelGroup 整体裁切成圆角卡片，组内 Upload / TextArea 去掉自身圆角 */
+  .domo-creation-group .group\/upload,
+  .domo-creation-group .group\/upload > [data-rac],
+  .domo-creation-group .domo-textarea__box {
+    border-radius: 0;
+  }
+}

@@ -1,0 +1,774 @@
+"use client";
+
+/**
+ * CreationPanel 文档示例：15 种生成功能（Figma CreationPanel 1919:3142 的 type × state）。
+ * 每种功能写成一份 spec，同一份 spec 同时生成预览（render）和示例代码（code），保证两边一致。
+ * 视觉比对页（app/visual/[slug]/cells/creation-panel.tsx）也直接用这里的 CreationPanelPreset。
+ */
+
+import {
+  AdjustLineIcon,
+  AtLineIcon,
+  CharacterToVideoLineIcon,
+  ClipboardLineIcon,
+  CloseLineIcon,
+  DownSmallLineIcon,
+  DurationLineIcon,
+  FramesToVideoLineIcon,
+  HelpFillIcon,
+  ImageEditingLineIcon,
+  ImageToVideoLineIcon,
+  MoreFramesLineIcon,
+  OptimizeLineIcon,
+  PlusLineIcon,
+  ProfileLineIcon,
+  RadioAutoLineIcon,
+  ReferenceToVideoLineIcon,
+  ResetLineIcon,
+  Resolution720pLineIcon,
+  SmallScreenLineIcon,
+  StyleFillIcon,
+  SwitchLineIcon,
+  TalkingAvatarLineIcon,
+  TextToImageFillIcon,
+  TextToSpeechFillIcon,
+  TextToVideoFillIcon,
+  Upscale4kLineIcon,
+  UpscaleLineIcon,
+  VideoToVideoLineIcon,
+  VolumeLineIcon,
+} from "@domoai/icons";
+import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
+import {
+  Button,
+  CreationPanel,
+  CreationPanelFrames,
+  CreationPanelGroup,
+  CreationPanelHeader,
+  CreationPanelItem,
+  CreationPanelParams,
+  CreationPanelTip,
+  SelectionGroup,
+  Shot,
+  Switch,
+  Tag,
+  TextArea,
+  TextAreaAction,
+  Upload,
+  type UploadFile,
+  type UploadMediaKind,
+} from "@domoai/ui";
+import type { ReactNode } from "react";
+import { withBase } from "../lib/base-path";
+import { Playground } from "../site/playground";
+import type { ComponentDocs } from "./types";
+
+const IMG = withBase("/visual/upload-sample-image.jpg");
+const POSTER = withBase("/visual/upload-sample-video-poster.jpg");
+const STYLE_THUMB = withBase("/visual/creation-panel/style-anime.jpg");
+const OPENAI_LOGO = withBase("/visual/creation-panel/openai.svg");
+const TUTORIAL_IMAGE = withBase("/visual/creation-panel/tutorial-image-editing.jpg");
+
+/* ── 模型（CreationPanelItem 第一行） ─────────────────────────────────── */
+
+interface Model {
+  title: string;
+  description: string;
+  isNew?: boolean;
+  /** 预览用的缩略图 / Logo */
+  thumb: ReactNode | string;
+  /** 示例代码里的 thumbnail 写法 */
+  thumbCode: string;
+  /** 描述前的图标（风格模型用 StyleFill） */
+  styleModel?: boolean;
+}
+
+const MODELS = {
+  domo25: { title: "DomoAI 2.5", description: "Audio, cinematic shots & lifelike physics", isNew: true, thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
+  domo241: { title: "DomoAI 2.4.1", description: "Lifelike motion and flawless visual consistency", thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
+  upscaleV2: { title: "DomoAI Upscale V2", description: "High-fidelity AI upscaling", isNew: true, thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
+  seedance25: { title: "Seedance 2.5", description: "Native 30s video generation with up to 50 references", isNew: true, thumb: <BytedanceIcon size={24} />, thumbCode: "<BytedanceIcon size={24} />" },
+  seedance20fast: { title: "Seedance 2.0 Fast", description: "Quicker generation with audio & cinematic shots", isNew: true, thumb: <BytedanceIcon size={24} />, thumbCode: "<BytedanceIcon size={24} />" },
+  japaneseAnime: { title: "Japanese anime", description: "V6 Model", isNew: true, thumb: STYLE_THUMB, thumbCode: "styleThumbnailUrl", styleModel: true },
+  animeS1: { title: "Anime S1", description: "V2 Model", thumb: STYLE_THUMB, thumbCode: "styleThumbnailUrl", styleModel: true },
+  gptImage2: {
+    title: "GPT Image 2",
+    description: "Sharper, faster, next level text rendering",
+    isNew: true,
+    thumb: <img src={OPENAI_LOGO} alt="" width={22} height={22} />,
+    thumbCode: '<img src={openaiLogoUrl} alt="" width={22} height={22} />',
+  },
+} satisfies Record<string, Model>;
+type ModelKey = keyof typeof MODELS;
+
+/* ── 参数摘要 ─────────────────────────────────────────────────────────── */
+
+const PARAM_ICONS = {
+  auto: { node: <RadioAutoLineIcon />, code: "<RadioAutoLineIcon />" },
+  duration: { node: <DurationLineIcon />, code: "<DurationLineIcon />" },
+  p720: { node: <Resolution720pLineIcon />, code: "<Resolution720pLineIcon />" },
+  k4: { node: <Upscale4kLineIcon />, code: "<Upscale4kLineIcon />" },
+};
+type Param = [keyof typeof PARAM_ICONS, string];
+
+/* ── spec ─────────────────────────────────────────────────────────────── */
+
+type State = "default" | "filled";
+
+interface UploadSpec {
+  media: UploadMediaKind;
+  title?: string;
+  height?: number;
+  /** filled 状态的高度（Figma 视频上传后从 250 变为 272） */
+  filledHeight?: number;
+  aspectRatio?: string;
+  assets?: boolean;
+  tutorial?: boolean;
+  /** filled 状态的文件 */
+  filled?: UploadFile[];
+}
+
+type Block =
+  | { kind: "model"; model: ModelKey }
+  | { kind: "upload"; upload: UploadSpec }
+  /** 并排的独立上传区（各自圆角，间距 8） */
+  | { kind: "uploadRow"; uploads: UploadSpec[] }
+  /** 首尾帧 / 多帧：上传区 + Multi-Frame Mode 开关行拼成一张卡片 */
+  | { kind: "frames"; uploads?: UploadSpec[]; multi?: boolean }
+  | { kind: "prompt"; placeholder: string; required?: boolean; tutorial?: boolean; optimize?: boolean; maxLength?: number; templates?: boolean; omni?: boolean; filledValue?: string }
+  | { kind: "selection"; label: string; options: string[]; value: string }
+  | { kind: "item"; icon: "style" | "voice"; title: string }
+  | { kind: "tip"; text: string }
+  | { kind: "tts" }
+  | { kind: "imageEdit" };
+
+interface PanelSpec {
+  id: string;
+  label: string;
+  header: { icon: ReactNode; iconCode: string; title: string };
+  blocks: Block[];
+  /** 无参数的功能只有 Generate */
+  params?: Param[];
+  /** 有 filled 变体（Figma state=filled） */
+  hasFilled?: boolean;
+  /** filled 状态下 Generate 仍不可用（如 Talking Avatar 未填提示词） */
+  filledGenerateDisabled?: boolean;
+}
+
+const img = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: IMG, label: `Image ${n}` });
+const DESCRIBE_VIDEO = "Describe the video you want. Clear details make the result better.";
+const DESCRIBE_AVATAR = "Describe the avatar’s actions or expressions (not the spoken script), e.g., smile, wave, nod.";
+const ROBOT = "A robot dancing in neon lights.";
+
+export const PANELS: PanelSpec[] = [
+  {
+    id: "omni-reference",
+    label: "Omni Reference",
+    header: { icon: <ReferenceToVideoLineIcon />, iconCode: "<ReferenceToVideoLineIcon />", title: "Omni Reference" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "seedance25" },
+      {
+        kind: "upload",
+        upload: {
+          media: "r2v",
+          assets: true,
+          tutorial: true,
+          filled: [img(1), img(2), img(3), { id: "v1", type: "video", poster: POSTER, label: "Video 1" }, { id: "a1", type: "audio", label: "Audio1", duration: 5 }],
+        },
+      },
+      {
+        kind: "prompt",
+        omni: true,
+        placeholder: "Upload images, videos or audio to freely combine characters, scenes, actions and music. e.g. @Image1 as the starting frame, @Video2 for motion, @Audio3 as the soundtrack",
+        filledValue: `${ROBOT} @Image1 ${ROBOT} @Video1 ${ROBOT}`,
+      },
+    ],
+    params: [["auto", "Auto"], ["duration", "30s"], ["p720", "720P"]],
+  },
+  {
+    id: "image-to-video",
+    label: "Image to Video",
+    header: { icon: <ImageToVideoLineIcon />, iconCode: "<ImageToVideoLineIcon />", title: "Image to Video" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "domo25" },
+      { kind: "upload", upload: { media: "image", height: 250, assets: true, tutorial: true, filled: [img(1)] } },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO, templates: true, filledValue: ROBOT },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "i2v-seedance",
+    label: "Image to Video（Seedance）",
+    header: { icon: <ImageToVideoLineIcon />, iconCode: "<ImageToVideoLineIcon />", title: "Image to Video" },
+    blocks: [
+      { kind: "model", model: "seedance20fast" },
+      { kind: "upload", upload: { media: "image", title: "Click / Paste / Drop Image (Max 9)", height: 250, assets: true, tutorial: true } },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "character-to-video",
+    label: "Character to Video",
+    header: { icon: <CharacterToVideoLineIcon />, iconCode: "<CharacterToVideoLineIcon />", title: "Character to Video" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "seedance20fast" },
+      {
+        kind: "uploadRow",
+        uploads: [
+          { media: "video", title: "Click / Paste / Drop Reference Video", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [img(1)] },
+          { media: "image", title: "Click / Paste / Drop Character Image", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [img(1)] },
+        ],
+      },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO, filledValue: ROBOT },
+      { kind: "selection", label: "Character type", options: ["Human", "Animal"], value: "Human" },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "frames-to-video",
+    label: "Frames to Video",
+    header: { icon: <FramesToVideoLineIcon />, iconCode: "<FramesToVideoLineIcon />", title: "Frames to Video" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "seedance20fast" },
+      {
+        kind: "frames",
+        uploads: [
+          { media: "image", title: "Start Frame", height: 221, assets: true, tutorial: true, filled: [img(1)] },
+          { media: "image", title: "End Frame", height: 221, assets: true, tutorial: true, filled: [img(1)] },
+        ],
+      },
+      { kind: "prompt", placeholder: "Describe the action or smooth transition between these two frames.", filledValue: ROBOT },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "multi-frame",
+    label: "Frames to Video（Multi-frame Mode）",
+    header: { icon: <FramesToVideoLineIcon />, iconCode: "<FramesToVideoLineIcon />", title: "Frames to Video" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "domo241" },
+      { kind: "frames", multi: true, uploads: [{ media: "image", title: "Add Multiple Frames (Max 8)", height: 221 }] },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "video-to-video",
+    label: "Video to Video",
+    header: { icon: <VideoToVideoLineIcon />, iconCode: "<VideoToVideoLineIcon />", title: "Video to Video" },
+    blocks: [
+      { kind: "model", model: "japaneseAnime" },
+      { kind: "upload", upload: { media: "video", height: 250, assets: true, tutorial: true } },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO },
+    ],
+    params: [["auto", "Auto"], ["duration", "3s"]],
+  },
+  {
+    id: "text-to-video",
+    label: "Text to Video",
+    header: { icon: <TextToVideoFillIcon />, iconCode: "<TextToVideoFillIcon />", title: "Text to Video" },
+    blocks: [
+      { kind: "model", model: "seedance20fast" },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO, required: true, tutorial: true, optimize: true },
+      { kind: "item", icon: "style", title: "Style Model" },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
+  },
+  {
+    id: "talking-avatar",
+    label: "Talking Avatar",
+    header: { icon: <TalkingAvatarLineIcon />, iconCode: "<TalkingAvatarLineIcon />", title: "Talking Avatar" },
+    hasFilled: true,
+    blocks: [
+      {
+        kind: "uploadRow",
+        uploads: [
+          { media: "image", title: "Click / Paste / Drop Images or Video", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [img(1)] },
+          { media: "audio", title: "Click / Paste / Drop Audio", aspectRatio: "1 / 1", tutorial: true, filled: [{ id: "a", type: "audio", duration: 3 }] },
+        ],
+      },
+      { kind: "prompt", placeholder: DESCRIBE_AVATAR },
+    ],
+    params: [["auto", "Auto"], ["duration", "5s"]],
+    filledGenerateDisabled: true,
+  },
+  {
+    id: "text-to-speech",
+    label: "Text to Speech",
+    header: { icon: <TextToSpeechFillIcon />, iconCode: "<TextToSpeechFillIcon />", title: "Text to Speech" },
+    blocks: [
+      { kind: "selection", label: "Speakers", options: ["Single", "Multi"], value: "Single" },
+      { kind: "item", icon: "voice", title: "Choose a Voice" },
+      { kind: "prompt", placeholder: DESCRIBE_AVATAR, required: true, tutorial: true, maxLength: 4000 },
+    ],
+  },
+  {
+    id: "tts-multi",
+    label: "Text to Speech（Multi）",
+    header: { icon: <TextToSpeechFillIcon />, iconCode: "<TextToSpeechFillIcon />", title: "Text to Speech" },
+    blocks: [{ kind: "selection", label: "Speakers", options: ["Single", "Multi"], value: "Multi" }, { kind: "tts" }],
+  },
+  {
+    id: "video-upscale",
+    label: "Video Upscale",
+    header: { icon: <UpscaleLineIcon />, iconCode: "<UpscaleLineIcon />", title: "Video Upscale" },
+    hasFilled: true,
+    blocks: [
+      { kind: "model", model: "upscaleV2" },
+      { kind: "upload", upload: { media: "video", height: 250, filledHeight: 272, assets: true, filled: [{ id: "v", type: "video", poster: POSTER, label: "Video1" }] } },
+      { kind: "selection", label: "Duration", options: ["3s", "5s", "10s", "20s", "30s", "60s"], value: "60s" },
+      { kind: "selection", label: "Resolution", options: ["1080P", "2K", "4K"], value: "1080P" },
+      { kind: "tip", text: "Video Upscale V2 limited to 30fps." },
+      { kind: "tip", text: "Upscaler V1 has been upgraded to V2 for better quality." },
+    ],
+    filledGenerateDisabled: true,
+  },
+  {
+    id: "text-to-image",
+    label: "Text to Image",
+    header: { icon: <TextToImageFillIcon />, iconCode: "<TextToImageFillIcon />", title: "Text to Image" },
+    blocks: [
+      { kind: "model", model: "animeS1" },
+      { kind: "prompt", placeholder: DESCRIBE_VIDEO, required: true, tutorial: true, optimize: true, maxLength: 4000 },
+    ],
+    params: [["auto", "Auto"]],
+  },
+  {
+    id: "image-editing",
+    label: "Image Editing",
+    header: { icon: <ImageEditingLineIcon />, iconCode: "<ImageEditingLineIcon />", title: "Image Editing" },
+    blocks: [
+      { kind: "model", model: "gptImage2" },
+      { kind: "imageEdit" },
+      { kind: "prompt", required: true, placeholder: "Tell me how to edit or what to create. I can precisely modify details or generate a brand-new image based on your prompt." },
+    ],
+    params: [["auto", "Auto"], ["k4", "4K"]],
+  },
+  {
+    id: "image-upscale",
+    label: "Image Upscale",
+    header: { icon: <UpscaleLineIcon />, iconCode: "<UpscaleLineIcon />", title: "Image Upscale" },
+    blocks: [
+      { kind: "upload", upload: { media: "image", height: 250, assets: true } },
+      { kind: "selection", label: "Resolution", options: ["2K", "4K", "6K"], value: "2K" },
+      { kind: "tip", text: "Upscaler V1 has been upgraded to V2 for better quality." },
+    ],
+  },
+];
+
+const noop = () => {};
+
+/* ── render ───────────────────────────────────────────────────────────── */
+
+function NewTag() {
+  return (
+    <Tag size="xs" variant="soft" color="accent">
+      NEW
+    </Tag>
+  );
+}
+
+function renderUpload(u: UploadSpec, state: State, index = 1) {
+  return (
+    <Upload
+      media={u.media}
+      title={u.title}
+      height={state === "filled" && u.filledHeight ? u.filledHeight : u.height}
+      aspectRatio={u.aspectRatio}
+      index={index}
+      defaultFiles={state === "filled" ? u.filled : undefined}
+      onAssetsPress={u.assets ? noop : undefined}
+      onTutorialPress={u.tutorial ? noop : undefined}
+      onEdit={state === "filled" ? noop : undefined}
+      onAddToAssets={state === "filled" ? noop : undefined}
+    />
+  );
+}
+
+function MultiFrameRow({ on }: { on: boolean }) {
+  return (
+    <CreationPanelItem
+      appearance="attached"
+      icon={<MoreFramesLineIcon />}
+      title="Multi-Frame Mode"
+      titleIcon={<HelpFillIcon />}
+      endContent={<Switch size="sm" aria-label="Multi-Frame Mode" defaultSelected={on} />}
+    />
+  );
+}
+
+function renderBlock(b: Block, state: State, key: number): ReactNode {
+  switch (b.kind) {
+    case "model": {
+      const m: Model = MODELS[b.model];
+      return (
+        <CreationPanelItem
+          key={key}
+          thumbnail={m.thumb}
+          title={m.title}
+          tag={m.isNew ? <NewTag /> : undefined}
+          description={m.description}
+          descriptionIcon={m.styleModel ? <StyleFillIcon /> : undefined}
+          onPress={noop}
+        />
+      );
+    }
+    case "upload":
+      return <div key={key}>{renderUpload(b.upload, state)}</div>;
+    case "uploadRow":
+      return (
+        <div key={key} className="flex w-full gap-2">
+          {b.uploads.map((u, i) => (
+            <div key={i} className="min-w-0 flex-1">
+              {renderUpload(u, state)}
+            </div>
+          ))}
+        </div>
+      );
+    case "frames": {
+      const filled = state === "filled";
+      return (
+        <CreationPanelGroup key={key}>
+          {b.multi ? (
+            filled ? (
+              <CreationPanelFrames images={[IMG, IMG, IMG, IMG, IMG]} onReset={noop} />
+            ) : (
+              renderUpload(b.uploads![0]!, state)
+            )
+          ) : (
+            <CreationPanelGroup.Row>
+              {b.uploads!.map((u, i) => (
+                <div key={i} className="min-w-0 flex-1">
+                  {renderUpload(u, state)}
+                </div>
+              ))}
+              {filled ? (
+                <span className="absolute left-1/2 top-1/2 z-[2] -translate-x-1/2 -translate-y-1/2">
+                  <Button variant="secondary-black" size="xs" isIconOnly aria-label="Swap frames">
+                    <SwitchLineIcon />
+                  </Button>
+                </span>
+              ) : null}
+            </CreationPanelGroup.Row>
+          )}
+          <MultiFrameRow on={!!b.multi} />
+        </CreationPanelGroup>
+      );
+    }
+    case "prompt": {
+      const filled = state === "filled" && b.filledValue != null;
+      const textarea = (
+        <TextArea
+          title="Prompt"
+          height="fill"
+          isRequired={b.required}
+          placeholder={b.placeholder}
+          defaultValue={filled ? b.filledValue : undefined}
+          maxLength={b.maxLength}
+          headerEnd={b.tutorial ? <TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction> : undefined}
+          footer={
+            b.optimize ? (
+              <Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>
+                AI optimize
+              </Button>
+            ) : b.omni ? (
+              <>
+                <Button variant="secondary" size="xs" isIconOnly aria-label="Mention">
+                  <AtLineIcon />
+                </Button>
+                <Button variant="secondary" size="xs" isIconOnly aria-label="Reset">
+                  <ResetLineIcon />
+                </Button>
+              </>
+            ) : undefined
+          }
+          footerEnd={
+            b.omni ? (
+              <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse">
+                <SmallScreenLineIcon />
+              </Button>
+            ) : undefined
+          }
+        />
+      );
+      if (!b.templates) return <div key={key} className="contents">{textarea}</div>;
+      return (
+        <CreationPanelGroup key={key} className="min-h-0 flex-1">
+          {textarea}
+          <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={noop} />
+        </CreationPanelGroup>
+      );
+    }
+    case "selection":
+      return (
+        <SelectionGroup
+          key={key}
+          type="selectableCard"
+          aria-label={b.label}
+          defaultValue={b.value}
+          options={b.options.map((o) => ({ id: o, label: o }))}
+        />
+      );
+    case "item":
+      return (
+        <CreationPanelItem
+          key={key}
+          icon={b.icon === "style" ? <StyleFillIcon /> : <VolumeLineIcon />}
+          title={b.title}
+          onPress={noop}
+        />
+      );
+    case "tip":
+      return <CreationPanelTip key={key}>{b.text}</CreationPanelTip>;
+    case "tts":
+      return (
+        <div key={key} className="flex w-full flex-col gap-2">
+          <div className="flex w-full gap-2">
+            {["A", "B"].map((s) => (
+              <div key={s} className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="px-1 typo-body-12-400 text-foreground-tertiary">Speaker {s}</span>
+                <CreationPanelItem icon={<VolumeLineIcon />} title={`Voice ${s}`} onPress={noop} />
+              </div>
+            ))}
+          </div>
+          {[0, 1].map((i) => (
+            <TextArea
+              key={i}
+              variant="speech"
+              aria-label={`Dialog ${i + 1}`}
+              placeholder="Type here... Highlight text or type tags like [Cheerful] to add emotion."
+              headerStart={
+                <Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>
+                  Speaker A
+                </Button>
+              }
+              headerEnd={
+                <Button variant="ghost" size="xs" isIconOnly aria-label="Remove dialog">
+                  <CloseLineIcon />
+                </Button>
+              }
+            />
+          ))}
+          <div className="flex w-full gap-1">
+            <Button variant="secondary" size="md" startIcon={<PlusLineIcon />} className="flex-1">
+              Add Dialog
+            </Button>
+            <Button variant="secondary" size="md" isIconOnly aria-label="Paste script">
+              <ClipboardLineIcon />
+            </Button>
+          </div>
+        </div>
+      );
+    case "imageEdit":
+      return (
+        <div key={key} className="flex h-[143px] w-full gap-2">
+          <div className="w-[143px] shrink-0">{renderUpload({ media: "image", title: "Add Images", height: 143, assets: true }, state)}</div>
+          <img src={TUTORIAL_IMAGE} alt="How to Use Image Editing" className="h-full min-w-0 flex-1 rounded-xl object-cover" />
+        </div>
+      );
+  }
+}
+
+/** 按 spec 渲染一种生成功能的面板（文档示例与视觉比对共用）。 */
+export function CreationPanelPreset({ id, state = "default", className = "h-[852px] w-[460px]" }: { id: string; state?: State; className?: string }) {
+  const spec = PANELS.find((p) => p.id === id) ?? PANELS[0]!;
+  const filled = state === "filled";
+  return (
+    <CreationPanel
+      className={className}
+      header={<CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>}
+      footer={
+        <>
+          {spec.params ? (
+            <>
+              <Button variant="secondary" size="lg" isIconOnly aria-label="Settings">
+                <AdjustLineIcon />
+              </Button>
+              <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} onPress={noop} />
+            </>
+          ) : null}
+          <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
+            Generate
+          </Button>
+        </>
+      }
+    >
+      {spec.blocks.map((b, i) => renderBlock(b, state, i))}
+    </CreationPanel>
+  );
+}
+
+/* ── code（与 render 同一份 spec） ─────────────────────────────────────── */
+
+const ind = (s: string, n: number) => s.replace(/^/gm, " ".repeat(n));
+const attr = (name: string, v: unknown) => (v == null || v === false ? "" : v === true ? ` ${name}` : typeof v === "number" ? ` ${name}={${v}}` : ` ${name}="${v}"`);
+
+function uploadCode(u: UploadSpec, index?: number) {
+  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${index && index > 1 ? ` index={${index}}` : ""}${u.assets ? " onAssetsPress={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
+}
+
+function blockCode(b: Block): string {
+  switch (b.kind) {
+    case "model": {
+      const m: Model = MODELS[b.model];
+      return `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={openModels}\n/>`;
+    }
+    case "upload":
+      return uploadCode(b.upload);
+    case "uploadRow":
+      return `<div className="flex w-full gap-2">\n${b.uploads.map((u) => ind(`<div className="min-w-0 flex-1">${uploadCode(u)}</div>`, 2)).join("\n")}\n</div>`;
+    case "frames": {
+      const row = '<CreationPanelItem\n  appearance="attached"\n  icon={<MoreFramesLineIcon />}\n  title="Multi-Frame Mode"\n  titleIcon={<HelpFillIcon />}\n  endContent={<Switch size="sm" aria-label="Multi-Frame Mode" isSelected={isMultiFrame} onChange={setMultiFrame} />}\n/>';
+      const top = b.multi
+        ? `{frames.length ? <CreationPanelFrames images={frames} onReset={resetFrames} /> : ${uploadCode(b.uploads![0]!)}}`
+        : `<CreationPanelGroup.Row>\n${b.uploads!.map((u) => ind(`<div className="min-w-0 flex-1">${uploadCode(u)}</div>`, 2)).join("\n")}\n  {/* 两帧都有时显示交换按钮 */}\n  <span className="absolute left-1/2 top-1/2 z-[2] -translate-x-1/2 -translate-y-1/2">\n    <Button variant="secondary-black" size="xs" isIconOnly aria-label="Swap frames"><SwitchLineIcon /></Button>\n  </span>\n</CreationPanelGroup.Row>`;
+      return `<CreationPanelGroup>\n${ind(top, 2)}\n${ind(row, 2)}\n</CreationPanelGroup>`;
+    }
+    case "prompt": {
+      const footer = b.optimize
+        ? '\n  footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}'
+        : b.omni
+          ? '\n  footer={<>{/* @ 引用、重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button>}'
+          : "";
+      const ta = `<TextArea\n  title="Prompt"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
+      if (!b.templates) return ta;
+      return `<CreationPanelGroup className="min-h-0 flex-1">\n${ind(ta, 2)}\n  <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />\n</CreationPanelGroup>`;
+    }
+    case "selection":
+      return `<SelectionGroup\n  type="selectableCard"\n  aria-label="${b.label}"\n  defaultValue="${b.value}"\n  options={[${b.options.map((o) => `{ id: "${o}", label: "${o}" }`).join(", ")}]}\n/>`;
+    case "item":
+      return `<CreationPanelItem icon={${b.icon === "style" ? "<StyleFillIcon />" : "<VolumeLineIcon />"}} title="${b.title}" onPress={${b.icon === "style" ? "openStyles" : "openVoices"}} />`;
+    case "tip":
+      return `<CreationPanelTip>${b.text}</CreationPanelTip>`;
+    case "tts":
+      return `<div className="flex w-full flex-col gap-2">
+  <div className="flex w-full gap-2">
+    {speakers.map((s) => (
+      <div key={s.id} className="flex min-w-0 flex-1 flex-col gap-1">
+        <span className="px-1 typo-body-12-400 text-foreground-tertiary">{s.name}</span>
+        <CreationPanelItem icon={<VolumeLineIcon />} title={s.voice} onPress={() => openVoices(s.id)} />
+      </div>
+    ))}
+  </div>
+  {dialogs.map((d) => (
+    <TextArea
+      key={d.id}
+      variant="speech"
+      aria-label="Dialog"
+      placeholder="Type here... Highlight text or type tags like [Cheerful] to add emotion."
+      headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>{d.speaker}</Button>}
+      headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove dialog"><CloseLineIcon /></Button>}
+    />
+  ))}
+  <div className="flex w-full gap-1">
+    <Button variant="secondary" size="md" startIcon={<PlusLineIcon />} className="flex-1">Add Dialog</Button>
+    <Button variant="secondary" size="md" isIconOnly aria-label="Paste script"><ClipboardLineIcon /></Button>
+  </div>
+</div>`;
+    case "imageEdit":
+      return `<div className="flex h-[143px] w-full gap-2">
+  <div className="w-[143px] shrink-0">
+    <Upload media="image" title="Add Images" height={143} onAssetsPress={openAssets} />
+  </div>
+  {/* 教程视频封面 */}
+  <img src={tutorialCoverUrl} alt="How to Use Image Editing" className="h-full min-w-0 flex-1 rounded-xl object-cover" />
+</div>`;
+  }
+}
+
+export function panelCode(id: string) {
+  const spec = PANELS.find((p) => p.id === id) ?? PANELS[0]!;
+  const footer = spec.params
+    ? `<>
+      <Button variant="secondary" size="lg" isIconOnly aria-label="Settings" onPress={openSettings}>
+        <AdjustLineIcon />
+      </Button>
+      <CreationPanelParams
+        items={[${spec.params.map(([icon, label]) => `{ icon: ${PARAM_ICONS[icon].code}, label: "${label}" }`).join(", ")}]}
+        onPress={openSettings}
+      />
+      <Button variant="primary" size="lg" className="flex-1" isDisabled={!canGenerate}>
+        Generate
+      </Button>
+    </>`
+    : `<Button variant="primary" size="lg" className="flex-1" isDisabled={!canGenerate}>
+      Generate
+    </Button>`;
+  return `<CreationPanel
+  className="h-full w-[460px]"
+  header={<CreationPanelHeader icon={${spec.header.iconCode}}>${spec.header.title}</CreationPanelHeader>}
+  footer={
+    ${footer}
+  }
+>
+${spec.blocks.map((b) => ind(blockCode(b), 2)).join("\n")}
+</CreationPanel>`;
+}
+
+/* ── docs ─────────────────────────────────────────────────────────────── */
+
+function CreationPanelPlayground() {
+  return (
+    <Playground
+      minHeight="min-h-[900px]"
+      defaults={{ type: "image-to-video", state: "default" as State }}
+      controls={[
+        { prop: "type", type: "select", options: PANELS.map((p) => p.id) },
+        { prop: "state", type: "segmented", options: (v) => (PANELS.find((p) => p.id === v.type)?.hasFilled ? (["default", "filled"] as State[]) : (["default"] as State[])) },
+      ]}
+      code={(v) => panelCode(v.type)}
+    >
+      {(v) => <CreationPanelPreset key={`${v.type}-${v.state}`} id={v.type} state={v.state} />}
+    </Playground>
+  );
+}
+
+export const creationPanelDocs: ComponentDocs = {
+  compare: PANELS.flatMap((p) => [`creation-panel-${p.id}`, ...(p.hasFilled ? [`creation-panel-${p.id}-filled`] : [])]),
+  preview: () => (
+    <div className="pointer-events-none h-[220px] w-[220px] overflow-hidden">
+      <div className="origin-top-left scale-[0.46]">
+        <CreationPanelPreset id="image-to-video" />
+      </div>
+    </div>
+  ),
+  playground: CreationPanelPlayground,
+  examples: [
+    ...PANELS.map((p) => ({
+      id: p.id,
+      title: p.label,
+      center: true,
+      code: panelCode(p.id),
+      render: () => <CreationPanelPreset id={p.id} />,
+    })),
+    {
+      id: "parts",
+      title: "组成部分",
+      description: "顶部功能切换、选择行（filled / attached / footer）、参数摘要、提示、多帧缩略图、素材引用 Shot。",
+      code: `<CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>
+<CreationPanelItem icon={<VolumeLineIcon />} title="Choose a Voice" onPress={openVoices} />
+<CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }]} onPress={openSettings} />
+<CreationPanelTip>Upscaler V1 has been upgraded to V2 for better quality.</CreationPanelTip>
+<p>A robot dancing in neon lights. <Shot thumbnail={imageUrl}>Image1</Shot></p>
+<Shot isDisabled>Image1</Shot>`,
+      render: () => (
+        <div className="flex w-[444px] flex-col gap-3">
+          <CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>
+          <CreationPanelItem icon={<VolumeLineIcon />} title="Choose a Voice" onPress={noop} />
+          <div className="flex gap-1">
+            <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }, { icon: <Resolution720pLineIcon />, label: "720P" }]} onPress={noop} />
+          </div>
+          <CreationPanelTip>Upscaler V1 has been upgraded to V2 for better quality.</CreationPanelTip>
+          <p className="typo-body-14-400 text-foreground">
+            A robot dancing in neon lights. <Shot thumbnail={IMG}>Image1</Shot> A robot dancing in neon lights. <Shot isDisabled>Video1</Shot>
+          </p>
+        </div>
+      ),
+    },
+  ],
+};

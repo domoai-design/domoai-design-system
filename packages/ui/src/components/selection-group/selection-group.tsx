@@ -30,7 +30,7 @@ export const selectionGroupStyles = tv({
     // plain（Web UI 移动端 Pricing 吸底栏）：无底色，选项平分宽度
     { type: "segmentedOption", variant: "plain", class: { base: "inline-flex w-full items-center gap-1 overflow-clip" } },
     // Figma type=SelectableCard：surface/inverse 底、padding 4、gap 4、radius/lg，撑满父容器
-    { type: "selectableCard", class: { base: "flex w-full items-stretch gap-1 rounded-lg bg-surface-inverse p-1" } },
+    { type: "selectableCard", class: { base: "domo-selection-group--card flex w-full items-stretch gap-1 rounded-lg bg-surface-inverse p-1" } },
   ],
   defaultVariants: { type: "segmentedOption", variant: "filled", size: "md" },
 });

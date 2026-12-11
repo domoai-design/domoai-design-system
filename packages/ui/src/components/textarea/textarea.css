@@ -9,6 +9,18 @@
     gap: 4px; /* space/4 */
   }
 
+  /* height="fill"：占满父容器（纵向 flex）剩余高度 */
+  .textfield.domo-textarea.domo-textarea--fill {
+    flex: 1 1 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    .domo-textarea__box {
+      flex: 1 1 0;
+      min-height: 0;
+    }
+  }
+
   .domo-textarea__box {
     display: flex;
     flex-direction: column;
@@ -39,6 +51,7 @@
     display: flex;
     align-items: center;
     gap: 4px; /* space/4 */
+    min-height: 24px; /* Figma 头部右侧区域固定 24 高，没有 Tutorial 时标题行也是 24 */
     flex-shrink: 0;
     min-width: 0;
     cursor: text;

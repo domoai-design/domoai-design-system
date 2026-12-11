@@ -48,14 +48,19 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
   isFilled?: boolean;
   /** 底部左侧插槽（Figma `footerSlot`），如「AI optimize」按钮。只在 default 变体渲染。 */
   footer?: ReactNode;
+  /** 底部右侧插槽（字数统计之后），如生成面板提示词框的「收起」按钮。只在 default 变体渲染。 */
+  footerEnd?: ReactNode;
   /** 最大字数。传入后底部显示字数统计「当前/最大」（Code/12-400）。 */
   maxLength?: number;
   /** 自定义字数统计文案，默认 `${length}/${maxLength}`。 */
   counterFormatter?: (length: number, maxLength: number) => ReactNode;
   /** 显示右下角缩放手柄（ResizerLine），拖动可调整高度。只在 default 变体生效。 */
   isResizable?: boolean;
-  /** 初始高度（px），默认 160（Figma）。 */
-  height?: number;
+  /**
+   * 初始高度（px），默认 160（Figma）。传 "fill" 时占满父容器剩余高度（父容器需为纵向 flex，如 CreationPanel 内容区），
+   * 此时不支持拖动缩放。
+   */
+  height?: number | "fill";
   /** 错误提示，配合 `isInvalid` 或表单校验使用（Figma 未设计，样式沿用 Input）。 */
   errorMessage?: ReactNode | ((validation: unknown) => ReactNode);
   /** 仅用于布局（宽度、margin）。 */
@@ -84,6 +89,7 @@ export function TextArea({
   headerStart,
   headerEnd,
   footer,
+  footerEnd,
   maxLength,
   counterFormatter,
   isResizable,
@@ -95,13 +101,14 @@ export function TextArea({
 }: TextAreaProps) {
   const [innerLength, setInnerLength] = useState(() => (rest.defaultValue ?? "").length);
   const length = rest.value !== undefined ? rest.value.length : innerLength;
-  const [height, setHeight] = useState(initialHeight);
+  const fill = initialHeight === "fill";
+  const [height, setHeight] = useState(fill ? DEFAULT_HEIGHT : initialHeight);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const drag = useRef<{ y: number; h: number } | null>(null);
 
   const hasTitle = title != null || isRequired || tip != null;
   const hasHeader = headerStart != null || headerEnd != null || hasTitle;
-  const hasFooter = variant === "default" && (footer != null || maxLength != null || isResizable);
+  const hasFooter = variant === "default" && (footer != null || footerEnd != null || maxLength != null || isResizable);
 
   // 点击框内空白处（标题栏、底部栏之间）聚焦输入框
   const focusOnBlank = (e: MouseEvent<HTMLDivElement>) => {
@@ -133,9 +140,9 @@ export function TextArea({
         setInnerLength(v.length);
         onChange?.(v);
       }}
-      className={cn("domo-textarea", className)}
+      className={cn("domo-textarea", fill && "domo-textarea--fill", className)}
     >
-      <div className={textAreaStyles({ variant, isFilled })} style={{ height }} onMouseDown={focusOnBlank}>
+      <div className={textAreaStyles({ variant, isFilled })} style={fill ? undefined : { height }} onMouseDown={focusOnBlank}>
         {hasHeader ? (
           <div className="domo-textarea__header" onMouseDown={focusOnBlank}>
             {headerStart ??
@@ -167,7 +174,8 @@ export function TextArea({
             <span className="domo-textarea__counter">
               {maxLength != null ? (counterFormatter ? counterFormatter(length, maxLength) : `${length}/${maxLength}`) : null}
             </span>
-            {isResizable ? (
+            {footerEnd}
+            {isResizable && !fill ? (
               <div
                 className="domo-textarea__resizer"
                 aria-hidden

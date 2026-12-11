@@ -116,6 +116,13 @@ export interface UploadProps {
   isDisabled?: boolean;
   /** 上传区的无障碍名称，默认按 media 生成（如 "Upload image"）。 */
   "aria-label"?: string;
+  /**
+   * desktop 的高度（px），覆盖默认高度（image / audio 212、video 272、r2v 220）。
+   * 生成面板里按布局使用，如 Image to Video 的 250。与 aspectRatio 二选一。
+   */
+  height?: number;
+  /** desktop 按宽高比撑开高度（CSS aspect-ratio，如 "1 / 1"），用于并排的方形上传区。与 height 二选一。 */
+  aspectRatio?: string;
   /** 仅用于布局（宽度、外边距）。 */
   className?: string;
 }
@@ -376,6 +383,8 @@ export function Upload({
   onEdit,
   onAddToAssets,
   isDisabled,
+  height,
+  aspectRatio,
   className,
   ...rest
 }: UploadProps) {
@@ -613,7 +622,8 @@ export function Upload({
 
   // Figma：image / audio 420×212，video 444×272，r2v 444×220
   const desktopHeight =
-    media === "video" ? "h-[272px]" : media === "r2v" ? "h-[220px]" : "h-[212px]";
+    height != null || aspectRatio != null ? "" : media === "video" ? "h-[272px]" : media === "r2v" ? "h-[220px]" : "h-[212px]";
+  const sizeStyle = desktop && (height != null || aspectRatio != null) ? { height, aspectRatio } : undefined;
   const layout = desktop
     ? `${desktopHeight} ${state === "filled" ? (item?.type === "audio" ? "gap-2 px-10" : "p-2") : media === "r2v" ? "gap-2 p-2" : state === "uploading" ? "gap-1 px-8" : "gap-3 px-8"}`
     : `${state === "filled" ? (item?.type === "audio" ? "gap-2 px-2" : "") : "gap-3 px-1"}`;
@@ -628,6 +638,7 @@ export function Upload({
       onDrop={onDrop}
       getDropOperation={() => "copy"}
       className={s.base({ className: `${layout} ${surface} ${className ?? ""}` })}
+      style={sizeStyle}
     >
       <div className="contents" onPaste={onPaste}>
         {state === "default" ? (
@@ -666,9 +677,11 @@ export function Upload({
             onEdit={onEdit ? () => onEdit(item) : undefined}
             className={
               desktop
-                ? media === "video"
-                  ? "size-64 rounded-md"
-                  : "size-[196px] rounded-md"
+                ? sizeStyle
+                  ? "aspect-square h-full rounded-md" // 自定义高度 / 宽高比：缩略图占满可用高度（如生成面板里 250 高 → 234）
+                  : media === "video"
+                    ? "size-64 rounded-md"
+                    : "size-[196px] rounded-md"
                 : "size-full rounded-xl"
             }
           />

@@ -38,6 +38,7 @@
 | [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
 | [Form](#form) | 表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。 | [Form](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934) |
 | [Navigation](#navigation) | 导航基础件：Web 侧栏 SidebarNavigation（NavigationItem、SidebarNavigationIcon、SidebarLogo、SidebarAvatar）、移动端顶栏 TopBarMobile、移动端底部标签栏 Tabber / TabberItem，以及头像 Avatar。 | [Navigation](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=954-8526) |
+| [CreationPanel](#creationpanel) | 生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。 | [BusinessComponents](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142) |
 
 ## Button
 
@@ -592,10 +593,11 @@ Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 | `headerStart` | `ReactNode` | — | 替换标题区（speech 的说话人选择） | — |
 | `headerEnd` | `ReactNode` | — | 头部右侧操作（Tutorial / 关闭） | showTutorial |
 | `footer` | `ReactNode` | — | 底部左侧插槽（AI optimize 等），仅 default | footerSlot / showFooter |
+| `footerEnd` | `ReactNode` | — | 底部右侧插槽（字数统计之后，如生成面板的收起按钮），仅 default | — |
 | `maxLength` | `number` | — | 最大字数；传入后显示「当前/最大」统计 | — |
 | `counterFormatter` | `(length, maxLength) => ReactNode` | — | 自定义字数统计文案 | — |
 | `isResizable` | `boolean` | — | 右下角缩放手柄，拖动调整高度 | — |
-| `height` | `number` | `160` | 初始高度（px） | — |
+| `height` | `number \| "fill"` | `160` | 初始高度（px）；"fill" 占满父容器（纵向 flex）剩余高度，如 CreationPanel 里的提示词框 | — |
 | `placeholder` | `string` | — | 占位文字 | — |
 | `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态（Figma 未设计，沿用 Input：红色描边 + 提示） | — |
 | `isDisabled` | `boolean` | — | 禁用（整体 50% 透明度） | — |
@@ -1382,6 +1384,8 @@ Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 | `onEdit` | `(file) => void` | — | 图片 / 视频编辑按钮（传入才显示） | — |
 | `onAddToAssets` | `(file) => void` | — | 音频「加入素材库」按钮（传入才显示） | — |
 | `isDisabled` | `boolean` | `false` | 禁用 | — |
+| `height` | `number` | — | desktop 自定义高度（px），覆盖默认 212 / 272 / 220；已上传缩略图随之占满（如生成面板 250 → 234） | — |
+| `aspectRatio` | `string` | — | desktop 按宽高比撑开（如 "1 / 1"），用于并排的方形上传区；与 height 二选一 | — |
 
 **图片上传**
 
@@ -1668,4 +1672,85 @@ Figma：[Navigation / 954:8526](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQ
 
 ```tsx
 <Avatar src={user.avatarUrl} name={user.name} size="sm" />
+```
+
+## CreationPanel
+
+生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。
+
+Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142)
+
+**何时使用**
+
+- 外壳用 `<CreationPanel header footer>`，宽高由父容器决定（Figma 460 × 852）；内容区超出时自动滚动。
+- 顶部放 `<CreationPanelHeader icon>`，放进 `<Dropdown>` 作为功能切换菜单的触发器。
+- 模型、音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`；Templates 放在提示词框下方用 `appearance="footer"`。
+- 上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance="attached"`，并排的上传区放进 `<CreationPanelGroup.Row>`。
+- 提示词框用 `<TextArea height="fill">` 占满剩余高度；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
+- 底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className="flex-1"）；没有参数的功能只放 Generate。
+- 提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。
+
+**不要**
+
+- 不要在内容区自己写卡片背景和圆角：上传区、提示词框、选择组都用组件自带样式（面板内圆角会自动放大一级，与 Figma 一致）。
+- 不要把 Switch 放进可点击的行里：右侧放开关时，CreationPanelItem 不要传 onPress。
+- Generate 在必填内容没填好时用 `isDisabled`，不要隐藏。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `CreationPanel.header` | `ReactNode` | — | 顶部功能切换（第 1 区），通常是 <CreationPanelHeader> | — |
+| `CreationPanel.children` | `ReactNode` | — | 内容区（Figma Content），padding 8、gap 8 | — |
+| `CreationPanel.footer` | `ReactNode` | — | 底部操作栏（Figma ButtonArea 插槽），padding 8、gap 4 | ButtonArea |
+| `CreationPanelHeader.icon / children` | `ReactNode` | — | 功能图标（22px）/ 功能名称（Body/16-700），右侧固定 DownSmallLine | type |
+| `CreationPanelItem.appearance` | `"filled" \| "attached" \| "footer"` | `"filled"` | filled 单独一行（surface/inverse 底、radius xl、高 62）/ attached 接在上传区下方（上描边、高 56）/ footer 提示词框底部（上描边、上下 16） | — |
+| `CreationPanelItem.thumbnail / icon` | `string \| ReactNode` | — | 左侧 38px 缩略图（图片地址或模型 Logo）/ 28px 图标，二选一 | — |
+| `CreationPanelItem.title / description / tag` | `ReactNode` | — | 标题 Body/14-500、描述 Body/12-400（单行省略）、标题后的标签（如 NEW） | — |
+| `CreationPanelItem.titleIcon / descriptionIcon` | `ReactNode` | — | 标题后 14px 图标（如 HelpFill）/ 描述前 12px 图标 | — |
+| `CreationPanelItem.endContent` | `ReactNode` | — | 右侧内容；可点击的行默认 RightSmallLine，开关行传 <Switch> | — |
+| `CreationPanelItem.onPress` | `() => void` | — | 传了才是按钮（打开模型 / 音色选择等） | — |
+| `CreationPanelParams.items` | `{ icon?: ReactNode; label: ReactNode }[]` | — | 参数摘要（比例、时长、清晰度…），竖线分隔；onPress 打开参数设置 | — |
+| `CreationPanelTip.children` | `ReactNode` | — | 提示文字（TipsFill + Body/12-400 tertiary） | — |
+| `CreationPanelFrames.images / onReset` | `string[] / () => void` | — | 多帧模式已上传的帧（叠放）/ 右上角 Reset | — |
+| `Shot.thumbnail / children / isDisabled` | `string / ReactNode / boolean` | — | 提示词里的素材引用：16px 缩略图 + 名称；失效时显示 @名称（foreground-muted） | state |
+
+**Image to Video**
+
+```tsx
+<CreationPanel
+  className="h-[852px] w-[460px]"
+  header={<CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>}
+  footer={
+    <>
+      <Button variant="secondary" size="lg" isIconOnly aria-label="Settings"><AdjustLineIcon /></Button>
+      <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }, { icon: <Resolution720pLineIcon />, label: "720P" }]} onPress={openSettings} />
+      <Button variant="primary" size="lg" className="flex-1" isDisabled={!image}>Generate</Button>
+    </>
+  }
+>
+  <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" onPress={openModels} />
+  <Upload media="image" height={250} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+  <CreationPanelGroup className="min-h-0 flex-1">
+    <TextArea title="Prompt" height="fill" placeholder="Describe the video you want. Clear details make the result better." />
+    <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />
+  </CreationPanelGroup>
+</CreationPanel>
+```
+
+**Frames to Video：首尾帧 + Multi-Frame Mode**
+
+```tsx
+<CreationPanelGroup>
+  <CreationPanelGroup.Row>
+    <div className="min-w-0 flex-1"><Upload media="image" title="Start Frame" height={221} /></div>
+    <div className="min-w-0 flex-1"><Upload media="image" title="End Frame" height={221} /></div>
+  </CreationPanelGroup.Row>
+  <CreationPanelItem appearance="attached" icon={<MoreFramesLineIcon />} title="Multi-Frame Mode" titleIcon={<HelpFillIcon />} endContent={<Switch size="sm" aria-label="Multi-Frame Mode" />} />
+</CreationPanelGroup>
+```
+
+**提示词里的素材引用**
+
+```tsx
+<p>A robot dancing in neon lights. <Shot thumbnail={img}>Image1</Shot> …</p>
+<Shot isDisabled>Image1</Shot>
 ```
