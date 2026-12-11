@@ -81,7 +81,7 @@ export default function MotionPage() {
           ["悬停 / 按下变色、透明度", "CSS", <ClassNames key="c" names={["transition-colors"]} />],
           ["出现 / 消失、展开 / 收起、位移、尺寸", "Motion（组件库）；简单的也可用 CSS", <ClassNames key="c" names={['motionTween("normal", "enter")', "duration-normal ease-enter"]} />],
           ["弹簧、布局变化、拖拽、列表增删", "Motion", <ClassNames key="c" names={['motionSpring("snappy")', "layout"]} />],
-          ["浮层出现 / 消失（Popover、菜单、Tooltip、Modal、Drawer、Toast）", "CSS 动画（组件库已统一，motion.css）", "菜单、弹出面板从触发按钮那一侧展开（slow + enter），收起 fast + exit；Tooltip 淡入（fast）；Modal、Drawer、Toast 进场 slow"],
+          ["浮层出现 / 消失（Popover、菜单、Tooltip、Modal、Drawer、Toast）", "CSS 动画（组件库已统一，motion.css）", "进场 normal + enter（Tooltip fast），退场 fast + exit；Modal、Drawer、Toast 进场 slow；从触发按钮那一侧弹出"],
           ["活动页、主视觉、滚动编排", "GSAP", <ClassNames key="c" names={['gsapEase("enter")']} />],
           ["Figma 原型", "Smart animate", "Custom bezier / Custom spring 填下表的数（Figma 自带的 Gentle、Quick、Bouncy、Slow 没有公开参数，不要直接用）"],
         ]}

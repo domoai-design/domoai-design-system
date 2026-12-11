@@ -1,8 +1,7 @@
 /*
  * 动效预设覆盖 HeroUI 自带的浮层动画和过渡（时长、曲线都来自 @domoai/tokens 的动效预设）。
- * Tooltip、Modal、Drawer、Toast 的关键帧沿用 HeroUI（淡入 + 轻微缩放 / 滑入），只换时长和曲线；菜单和弹出面板换成展开动画：
- * - 菜单、弹出面板（Popover、Dropdown）：从触发按钮那一侧裁切展开 + 淡入（slow + enter），收起反向（fast + exit）
- * - Tooltip：淡入 + 轻微缩放，进场 fast + enter，退场 fast + exit
+ * 关键帧沿用 HeroUI（淡入 + 轻微缩放 + 从触发方向位移 4px / 滑入），只换时长和曲线：
+ * - 小浮层（Popover、Dropdown 菜单）：进场 normal + enter，退场 fast + exit；Tooltip 进场 fast
  * - Modal：背景 normal 淡入；内容 slow + enter；退场 fast + exit
  * - Drawer：滑入 slow + enter，滑出 normal + exit
  * - Toast：进场 slow + enter，退场 normal + exit
@@ -27,21 +26,6 @@
       animation-timing-function: var(--ease-exit);
     }
 
-    /*
-     * 菜单、弹出面板：从触发按钮那一侧展开（裁切展开 + 淡入，内容不缩放）。
-     * 在下方弹出往下展开、上方往上、右侧往右、左侧往左；收起反过来。Tooltip 仍是淡入缩放。
-     */
-    :is(.popover, .dropdown__popover)[data-entering="true"][data-placement] {
-      animation-duration: var(--duration-slow);
-    }
-    :is(.popover, .dropdown__popover)[data-entering="true"][data-placement="bottom"] { animation-name: domo-unfold-down; }
-    :is(.popover, .dropdown__popover)[data-entering="true"][data-placement="top"] { animation-name: domo-unfold-up; }
-    :is(.popover, .dropdown__popover)[data-entering="true"][data-placement="right"] { animation-name: domo-unfold-right; }
-    :is(.popover, .dropdown__popover)[data-entering="true"][data-placement="left"] { animation-name: domo-unfold-left; }
-    :is(.popover, .dropdown__popover)[data-exiting="true"][data-placement="bottom"] { animation-name: domo-fold-up; }
-    :is(.popover, .dropdown__popover)[data-exiting="true"][data-placement="top"] { animation-name: domo-fold-down; }
-    :is(.popover, .dropdown__popover)[data-exiting="true"][data-placement="right"] { animation-name: domo-fold-left; }
-    :is(.popover, .dropdown__popover)[data-exiting="true"][data-placement="left"] { animation-name: domo-fold-right; }
 
     /* ── Modal ── */
     .modal__backdrop[data-entering="true"] {
@@ -112,45 +96,4 @@
       transition-timing-function: var(--ease-standard);
     }
   }
-}
-
-/*
- * 展开 / 收起的裁切关键帧。四周多留 64px，不把阴影裁掉；
- * 动画结束后 clip-path 恢复为 none，与最后一帧一致。
- */
-@keyframes domo-unfold-down {
-  from { opacity: 0; clip-path: inset(0 -64px 100% -64px); }
-  40% { opacity: 1; }
-  to { clip-path: inset(-64px); }
-}
-@keyframes domo-unfold-up {
-  from { opacity: 0; clip-path: inset(100% -64px 0 -64px); }
-  40% { opacity: 1; }
-  to { clip-path: inset(-64px); }
-}
-@keyframes domo-unfold-right {
-  from { opacity: 0; clip-path: inset(-64px 100% -64px 0); }
-  40% { opacity: 1; }
-  to { clip-path: inset(-64px); }
-}
-@keyframes domo-unfold-left {
-  from { opacity: 0; clip-path: inset(-64px 0 -64px 100%); }
-  40% { opacity: 1; }
-  to { clip-path: inset(-64px); }
-}
-@keyframes domo-fold-up {
-  from { clip-path: inset(-64px); }
-  to { opacity: 0; clip-path: inset(0 -64px 100% -64px); }
-}
-@keyframes domo-fold-down {
-  from { clip-path: inset(-64px); }
-  to { opacity: 0; clip-path: inset(100% -64px 0 -64px); }
-}
-@keyframes domo-fold-left {
-  from { clip-path: inset(-64px); }
-  to { opacity: 0; clip-path: inset(-64px 100% -64px 0); }
-}
-@keyframes domo-fold-right {
-  from { clip-path: inset(-64px); }
-  to { opacity: 0; clip-path: inset(-64px 0 -64px 100%); }
 }

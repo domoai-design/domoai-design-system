@@ -23,6 +23,13 @@
     width: var(--trigger-width);
     min-width: 0;
   }
+  /* 与触发元素同宽的菜单（如生成面板的模型菜单）：从触发元素正中弹出（下方弹出时是上边中点，上方弹出时是下边中点） */
+  .dropdown__popover.domo-dropdown__popover--trigger-width[data-placement="bottom"] {
+    transform-origin: 50% 0;
+  }
+  .dropdown__popover.domo-dropdown__popover--trigger-width[data-placement="top"] {
+    transform-origin: 50% 100%;
+  }
 
   .dropdown__menu.domo-dropdown__menu {
     display: flex;
