@@ -222,9 +222,10 @@ export interface CreationPanelGroupProps {
 /**
  * 把上传区和下方的一行拼成一张圆角卡片（radius xl、整体裁切）：如 Frames to Video 的首尾帧 + Multi-Frame Mode。
  * 组内的 Upload、TextArea 去掉自身圆角，并排时用 <CreationPanelGroup.Row> 隔开 2px。需要占满剩余高度时传 className="min-h-0 flex-1"。
+ * 组内 TextArea 聚焦时，聚焦描边画在整张卡片外圈（不画在 TextArea 自己身上），见 creation-panel.css。
  */
 export function CreationPanelGroup({ children, className }: CreationPanelGroupProps) {
-  return <div className={cn("domo-creation-group flex w-full flex-col overflow-hidden rounded-xl", className)}>{children}</div>;
+  return <div className={cn("domo-creation-group relative flex w-full flex-col overflow-hidden rounded-xl", className)}>{children}</div>;
 }
 
 /** 组内并排的上传区（间距 space/2），放在 CreationPanelGroup 里。子元素可用绝对定位放「交换」按钮。 */

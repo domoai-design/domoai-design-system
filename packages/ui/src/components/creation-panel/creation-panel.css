@@ -19,6 +19,25 @@
   .domo-creation-divider {
     box-shadow: inset 0 1px 0 var(--border-secondary);
   }
+  /*
+   * CreationPanelGroup 里的 TextArea（提示词框 + Templates 行）聚焦：描边画在整张圆角卡片外圈，
+   * 规格沿用 TextArea 聚焦（INSIDE 1.5px border/default，出错时 danger-border）。
+   * TextArea 自己的描边在组内去掉（见下方 utilities），否则会画成被卡片圆角裁切的直角框、底边横在 Templates 上方。
+   */
+  .domo-creation-group:has(.domo-textarea__input:focus)::after,
+  .domo-creation-group:has(.domo-textarea[data-invalid="true"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    /* 用内阴影画：border 的 1.5px 会被 Chrome 取整成 1px */
+    box-shadow: inset 0 0 0 var(--primitive-border-width-md) var(--border);
+    pointer-events: none;
+  }
+  .domo-creation-group:has(.domo-textarea[data-invalid="true"])::after {
+    box-shadow: inset 0 0 0 var(--primitive-border-width-md) var(--danger-border);
+  }
 }
 
 @layer utilities {
@@ -38,6 +57,10 @@
   .domo-creation-group .group\/upload > [data-rac],
   .domo-creation-group .domo-textarea__box {
     border-radius: 0;
+  }
+  /* 组内 TextArea 不画自己的聚焦描边，改由整张卡片画（见上方 components 层） */
+  .domo-creation-group .domo-textarea__box {
+    outline: none;
   }
 }
 
