@@ -55,16 +55,21 @@ export interface CreationPanelProps {
  * 面板内部共享的定位信息：底部操作栏（ButtonArea）。
  * CreationSettingsPopover 在面板里时以它为锚点（Figma 生成页 3.2.3 / 3.2.4：浮层贴着操作栏向上弹出，与面板边缘对齐）。
  */
-export const CreationPanelContext = createContext<{ footerRef: RefObject<HTMLDivElement | null> } | null>(null);
+export const CreationPanelContext = createContext<{
+  footerRef: RefObject<HTMLDivElement | null>;
+  /** 面板卡片（第 2 区）：教程浮窗以它为锚点放在面板右侧 */
+  cardRef: RefObject<HTMLDivElement | null>;
+} | null>(null);
 
 export function CreationPanel({ header, children, footer, className }: CreationPanelProps) {
   const s = creationPanelStyles();
   const footerRef = useRef<HTMLDivElement>(null);
+  const cardRef = useRef<HTMLDivElement>(null);
   return (
-    <CreationPanelContext.Provider value={{ footerRef }}>
+    <CreationPanelContext.Provider value={{ footerRef, cardRef }}>
       <section className={s.base({ className })}>
         {header}
-        <div className={s.card()}>
+        <div ref={cardRef} className={s.card()}>
           <div className={s.content()}>{children}</div>
           {footer != null ? (
             <div ref={footerRef} className={s.footer()}>
@@ -124,7 +129,7 @@ export const creationPanelItemStyles = tv({
     },
     interactive: {
       // 可点击的行：悬停 / 按下用 DropdownItem 的 hover 底色 surface/tertiary（Figma DropdownItem state=hover，这一行就是 DropdownItem 搭的）
-      true: "cursor-pointer transition-colors data-[hovered]:bg-surface-tertiary data-[pressed]:bg-surface-tertiary data-[focus-visible]:focus-ring data-[disabled]:cursor-default data-[disabled]:bg-surface-inverse data-[disabled]:opacity-(--disabled-opacity)",
+      true: "group cursor-pointer transition-colors data-[hovered]:bg-surface-tertiary data-[pressed]:bg-surface-tertiary data-[focus-visible]:focus-ring data-[disabled]:cursor-default data-[disabled]:bg-surface-inverse data-[disabled]:opacity-(--disabled-opacity)",
     },
   },
   defaultVariants: { appearance: "filled" },
@@ -149,7 +154,7 @@ export interface CreationPanelItemProps extends Omit<AriaButtonProps, "className
   titleIcon?: ReactNode;
   /** 描述前的 12px 图标。 */
   descriptionIcon?: ReactNode;
-  /** 右侧内容。可点击的行默认显示 RightSmallLine；放开关时传 <Switch>，并且不要传 onPress。 */
+  /** 右侧内容。可点击的行默认显示 RightSmallLine（作为下拉触发器、菜单打开时转 90° 朝下）；放开关时传 <Switch>，并且不要传 onPress。 */
   endContent?: ReactNode;
   className?: string;
 }
@@ -172,7 +177,8 @@ export function CreationPanelItem({
   ...rest
 }: CreationPanelItemProps) {
   const interactive = rest.onPress != null;
-  const end = endContent ?? (interactive ? <RightSmallLineIcon size={20} className="text-foreground" /> : null);
+  // 放进 <Dropdown> 做触发器时：菜单打开（aria-expanded）箭头转 90° 朝下，关闭转回（同 CreationPanelHeader 的箭头；手机端 Figma 打开状态为 DownSmallLine）
+  const end = endContent ?? (interactive ? <RightSmallLineIcon size={20} className="text-foreground transition-transform duration-normal group-aria-expanded:rotate-90 motion-reduce:transition-none" /> : null);
   const inner = (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-3">

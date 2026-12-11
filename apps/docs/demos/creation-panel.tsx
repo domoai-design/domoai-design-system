@@ -54,12 +54,8 @@ import {
   DropdownItem,
   CreationSettingsPopover,
   CreationSettingsSection,
+  CreationTutorialPopover,
   Dropdown,
-  Modal,
-  ModalBody,
-  ModalChecklist,
-  ModalHeader,
-  ModalImage,
   Popover,
   SelectionGroup,
   Shot,
@@ -410,9 +406,9 @@ export const PANELS: PanelSpec[] = [
 
 const noop = () => {};
 
-/* ── 教程弹窗（Figma 生成页教程物料 8478:38031，Modal type=tutorial） ─────────── */
+/* ── 教程浮窗（Figma 生成页教程物料 8478:38031；Omni Reference 见 Web UI A018 12428:177999） ─────────── */
 
-type TutorialKey = "i2v" | "t2v" | "avatar" | "audio" | "v2v" | "tts" | "frames-start" | "frames-end" | "multi-frame";
+type TutorialKey = "omni" | "i2v" | "t2v" | "avatar" | "audio" | "v2v" | "tts" | "frames-start" | "frames-end" | "multi-frame";
 const FRAMES_TIPS = [
   "Step 1: Upload your starting First Frame.",
   "Step 2: Upload your ending Last Frame.",
@@ -420,6 +416,16 @@ const FRAMES_TIPS = [
 ];
 /** 文案照抄 Figma；配图是 Figma 里演示视频 / 图片的画面 */
 const TUTORIALS: Record<TutorialKey, { title: string; tips: string[]; excluded?: string[] }> = {
+  omni: {
+    title: "Omni Reference Guide",
+    tips: [
+      "Add up to 30 images, 10 videos, and 10 audio files.",
+      "Generate videos from text, combine images, video clips, and audio, or create a video from audio alone. Each video or audio reference can be 2–30 seconds long, with a combined duration of up to 30 seconds.",
+      "Use timestamps in your prompt to control when actions and scene transitions happen.",
+      "Edit complex videos more accurately. Match a reference voice, use multiple people as references, and create smoother, more vivid videos.",
+      "Omni Reference intelligently analyzes your references and understands your prompt to generate the video you envision with greater precision.",
+    ],
+  },
   i2v: { title: "Image to Video Guide", tips: ["Upload one image and describe the video you want with prompt."] },
   t2v: {
     title: "Text to Video Guide",
@@ -465,8 +471,9 @@ const TUTORIALS: Record<TutorialKey, { title: string; tips: string[]; excluded?:
 };
 const tutorialImage = (k: TutorialKey) => withBase(`/visual/creation-panel/tutorial-${k}.jpg`);
 
-/** 面板里每个 Tutorial 入口（「面板 id/位置」）打开哪一份教程；Figma 没有设计的入口（Omni Reference、Character to Video、Text to Image）不打开 */
+/** 面板里每个 Tutorial 入口（「面板 id/位置」）打开哪一份教程；Figma 没有设计的入口（Character to Video、Text to Image）不打开 */
 const TUTORIAL_OF: Record<string, TutorialKey> = {
+  "omni-reference/upload": "omni",
   "image-to-video/upload": "i2v",
   "i2v-seedance/upload": "i2v",
   "frames-to-video/frame-0": "frames-start",
@@ -479,8 +486,8 @@ const TUTORIAL_OF: Record<string, TutorialKey> = {
   "text-to-video/prompt": "t2v",
   "text-to-speech/prompt": "tts",
 };
-/** 按入口位置拿到「打开教程」的回调；没有对应教程时返回 undefined */
-type TutorialOpener = (slot: string) => (() => void) | undefined;
+/** 按入口位置拿到「打开教程」的回调（参数是点击事件，用 e.target 定位浮窗）；没有对应教程时返回 undefined */
+type TutorialOpener = (slot: string) => ((e: { target: Element }) => void) | undefined;
 
 /* ── render ───────────────────────────────────────────────────────────── */
 
@@ -492,7 +499,7 @@ function NewTag() {
   );
 }
 
-function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: () => void) {
+function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: (e: { target: Element }) => void) {
   return (
     <Upload
       media={u.media}
@@ -509,7 +516,7 @@ function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: () =>
   );
 }
 
-function MultiFrameRow({ on, onHelp }: { on: boolean; onHelp?: () => void }) {
+function MultiFrameRow({ on, onHelp }: { on: boolean; onHelp?: (e: { target: Element }) => void }) {
   return (
     <CreationPanelItem
       appearance="attached"
@@ -777,14 +784,16 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
   const spec = PANELS.find((p) => p.id === currentId) ?? PANELS[0]!;
   // 只有初始那一种功能沿用传入的 state；切换到别的功能时显示它的默认状态
   const filled = state === "filled" && currentId === id && Boolean(spec.hasFilled);
-  // 点 Tutorial 打开教程弹窗；关闭时保留内容，等退场动画播完
+  // 点 Tutorial 在面板右侧打开教程浮窗（顶部对齐被点的按钮）；关闭时保留内容，等退场动画播完
   const [tutorial, setTutorial] = useState<TutorialKey | null>(null);
   const [tutorialOpen, setTutorialOpen] = useState(false);
+  const [tutorialAnchor, setTutorialAnchor] = useState<Element | null>(null);
   const openTutorial: TutorialOpener = (slot) => {
     const key = TUTORIAL_OF[`${spec.id}/${slot}`];
     return key
-      ? () => {
+      ? (e) => {
           setTutorial(key);
+          setTutorialAnchor(e.target);
           setTutorialOpen(true);
         }
       : undefined;
@@ -793,69 +802,67 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
   const fnId = FUNCTION_OF[spec.id] ?? spec.id;
   const functions = IMAGE_FUNCTIONS.some((f) => f.id === fnId) ? IMAGE_FUNCTIONS : VIDEO_FUNCTIONS;
   return (
-    <>
-      <CreationPanel
-        className={className}
-        header={
-          <Dropdown>
-            <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
-            <CreationFunctionMenu
-              aria-label="Functions"
-              selectionMode="single"
-              selectedKeys={[fnId]}
-              onAction={(key) => {
-                const next = String(key);
-                if (next !== fnId && PANELS.some((p) => p.id === next)) setCurrentId(next);
-              }}
-            >
-              {functions.map((f) => (
-                <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
-                  {f.label}
-                </CreationFunctionItem>
-              ))}
-            </CreationFunctionMenu>
-          </Dropdown>
-        }
-        footer={
-          <>
-            {spec.params ? (
-              <>
-                <Popover>
-                  <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
-                    <AdjustLineIcon />
-                  </Button>
-                  <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
-                    <TogglesContent />
-                  </CreationSettingsPopover>
-                </Popover>
-                <Popover>
-                  <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} />
-                  <CreationSettingsPopover aria-label="Generation settings">
-                    <ParamsContent params={spec.params} />
-                  </CreationSettingsPopover>
-                </Popover>
-              </>
-            ) : null}
-            <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
-              Generate
-            </Button>
-          </>
-        }
-      >
-        {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i, openTutorial))}
-      </CreationPanel>
-      <Modal type="tutorial" isOpen={tutorialOpen} onOpenChange={setTutorialOpen}>
-        {guide && tutorial ? (
-          <>
-            <ModalHeader title={guide.title} />
-            <ModalBody>
-              <ModalImage src={tutorialImage(tutorial)} alt="" />
-              <ModalChecklist items={guide.tips} excludedItems={guide.excluded} />
-            </ModalBody>
-          </>
-        ) : null}
-      </Modal>
-    </>
+    <CreationPanel
+      className={className}
+      header={
+        <Dropdown>
+          <CreationPanelHeader icon={spec.header.icon}>{spec.header.title}</CreationPanelHeader>
+          <CreationFunctionMenu
+            aria-label="Functions"
+            selectionMode="single"
+            selectedKeys={[fnId]}
+            onAction={(key) => {
+              const next = String(key);
+              if (next !== fnId && PANELS.some((p) => p.id === next)) setCurrentId(next);
+            }}
+          >
+            {functions.map((f) => (
+              <CreationFunctionItem key={f.id} id={f.id} icon={f.icon}>
+                {f.label}
+              </CreationFunctionItem>
+            ))}
+          </CreationFunctionMenu>
+        </Dropdown>
+      }
+      footer={
+        <>
+          {spec.params ? (
+            <>
+              <Popover>
+                <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+                  <AdjustLineIcon />
+                </Button>
+                <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+                  <TogglesContent />
+                </CreationSettingsPopover>
+              </Popover>
+              <Popover>
+                <CreationPanelParams items={spec.params.map(([icon, label]) => ({ icon: PARAM_ICONS[icon].node, label }))} />
+                <CreationSettingsPopover aria-label="Generation settings">
+                  <ParamsContent params={spec.params} />
+                </CreationSettingsPopover>
+              </Popover>
+            </>
+          ) : null}
+          <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
+            Generate
+          </Button>
+        </>
+      }
+    >
+      {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i, openTutorial))}
+      {guide && tutorial ? (
+        <CreationTutorialPopover
+          isOpen={tutorialOpen}
+          onOpenChange={setTutorialOpen}
+          anchor={tutorialAnchor}
+          title={guide.title}
+          image={tutorialImage(tutorial)}
+          items={guide.tips}
+          excludedItems={guide.excluded}
+        />
+      ) : null}
+    </CreationPanel>
   );
 }
 

@@ -61,4 +61,5 @@ export {
   type CreationFramePromptProps,
   type CreationFrameTransitionProps,
 } from "./creation-frames.tsx";
+export { CreationTutorialPopover, type CreationTutorialPopoverProps } from "./creation-tutorial.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";

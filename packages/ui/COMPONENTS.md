@@ -1700,7 +1700,7 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 - 浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。
 - 模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。
 - 多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement="right" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size="mobile"`（67 × 90）。
-- 教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction`）、Multi-Frame Mode 的帮助图标都打开 `<Modal type="tutorial">`：`ModalHeader` 标题 + `ModalImage`（演示图 / 视频封面）+ `ModalChecklist`（要点，不支持的写进 `excludedItems`）。每种功能的文案见 Figma 生成页教程物料（8478:38031）。
+- 教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction` 的 `onPress`）、Multi-Frame Mode 的帮助图标都打开 `<CreationTutorialPopover>`：浮窗放在面板右侧 8px、顶部与被点的按钮对齐（把事件的 `e.target` 传给 `anchor`），没有遮罩，点别处或 Esc 关闭。外观同 Modal tutorial（标题 + 演示图 + 要点，不支持的写进 `excludedItems`）；每种功能的文案见 Figma 生成页教程物料（8478:38031）。
 - 参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type="selectableCard">`（选项多时传 `columns`）；开关面板用 `size="sm"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。
 
 **不要**
@@ -1740,6 +1740,7 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 | `CreationFrame*.size` | `"web" \| "mobile"` | `"web"` | web = 正方形占满轨道宽（144）、radius xl；mobile = 67 × 90、radius lg | — |
 | `CreationFramePromptPopover` | `prompt, onPromptChange, duration, onDurationChange, onReset, onSave …` | — | 过渡提示词编辑浮层（360 宽，右侧 4px 弹出）：标题 + 可拖动调高的 TextArea（输入区 80–400，浮层不超出窗口）+ 时长步进 + Reset / Save；静态展示或抽屉里用 CreationFramePrompt | — |
 | `CreationDurationStepper.value / minValue / maxValue` | `number` | `1 – 8` | 时长步进（秒）：两侧 − / +，到边界时置灰 | — |
+| `CreationTutorialPopover` | `isOpen, onOpenChange, anchor, title, image, items, excludedItems?` | — | 教程浮窗（420 宽，外观同 Modal tutorial）：放在 CreationPanel 里时出现在面板右侧 8px、顶部对齐 anchor（被点的 Tutorial 按钮） | — |
 | `ColorSwatchPicker` | `colors?, value, onChange, aria-label` | — | 颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色） | — |
 
 **Image to Video**

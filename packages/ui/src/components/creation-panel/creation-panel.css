@@ -200,6 +200,28 @@
   }
 }
 
+/* ── 教程浮窗（外观同 Modal type=tutorial：420 宽、surface、1px border-secondary 内描边、radius 2xl、shadow/200） ── */
+@layer components {
+  .popover.domo-tutorial-popover {
+    width: 420px;
+    max-width: calc(100vw - 24px);
+    padding: 0;
+    overflow: clip;
+    border-radius: var(--radius-2xl);
+    background-color: var(--surface);
+    box-shadow:
+      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
+      var(--shadow-200);
+    outline: none;
+  }
+  /* 从靠近 Tutorial 按钮的上角弹出 */
+  .popover.domo-tutorial-popover[data-placement="right"] { transform-origin: 0 0; }
+  .popover.domo-tutorial-popover[data-placement="left"] { transform-origin: 100% 0; }
+  .domo-tutorial-popover__header {
+    box-shadow: inset 0 calc(var(--primitive-border-width-sm) * -1) 0 var(--border-secondary);
+  }
+}
+
 /* ── 多帧模式（Figma FramesToVideo 3003:100248） ── */
 @layer components {
   /* 帧轨道内描边（不占布局） */

@@ -24,6 +24,7 @@ import {
   SliderTrack,
   isFileDropItem,
   type DropZoneProps,
+  type PressEvent,
 } from "react-aria-components";
 import { motionSpring, motionTween } from "@domoai/tokens";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
@@ -88,8 +89,8 @@ export interface UploadProps {
   maxFiles?: number;
   /** 显示右上角 Tutorial 按钮，对应 Figma `showTutorial`。默认在传了 onTutorialPress 时显示。 */
   showTutorial?: boolean;
-  /** 点击 Tutorial。 */
-  onTutorialPress?: () => void;
+  /** 点击 Tutorial。`e.target` 是按钮本身，可传给 CreationTutorialPopover 的 anchor。 */
+  onTutorialPress?: (e: PressEvent) => void;
   /** Tutorial 按钮文字，默认 "Tutorial"（mobile 只显示图标）。 */
   tutorialLabel?: string;
   /** 显示 Assets 按钮，对应 Figma `showAssets`。默认在传了 onAssetsPress 时显示。 */
