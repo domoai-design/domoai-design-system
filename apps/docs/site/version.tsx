@@ -23,7 +23,7 @@ import {
 } from "@domoai/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BASE_PATH, IS_SNAPSHOT, SITE_ROOT } from "../lib/base-path";
+import { BASE_PATH, DOCS_COMMIT, IS_SNAPSHOT, IS_STAGING, SITE_ROOT } from "../lib/base-path";
 import {
   buildManifest,
   compareMinor,
@@ -61,8 +61,11 @@ function useManifest() {
 }
 
 /** 跳到另一个版本的同一页；那个版本没有这一页时跳到它的首页 */
-async function goToVersion(v: SiteVersion) {
-  const base = `${SITE_ROOT}${v.path}`.replace(/\/$/, "");
+const goToVersion = (v: SiteVersion) => goToSite(v.path);
+
+/** 跳到网站某个版本（path 相对网站根路径，线上最新版为 "/"）的同一页 */
+async function goToSite(path: string) {
+  const base = `${SITE_ROOT}${path}`.replace(/\/$/, "");
   const page = window.location.pathname.slice(BASE_PATH.length) || "/";
   const target = `${base}${page}`;
   try {
@@ -105,7 +108,7 @@ function useIsDesktop() {
 function useUpdateNotice(enabled: boolean) {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    if (!enabled || IS_SNAPSHOT) return;
+    if (!enabled || IS_SNAPSHOT || IS_STAGING) return;
     const seen = readSeen();
     if (!seen) writeSeen(CURRENT_MINOR);
     else if (compareMinor(CURRENT_MINOR, seen) > 0) setShow(true);
@@ -210,6 +213,20 @@ export function VersionSwitcher({ notice }: { notice?: "desktop" | "mobile" }) {
         </Popover>
       ) : null}
     </>
+  );
+}
+
+/** 测试环境顶部的提示条：这里是还没发布的改动，提供去线上版同一页的入口。 */
+export function StagingBanner() {
+  if (!IS_STAGING) return null;
+  return (
+    <AnnouncementBanner
+      tone="accent"
+      actionLabel="前往线上版"
+      onAction={() => void goToSite("/")}
+    >
+      测试环境：还没发布的改动{DOCS_COMMIT ? `（${DOCS_COMMIT}）` : ""}，组件包仍是 {CURRENT_LABEL}
+    </AnnouncementBanner>
   );
 }
 

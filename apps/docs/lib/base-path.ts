@@ -12,4 +12,13 @@ export const withBase = (path: string) => (path.startsWith("/") ? `${BASE_PATH}$
  * 跨版本的链接（/versions.json、其他版本的页面）要用 SITE_ROOT 拼，不能用 withBase。
  */
 export const IS_SNAPSHOT = /\/v\/[^/]+$/.test(BASE_PATH);
-export const SITE_ROOT = BASE_PATH.replace(/\/v\/[^/]+$/, "");
+
+/**
+ * 测试环境：dev 分支自动构建到 /staging/（NEXT_PUBLIC_DOCS_ENV=staging、NEXT_PUBLIC_BASE_PATH=/staging），
+ * 放的是还没发布的改动；不弹更新提示，版本菜单和「前往线上版」都指向根路径的线上网站。
+ */
+export const IS_STAGING = process.env.NEXT_PUBLIC_DOCS_ENV === "staging";
+/** 构建时的提交号（测试环境顶部提示条里显示） */
+export const DOCS_COMMIT = (process.env.NEXT_PUBLIC_DOCS_COMMIT ?? "").slice(0, 7);
+
+export const SITE_ROOT = BASE_PATH.replace(/\/(?:v\/[^/]+|staging)$/, "");

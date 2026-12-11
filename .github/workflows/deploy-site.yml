@@ -1,22 +1,27 @@
-# 文档站自动发布：main 有新提交时构建静态网站，推送到公开仓库 domoai-design/domoai-design.github.io，
-# 由 GitHub Pages 发布在 https://domoai-design.github.io/ 。
+# 文档站自动发布：构建静态网站，推送到公开仓库 domoai-design/domoai-design.github.io，由 GitHub Pages 发布。
 # 网站仓库里只有构建好的网页和给 AI 读的 llms.txt / ai/*.md；源代码和组件包 Release 在本仓库。
-# 版本快照：每个版本（packages/ui 的 version 前两位，如 3.0）另存一份网站在 /v/3.0/，供版本切换菜单打开旧版本。
-#   发新版本或修 bug 版本（version 变了）时构建快照；平时的推送只更新根路径，已发布的快照原样保留。
+#
+# 两个环境：
+# - 线上（main）：https://domoai-design.github.io/ 。只在发布时更新（dev 合并到 main，同时改版本号）。
+#   版本快照：每个版本（packages/ui 的 version 前两位，如 3.0）另存一份网站在 /v/3.0/，供版本切换菜单打开旧版本；
+#   version 变了才构建快照，平时的推送只更新根路径，已发布的快照原样保留。
+# - 测试（dev）：https://domoai-design.github.io/staging/ 。日常改动推到 dev 就会更新，不发组件包、不弹更新提示；
+#   只替换 /staging/，线上的根路径和 /v/ 原样保留。线上发布时也保留 /staging/。
 # 需要的密钥：SITE_DEPLOY_KEY（公开仓库的可写 Deploy Key 私钥）。
 name: Deploy docs site
 
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   workflow_dispatch:
 
 concurrency:
-  group: deploy-site
+  group: deploy-site-${{ github.ref_name }}
   cancel-in-progress: true
 
 env:
   SITE_REPO: domoai-design/domoai-design.github.io
+  STAGING: ${{ github.ref_name == 'dev' }}
 
 jobs:
   deploy:
@@ -35,17 +40,29 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       # 构建 Token、图标和文档站（含类型检查）；文档站的 build 会先生成 llms.txt
-      - run: pnpm --filter "@domoai/docs..." build
+      - if: env.STAGING != 'true'
+        name: Build site (production, root path)
+        run: pnpm --filter "@domoai/docs..." build
         env:
           DOCS_EXPORT: "1"
           DOCS_DIST_DIR: .next-export
-          # 网站在域名根路径（组织站点 domoai-design.github.io），不需要 NEXT_PUBLIC_BASE_PATH
 
-      # 取回已发布的版本快照（网站仓库是公开的，不需要密钥）
-      - name: Fetch published version snapshots
+      - if: env.STAGING == 'true'
+        name: Build site (staging, /staging/)
+        run: pnpm --filter "@domoai/docs..." build
+        env:
+          DOCS_EXPORT: "1"
+          DOCS_DIST_DIR: .next-export
+          NEXT_PUBLIC_BASE_PATH: /staging
+          NEXT_PUBLIC_DOCS_ENV: staging
+          NEXT_PUBLIC_DOCS_COMMIT: ${{ github.sha }}
+
+      # 取回已发布的网站（公开仓库，不需要密钥）：线上要保留 /v/ 和 /staging/，测试要保留根路径和 /v/
+      - name: Fetch the published site
         run: git clone --depth 1 https://github.com/${{ env.SITE_REPO }}.git ../published-site
 
-      - name: Check whether this version has a snapshot
+      - if: env.STAGING != 'true'
+        name: Check whether this version has a snapshot
         id: snapshot
         run: |
           v=$(node -p "require('./packages/ui/package.json').version")
@@ -60,7 +77,7 @@ jobs:
           fi
 
       # 同一份代码再构建一次，放在 /v/<x.y>/ 下（Token、图标在上一步已构建）
-      - if: steps.snapshot.outputs.build == 'true'
+      - if: env.STAGING != 'true' && steps.snapshot.outputs.build == 'true'
         name: Build version snapshot
         working-directory: apps/docs
         run: |
@@ -72,16 +89,27 @@ jobs:
           DOCS_SKIP_TYPECHECK: "1" # 上一步已做过类型检查
           NEXT_PUBLIC_BASE_PATH: /v/${{ steps.snapshot.outputs.minor }}
 
-      - name: Add version snapshots to the site
+      - name: Assemble the site
         run: |
-          out=apps/docs/.next-export
-          mkdir -p "$out/v"
-          if [ -d ../published-site/v ]; then cp -R ../published-site/v/. "$out/v/"; fi
-          if [ "${{ steps.snapshot.outputs.build }}" = "true" ]; then
-            rm -rf "$out/v/${{ steps.snapshot.outputs.minor }}"
-            cp -R apps/docs/.next-snapshot "$out/v/${{ steps.snapshot.outputs.minor }}"
+          out=site-out
+          rm -rf "$out"
+          if [ "$STAGING" = "true" ]; then
+            # 测试：线上内容原样保留，只替换 /staging/
+            cp -R ../published-site "$out"
+            rm -rf "$out/.git" "$out/staging"
+            cp -R apps/docs/.next-export "$out/staging"
+          else
+            # 线上：新构建放在根路径，带上版本快照和测试环境
+            cp -R apps/docs/.next-export "$out"
+            mkdir -p "$out/v"
+            if [ -d ../published-site/v ]; then cp -R ../published-site/v/. "$out/v/"; fi
+            if [ "${{ steps.snapshot.outputs.build }}" = "true" ]; then
+              rm -rf "$out/v/${{ steps.snapshot.outputs.minor }}"
+              cp -R apps/docs/.next-snapshot "$out/v/${{ steps.snapshot.outputs.minor }}"
+            fi
+            if [ -d ../published-site/staging ]; then cp -R ../published-site/staging "$out/staging"; fi
           fi
-          ls "$out/v"
+          ls "$out" "$out/v"
 
       - name: Publish to the site repository
         uses: peaceiris/actions-gh-pages@v4
@@ -89,7 +117,7 @@ jobs:
           deploy_key: ${{ secrets.SITE_DEPLOY_KEY }}
           external_repository: ${{ env.SITE_REPO }}
           publish_branch: main
-          publish_dir: apps/docs/.next-export
-          force_orphan: true # 公开仓库只保留最新一次构建，不累积历史（版本快照已在上一步放进 v/）
+          publish_dir: site-out
+          force_orphan: true # 公开仓库只保留最新一次构建，不累积历史（快照和测试环境已在上一步放进去）
           enable_jekyll: false # 写入 .nojekyll，否则 GitHub Pages 会忽略 _next 目录
           full_commit_message: "Deploy docs site" # 不附带私有仓库名和提交号

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { Sidebar } from "../../site/sidebar";
 import { Toc } from "../../site/toc";
-import { OldVersionBanner } from "../../site/version";
+import { OldVersionBanner, StagingBanner } from "../../site/version";
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
     <>
+      <StagingBanner />
       <OldVersionBanner />
       <div className="flex w-full flex-col md:flex-row">
         <Sidebar />
