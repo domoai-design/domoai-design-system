@@ -62,3 +62,71 @@ fixtures.push(
   part("creation-settings-toggles", "CreationSettings / 开关面板", "2688:6637", 324, 420, { x: 32, y: 16, w: 260, h: 356 }),
   part("creation-chatbox", "CreationChatBox", "6138:202020", 375, 56, {}),
 );
+
+// 模型选择下拉（4507:69435）：最大高度 355、超出滚动；Figma 截图带阴影区（左右 32、上 16），所在区块底色 rgb(26 26 26)
+fixtures.push({
+  slug: "dropdown-model",
+  title: "Dropdown / 模型选择（maxHeight 355）",
+  figmaNode: "4507:69435",
+  baseline: "dropdown-model.png",
+  width: 508,
+  height: 419,
+  background: "rgb(26 26 26)",
+  cells: [{ nodeId: "4507:69435", label: "model / DomoAI 2.5 selected", x: 32, y: 16, w: 444, h: 355, state: "default", props: { part: "dropdown-model" }, selector: ".domo-dropdown__popover" }],
+});
+
+// 多帧模式：MoreFramesUpload（2888:38026，web 128 / mobile 67×90）与 MoreFramesPrompt（2888:38113，360 宽）
+type TileVariant = "add" | "text" | "prompt" | "filled";
+const tile = (nodeId: string, variant: TileVariant, size: "web" | "mobile", state: "default" | "hover" | "disabled", x: number, y: number): Fixture["cells"][number] => ({
+  nodeId,
+  label: `${size} / ${variant} / ${state}`,
+  x,
+  y,
+  w: size === "web" ? 128 : 67,
+  h: size === "web" ? 128 : 90,
+  state: state === "hover" ? "hover" : "default",
+  props: { part: "frame-tile", variant, size, disabled: state === "disabled" },
+});
+fixtures.push({
+  slug: "creation-frame-tiles",
+  title: "CreationFrame tiles（MoreFramesUpload）",
+  figmaNode: "2888:38026",
+  baseline: "creation-frame-tiles.png",
+  width: 755,
+  height: 613,
+  background: "transparent",
+  cells: [
+    tile("2888:38036", "add", "web", "default", 20, 20),
+    tile("2888:38040", "add", "web", "hover", 20, 168),
+    tile("2888:38038", "add", "web", "disabled", 20, 317),
+    tile("2888:38027", "text", "web", "default", 168, 20),
+    tile("2888:38030", "text", "web", "hover", 168, 168),
+    tile("2888:38033", "text", "web", "disabled", 168, 316),
+    tile("2888:38049", "prompt", "web", "default", 316, 20),
+    tile("2888:38044", "prompt", "web", "hover", 316, 168),
+    tile("12805:19021", "filled", "web", "default", 168, 465),
+    tile("2888:38042", "filled", "web", "hover", 20, 465),
+    tile("2888:38054", "add", "mobile", "default", 494, 20),
+    tile("2888:38056", "add", "mobile", "hover", 494, 168),
+    tile("2888:38058", "add", "mobile", "disabled", 494, 317),
+    { ...tile("2888:38060", "filled", "mobile", "default", 494, 465), knownDifference: "67×90 竖图裁切的照片重采样差异（发丝边缘）；删除 / 编辑按钮的位置和尺寸一致" },
+    tile("2888:38062", "text", "mobile", "default", 581, 20),
+    tile("2888:38065", "text", "mobile", "hover", 581, 168),
+    tile("2888:38068", "text", "mobile", "disabled", 581, 317),
+    { ...tile("2888:38071", "prompt", "mobile", "default", 668, 20), knownDifference: "末行省略：Figma 按字符截断（the conte…），浏览器 line-clamp 按单词截断（the…）；行数、字号、时长位置一致" },
+    { ...tile("2888:38076", "prompt", "mobile", "hover", 668, 168), knownDifference: "末行省略：Figma 按字符截断（the conte…），浏览器 line-clamp 按单词截断（the…）；行数、字号、时长位置一致" },
+  ],
+});
+fixtures.push({
+  slug: "creation-frame-prompt",
+  title: "CreationFramePrompt（MoreFramesPrompt）",
+  figmaNode: "2888:38113",
+  baseline: "creation-frame-prompt.png",
+  width: 464,
+  height: 644,
+  background: "transparent",
+  cells: [
+    { nodeId: "2888:38114", label: "Default", x: 52, y: 44, w: 360, h: 260, state: "default", props: { part: "frame-prompt", filled: false } },
+    { nodeId: "2888:38132", label: "Filled", x: 52, y: 324, w: 360, h: 260, state: "default", props: { part: "frame-prompt", filled: true } },
+  ],
+});

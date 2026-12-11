@@ -7,7 +7,11 @@
  */
 
 import {
+  AddImagesLineIcon,
   AdjustLineIcon,
+  AssetsLineIcon,
+  HelpFillIcon,
+  MoreFramesLineIcon,
   CharacterToVideoLineIcon,
   DurationLineIcon,
   FramesToVideoLineIcon,
@@ -27,11 +31,27 @@ import {
   UpscaleLineIcon,
   VideoToVideoLineIcon,
 } from "@domoai/icons";
+import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
 import {
   Button,
   ColorSwatchPicker,
   CreationChatBox,
   CreationChatBoxFunctionButton,
+  CreationFrameAdd,
+  CreationFrameImage,
+  CreationFramePrompt,
+  CreationFramePromptPopover,
+  CreationFramesRail,
+  CreationFrameTransition,
+  CreationPanel,
+  CreationPanelGroup,
+  CreationPanelItem,
+  CreationModelMenu,
+  DropdownItem,
+  DropdownMenu,
+  Switch,
+  Tag,
+  Upload,
   CreationFunctionItem,
   CreationFunctionMenu,
   CreationFunctionSection,
@@ -50,7 +70,11 @@ import {
   SelectionGroup,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
+import { withBase } from "../lib/base-path";
 import type { Example } from "./types";
+
+const FRAME_IMG = withBase("/visual/upload-sample-image.jpg");
+const LONG_PROMPT = "Please describe the content between the two frames. Please describe the content between the two frames.";
 
 /* ── 功能列表 ─────────────────────────────────────────────────────────── */
 
@@ -219,7 +243,163 @@ function MobileSettingsDrawerDemo() {
   );
 }
 
+/* ── 多帧模式（Frames to Video） ──────────────────────────────────────── */
+
+interface Transition {
+  prompt: string;
+  duration: number;
+}
+
+/** 两帧之间的过渡：卡片 + 右侧提示词编辑浮层（Save 才写回，Reset 清空草稿） */
+function TransitionEditor({ value, onChange }: { value: Transition; onChange: (t: Transition) => void }) {
+  const [open, setOpen] = useState(false);
+  const [draft, setDraft] = useState(value);
+  return (
+    <Popover
+      isOpen={open}
+      onOpenChange={(o) => {
+        if (o) setDraft(value);
+        setOpen(o);
+      }}
+    >
+      <CreationFrameTransition prompt={value.prompt} duration={`${value.duration}s`} />
+      <CreationFramePromptPopover
+        prompt={draft.prompt}
+        onPromptChange={(prompt) => setDraft({ ...draft, prompt })}
+        duration={draft.duration}
+        onDurationChange={(duration) => setDraft({ ...draft, duration })}
+        onReset={() => setDraft({ prompt: "", duration: 5 })}
+        onSave={() => {
+          onChange(draft);
+          setOpen(false);
+        }}
+      />
+    </Popover>
+  );
+}
+
+/** 面板 + 右侧帧轨道（Figma 生成页 3.2.5）：打开 Multi-Frame Mode 才显示轨道 */
+function MultiFrameDemo() {
+  const [multi, setMulti] = useState(true);
+  const [frames, setFrames] = useState<string[]>([FRAME_IMG, FRAME_IMG]);
+  const [transitions, setTransitions] = useState<Transition[]>([{ prompt: LONG_PROMPT, duration: 5 }]);
+  const addFrame = () => {
+    if (frames.length >= 8) return;
+    setFrames([...frames, FRAME_IMG]);
+    setTransitions([...transitions, { prompt: "", duration: 5 }]);
+  };
+  const removeFrame = (i: number) => {
+    setFrames(frames.filter((_, j) => j !== i));
+    setTransitions(transitions.filter((_, j) => j !== Math.max(0, i - 1)));
+  };
+  return (
+    <div className="flex items-start gap-2">
+      <CreationPanel
+        className="h-[852px] w-[460px]"
+        header={<CreationPanelHeader icon={<FramesToVideoLineIcon />}>Frames to Video</CreationPanelHeader>}
+        footer={
+          <Button variant="primary" size="lg" className="flex-1" isDisabled={frames.length < 2}>
+            Generate
+          </Button>
+        }
+      >
+        <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} alt="" />} title="DomoAI 2.4.1" description="Lifelike motion and flawless visual consistency" onPress={noop} />
+        <CreationPanelGroup>
+          <Upload media="image" title="Add Multiple Frames (Max 8)" height={221} />
+          <CreationPanelItem
+            appearance="attached"
+            icon={<MoreFramesLineIcon />}
+            title="Multi-Frame Mode"
+            titleIcon={<HelpFillIcon />}
+            endContent={<Switch size="sm" aria-label="Multi-Frame Mode" isSelected={multi} onChange={setMulti} />}
+          />
+        </CreationPanelGroup>
+      </CreationPanel>
+      {multi ? (
+        <CreationFramesRail className="h-[852px]">
+          {frames.map((src, i) => (
+            <div key={i} className="contents">
+              {i > 0 ? (
+                <TransitionEditor value={transitions[i - 1]!} onChange={(t) => setTransitions(transitions.map((x, j) => (j === i - 1 ? t : x)))} />
+              ) : null}
+              <CreationFrameImage src={src} alt={`Frame ${i + 1}`} label="Image 1" onRemove={() => removeFrame(i)} onEdit={noop} />
+            </div>
+          ))}
+          <Dropdown>
+            <CreationFrameAdd isDisabled={frames.length >= 8} />
+            <DropdownMenu aria-label="Add frame" placement="right" offset={4} className="w-[200px] min-w-0" onAction={addFrame}>
+              <DropdownItem id="upload" title="Upload Image" startContent={<AddImagesLineIcon />} />
+              <DropdownItem id="assets" title="Select from Assets" startContent={<AssetsLineIcon />} />
+            </DropdownMenu>
+          </Dropdown>
+        </CreationFramesRail>
+      ) : null}
+    </div>
+  );
+}
+
 /* ── 视觉比对用的静态渲染 ──────────────────────────────────────────────── */
+
+const MODEL_ITEMS: { title: string; desc: string; seedance?: boolean; isNew?: boolean }[] = [
+  { title: "Seedance 2.0 Fast", desc: "Quicker generation with audio & cinematic shots", seedance: true, isNew: true },
+  { title: "Seedance 2.0", desc: "1080p cinematic video with audio & multi-shot support", seedance: true, isNew: true },
+  { title: "DomoAI 2.5", desc: "Audio, cinematic shots & lifelike physics", isNew: true },
+  { title: "DomoAI 2.4.1 Fast", desc: "Blazing fast. Fluid results with zero fuss" },
+  { title: "DomoAI 2.4.1 Advanced", desc: "Lifelike motion and flawless visual consistency" },
+  { title: "DomoAI 2.4 Fast", desc: "Faster speed with better results" },
+  { title: "DomoAI 2.4 Advanced", desc: "Enhanced precision and consistency" },
+];
+
+/** 模型选择下拉常开（4507:69435）：触发器 444 宽、透明 */
+export function ModelMenuStatic() {
+  return (
+    <div className="w-[444px]">
+      <Dropdown isOpen>
+        <CreationPanelItem title="Trigger" onPress={noop} className="opacity-0" />
+        <CreationModelMenu aria-label="Model" selectionMode="single" selectedKeys={["DomoAI 2.5"]}>
+          {MODEL_ITEMS.map((m) => (
+            <DropdownItem
+              key={m.title}
+              id={m.title}
+              thumbnail={m.seedance ? <BytedanceIcon size={22} /> : <DomoAILogo variant="icon" height={28} alt="" />}
+              title={m.title}
+              tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined}
+              description={m.desc}
+            />
+          ))}
+        </CreationModelMenu>
+      </Dropdown>
+    </div>
+  );
+}
+
+/** MoreFramesUpload 组件集的单个变体（2888:38026） */
+export function FrameTileCell({ variant, size, disabled }: { variant: "add" | "text" | "prompt" | "filled"; size: "web" | "mobile"; disabled?: boolean }) {
+  const box = size === "web" ? "w-32" : "";
+  if (variant === "add")
+    return (
+      <div className={box}>
+        <CreationFrameAdd size={size} isDisabled={disabled} />
+      </div>
+    );
+  if (variant === "text" || variant === "prompt")
+    return (
+      <div className={box}>
+        <CreationFrameTransition size={size} prompt={variant === "prompt" ? LONG_PROMPT : undefined} duration="5s" isDisabled={disabled} />
+      </div>
+    );
+  return (
+    <div className={box}>
+      <CreationFrameImage size={size} src={FRAME_IMG} label="Image 1" onRemove={noop} onEdit={noop} />
+    </div>
+  );
+}
+
+/** MoreFramesPrompt 组件集的单个变体（2888:38113） */
+export function FramePromptCell({ filled }: { filled: boolean }) {
+  return <CreationFramePrompt defaultPrompt={filled ? "A girl is talking in the street." : undefined} defaultDuration={8} />;
+}
+
 
 /** 菜单在 Dropdown 里常开（触发器透明），比对时按 .domo-function-menu 截图。 */
 export function FunctionMenuStatic({ group }: { group: "video" | "image" | "mobile" }) {
@@ -354,6 +534,39 @@ export const partsExamples: Example[] = [
   </CreationSettingsPopover>
 </Popover>`,
     render: () => <ParamsPopoverDemo />,
+  },
+  {
+    id: "multi-frame",
+    title: "多帧模式（Frames to Video）",
+    description:
+      "打开 Multi-Frame Mode 后，面板右侧 8px 出现帧轨道（160 宽、与面板同高）：图片帧之间是过渡卡片（提示词 + 时长），点开在右侧编辑（时长 1–8s，Save 保存、Reset 清空）；末尾「+」在右侧弹出 Upload Image / Select from Assets，最多 8 帧。",
+    code: `<div className="flex items-start gap-2">
+  <CreationPanel …>
+    <CreationPanelGroup>
+      <Upload media="image" title="Add Multiple Frames (Max 8)" height={221} … />
+      <CreationPanelItem appearance="attached" icon={<MoreFramesLineIcon />} title="Multi-Frame Mode" titleIcon={<HelpFillIcon />}
+        endContent={<Switch size="sm" aria-label="Multi-Frame Mode" isSelected={multi} onChange={setMulti} />} />
+    </CreationPanelGroup>
+  </CreationPanel>
+  {multi ? (
+    <CreationFramesRail className="h-[852px]">
+      <CreationFrameImage src={frame1} label="Image 1" onRemove={…} onEdit={…} />
+      <Popover isOpen={open} onOpenChange={setOpen}>
+        <CreationFrameTransition prompt={t.prompt} duration={\`\${t.duration}s\`} />
+        <CreationFramePromptPopover prompt={draft.prompt} onPromptChange={…} duration={draft.duration} onDurationChange={…} onReset={…} onSave={save} />
+      </Popover>
+      <CreationFrameImage src={frame2} label="Image 2" onRemove={…} onEdit={…} />
+      <Dropdown>
+        <CreationFrameAdd isDisabled={frames.length >= 8} />
+        <DropdownMenu aria-label="Add frame" placement="right" offset={4} className="w-[200px] min-w-0" onAction={add}>
+          <DropdownItem id="upload" title="Upload Image" startContent={<AddImagesLineIcon />} />
+          <DropdownItem id="assets" title="Select from Assets" startContent={<AssetsLineIcon />} />
+        </DropdownMenu>
+      </Dropdown>
+    </CreationFramesRail>
+  ) : null}
+</div>`,
+    render: () => <MultiFrameDemo />,
   },
   {
     id: "mobile-settings",

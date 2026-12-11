@@ -50,6 +50,8 @@ import {
   CreationPanelTip,
   CreationFunctionItem,
   CreationFunctionMenu,
+  CreationModelMenu,
+  DropdownItem,
   CreationSettingsPopover,
   CreationSettingsSection,
   Dropdown,
@@ -107,6 +109,32 @@ const MODELS = {
   },
 } satisfies Record<string, Model>;
 type ModelKey = keyof typeof MODELS;
+
+/** 模型行点开后的模型列表（Figma Web UI A018 / A047；最大高度 355，超出滚动） */
+const SEEDANCE = <BytedanceIcon size={22} />;
+const DOMO = <DomoAILogo variant="icon" height={28} alt="" />;
+const MODEL_LISTS: Record<"video" | "upscale", { title: string; description: string; isNew?: boolean; thumb: ReactNode }[]> = {
+  video: [
+    { title: "Seedance 2.0 Fast", description: "Quicker generation with audio & cinematic shots", isNew: true, thumb: SEEDANCE },
+    { title: "Seedance 2.0", description: "1080p cinematic video with audio & multi-shot support", isNew: true, thumb: SEEDANCE },
+    { title: "DomoAI 2.5", description: "Audio, cinematic shots & lifelike physics", isNew: true, thumb: DOMO },
+    { title: "DomoAI 2.4.1 Fast", description: "Blazing fast. Fluid results with zero fuss", thumb: DOMO },
+    { title: "DomoAI 2.4.1 Advanced", description: "Lifelike motion and flawless visual consistency", thumb: DOMO },
+    { title: "DomoAI 2.4 Fast", description: "Faster speed with better results", thumb: DOMO },
+    { title: "DomoAI 2.4 Advanced", description: "Enhanced precision and consistency", thumb: DOMO },
+  ],
+  upscale: [
+    { title: "DomoAI Upscale V2", description: "High-fidelity AI upscaling", isNew: true, thumb: DOMO },
+    { title: "DomoAI Upscale V1", description: "Classic upscaling model", thumb: DOMO },
+  ],
+};
+const MODEL_LIST_OF: Partial<Record<ModelKey, keyof typeof MODEL_LISTS>> = {
+  domo25: "video",
+  domo241: "video",
+  seedance25: "video",
+  seedance20fast: "video",
+  upscaleV2: "upscale",
+};
 
 /* ── 参数摘要 ─────────────────────────────────────────────────────────── */
 
@@ -413,7 +441,7 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
   switch (b.kind) {
     case "model": {
       const m: Model = MODELS[b.model];
-      return (
+      const row = (
         <CreationPanelItem
           key={key}
           thumbnail={m.thumb}
@@ -423,6 +451,20 @@ function renderBlock(b: Block, state: State, key: number): ReactNode {
           descriptionIcon={m.styleModel ? <StyleFillIcon /> : undefined}
           onPress={noop}
         />
+      );
+      const listKey = MODEL_LIST_OF[b.model];
+      if (!listKey) return row;
+      const list = MODEL_LISTS[listKey];
+      const items = list.some((x) => x.title === m.title) ? list : [{ title: m.title, description: m.description, isNew: m.isNew, thumb: m.thumb as ReactNode }, ...list];
+      return (
+        <Dropdown key={key}>
+          {row}
+          <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection defaultSelectedKeys={[m.title]}>
+            {items.map((x) => (
+              <DropdownItem key={x.title} id={x.title} thumbnail={x.thumb} title={x.title} tag={x.isNew ? <NewTag /> : undefined} description={x.description} />
+            ))}
+          </CreationModelMenu>
+        </Dropdown>
       );
     }
     case "upload":
@@ -678,7 +720,9 @@ function blockCode(b: Block): string {
   switch (b.kind) {
     case "model": {
       const m: Model = MODELS[b.model];
-      return `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={openModels}\n/>`;
+      const item = `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={() => {}}\n/>`;
+      if (!MODEL_LIST_OF[b.model]) return item.replace("onPress={() => {}}", "onPress={openStyles}");
+      return `{/* 点模型行：列表在行下方 4px 弹出、与行同宽、最大高度 355 */}\n<Dropdown>\n${ind(item, 2)}\n  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(k) => setModel([...k][0])}>\n    {models.map((m) => (\n      <DropdownItem key={m.id} id={m.id} thumbnail={m.logo} title={m.name} tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined} description={m.description} />\n    ))}\n  </CreationModelMenu>\n</Dropdown>`;
     }
     case "upload":
       return uploadCode(b.upload);

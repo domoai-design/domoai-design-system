@@ -16,6 +16,8 @@ export const creationPanelMeta: ComponentMeta = {
       "提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。",
       "功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant=\"list\"` + `<CreationFunctionSection>` 分组。",
       "浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。",
+      "模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。",
+      "多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement=\"right\" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size=\"mobile\"`（67 × 90）。",
       "参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type=\"selectableCard\">`（选项多时传 `columns`）；开关面板用 `size=\"sm\"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。",
     ],
     dont: [
@@ -46,6 +48,14 @@ export const creationPanelMeta: ComponentMeta = {
     { name: "CreationSettingsPopover.size", type: '"md" | "sm"', default: '"md"', description: "md 参数面板（padding 16、组间距 16）；sm 开关面板（padding 8、行间距 4）。需传 aria-label；静态展示 / 抽屉里用 CreationSettingsPanel" },
     { name: "CreationSettingsSection.label", type: "ReactNode", description: "参数组标题（Body/14-500 tertiary），下面放 SelectionGroup" },
     { name: "CreationSettingsToggle", type: "title, info?, isSelected, onChange …", description: "开关行：名称 + 可选说明（InfoCircleLine 悬停提示）+ Switch sm" },
+    { name: "CreationModelMenu", type: "同 DropdownMenu", description: "面板里的模型选择菜单：bottom start、offset 4、与触发行同宽、maxHeight 355（都可覆盖）" },
+    { name: "CreationFramesRail.children", type: "ReactNode", description: "多帧轨道（160 宽、surface 底、radius 2xl、padding 8、shadow/200），内容超出时滚动；高度由父容器决定" },
+    { name: "CreationFrameImage.src / label / onRemove / onEdit", type: "string / ReactNode / () => void", description: "图片帧：左上角标签（如 Image 1）；Web 悬停显示右上角删除、右下角编辑，移动端删除在右上角外侧、编辑常显", figmaProp: "type=image" },
+    { name: "CreationFrameTransition.prompt / duration", type: "string / ReactNode", description: "两帧之间的过渡卡片：没有提示词时显示 PromptLine + 时长，有提示词时显示提示词（按卡片高度省略）+ 时长；放进 Popover 作为触发器", figmaProp: "type=prompt" },
+    { name: "CreationFrameAdd", type: "AriaButtonProps", description: "末尾的「+」添加帧，放进 Dropdown 作为触发器；满 8 帧时 isDisabled", figmaProp: "type=add" },
+    { name: "CreationFrame*.size", type: '"web" | "mobile"', default: '"web"', description: "web = 正方形占满轨道宽（144）、radius xl；mobile = 67 × 90、radius lg" },
+    { name: "CreationFramePromptPopover", type: "prompt, onPromptChange, duration, onDurationChange, onReset, onSave …", description: "过渡提示词编辑浮层（360 宽，右侧 4px 弹出）：标题 + 可拖动调高的 TextArea + 时长步进 + Reset / Save；静态展示或抽屉里用 CreationFramePrompt" },
+    { name: "CreationDurationStepper.value / minValue / maxValue", type: "number", default: "1 – 8", description: "时长步进（秒）：两侧 − / +，到边界时置灰" },
     { name: "ColorSwatchPicker", type: "colors?, value, onChange, aria-label", description: "颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色）" },
   ],
   examples: [
@@ -79,6 +89,34 @@ export const creationPanelMeta: ComponentMeta = {
   </CreationPanelGroup.Row>
   <CreationPanelItem appearance="attached" icon={<MoreFramesLineIcon />} title="Multi-Frame Mode" titleIcon={<HelpFillIcon />} endContent={<Switch size="sm" aria-label="Multi-Frame Mode" />} />
 </CreationPanelGroup>`,
+    },
+    {
+      title: "模型选择（最大高度 355）",
+      code: `<Dropdown>
+  <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" description="Audio, cinematic shots & lifelike physics" onPress={() => {}} />
+  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(keys) => setModel([...keys][0])}>
+    <DropdownItem id="domoai-2.5" thumbnail={<DomoAILogo variant="icon" height={22} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" />
+    {/* … */}
+  </CreationModelMenu>
+</Dropdown>`,
+    },
+    {
+      title: "多帧轨道（Multi-Frame Mode）",
+      code: `<CreationFramesRail className="h-[852px]">
+  <CreationFrameImage src={frame1} label="Image 1" onRemove={…} onEdit={…} />
+  <Popover>
+    <CreationFrameTransition prompt={prompt} duration="5s" />
+    <CreationFramePromptPopover prompt={draft} onPromptChange={setDraft} duration={seconds} onDurationChange={setSeconds} onReset={reset} onSave={save} />
+  </Popover>
+  <CreationFrameImage src={frame2} label="Image 2" onRemove={…} onEdit={…} />
+  <Dropdown>
+    <CreationFrameAdd isDisabled={frames.length >= 8} />
+    <DropdownMenu aria-label="Add frame" placement="right" offset={4} onAction={add}>
+      <DropdownItem id="upload" title="Upload Image" startContent={<AddImagesLineIcon />} />
+      <DropdownItem id="assets" title="Select from Assets" startContent={<AssetsLineIcon />} />
+    </DropdownMenu>
+  </Dropdown>
+</CreationFramesRail>`,
     },
     {
       title: "提示词里的素材引用",

@@ -2,7 +2,7 @@
 
 import type { Cell } from "@domoai/visual-tests/fixtures";
 import { CreationPanelPreset, PANELS } from "../../../../demos/creation-panel";
-import { ChatBoxStatic, FunctionMenuStatic, TogglesPanel, VideoSettingsPanel } from "../../../../demos/creation-panel-parts";
+import { ChatBoxStatic, FramePromptCell, FrameTileCell, FunctionMenuStatic, ModelMenuStatic, TogglesPanel, VideoSettingsPanel } from "../../../../demos/creation-panel-parts";
 
 /** 每个变体一个用例：creation-panel-<id> / creation-panel-<id>-filled */
 export const CREATION_PANEL_SLUGS = [
@@ -13,6 +13,9 @@ export const CREATION_PANEL_SLUGS = [
   "creation-settings-video",
   "creation-settings-toggles",
   "creation-chatbox",
+  "dropdown-model",
+  "creation-frame-tiles",
+  "creation-frame-prompt",
 ];
 
 export function Render({ cell }: { cell: Cell }) {
@@ -23,5 +26,11 @@ export function Render({ cell }: { cell: Cell }) {
   if (part === "creation-settings-video") return <VideoSettingsPanel />;
   if (part === "creation-settings-toggles") return <TogglesPanel />;
   if (part === "creation-chatbox") return <ChatBoxStatic />;
+  if (part === "dropdown-model") return <ModelMenuStatic />;
+  if (part === "frame-tile") {
+    const p = cell.props as { variant: "add" | "text" | "prompt" | "filled"; size: "web" | "mobile"; disabled?: boolean };
+    return <FrameTileCell variant={p.variant} size={p.size} disabled={p.disabled} />;
+  }
+  if (part === "frame-prompt") return <FramePromptCell filled={(cell.props as { filled: boolean }).filled} />;
   return <CreationPanelPreset id={id} state={state} />;
 }

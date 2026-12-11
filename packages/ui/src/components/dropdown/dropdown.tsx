@@ -30,14 +30,39 @@ export function Dropdown(props: DropdownProps) {
 export interface DropdownMenuProps<T extends object> extends Omit<HeroMenuProps<T>, "className"> {
   /** 浮层位置，默认 bottom start。 */
   placement?: HeroPopoverProps["placement"];
+  /** 与触发元素的距离（px）。 */
+  offset?: number;
+  /** 水平偏移（px）。 */
+  crossOffset?: number;
+  /**
+   * 浮层最大高度（px），超出后整个浮层内滚动（上下 padding 随内容滚动，底部最后一项在边缘被截断，与 Figma 一致）。
+   * 如模型选择 355（Figma 4507:69435）。不传时最多占满可用视口高度。
+   */
+  maxHeight?: number;
+  /** 宽度与触发元素相同（如生成面板里的模型选择行，444）。 */
+  matchTriggerWidth?: boolean;
   /** 仅用于布局（如宽度 `w-[460px]` 以外请优先用 min-w 等语义化写法）。 */
   className?: string;
 }
 
 /** 下拉浮层 + 菜单（Figma `Dropdown`）：surface 底、radius 16、padding 8、项间距 4。 */
-export function DropdownMenu<T extends object>({ placement = "bottom start", className, ...rest }: DropdownMenuProps<T>) {
+export function DropdownMenu<T extends object>({
+  placement = "bottom start",
+  offset,
+  crossOffset,
+  maxHeight,
+  matchTriggerWidth,
+  className,
+  ...rest
+}: DropdownMenuProps<T>) {
   return (
-    <HeroDropdown.Popover placement={placement} className={cn("domo-dropdown__popover", className)}>
+    <HeroDropdown.Popover
+      placement={placement}
+      offset={offset}
+      crossOffset={crossOffset}
+      maxHeight={maxHeight}
+      className={cn("domo-dropdown__popover", matchTriggerWidth && "domo-dropdown__popover--trigger-width", className)}
+    >
       <HeroDropdown.Menu {...rest} className="domo-dropdown__menu" />
     </HeroDropdown.Popover>
   );

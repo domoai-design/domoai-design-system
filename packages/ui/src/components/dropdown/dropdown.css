@@ -12,6 +12,16 @@
     box-shadow:
       inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
       var(--shadow-200);
+    /* 超出 maxHeight（或视口）时整个浮层内滚动：padding 随内容滚动，最后一项在底边被截断（Figma 4507:69435） */
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  /* 与触发元素同宽（RAC 提供 --trigger-width） */
+  .dropdown__popover.domo-dropdown__popover.domo-dropdown__popover--trigger-width {
+    width: var(--trigger-width);
+    min-width: 0;
   }
 
   .dropdown__menu.domo-dropdown__menu {

@@ -43,6 +43,7 @@ function ModelSelect() {
         disallowEmptySelection
         selectedKeys={selected}
         onSelectionChange={(k) => setSelected(new Set(k as Set<string>))}
+        maxHeight={355}
         className="w-[444px]"
       >
         {MODELS.map((m) => (
@@ -197,12 +198,12 @@ export const dropdownDocs: ComponentDocs = {
       id: "single-select",
       title: "单选（模型选择）",
       description:
-        "对应 Figma 模型选择（4507:69435）：thumbnail 传模型 Logo 时，放在 38px 的 surface/tertiary 方块里；选中项显示浅底与对勾；标题后可加 NEW 标签。面板宽度按场景用 className 设置（这里 444px）。",
+        "对应 Figma 模型选择（4507:69435）：thumbnail 传模型 Logo 时，放在 38px 的 surface/tertiary 方块里；选中项显示浅底与对勾；标题后可加 NEW 标签。面板宽度按场景用 className 设置（这里 444px）；最大高度 355，超出后在浮层内滚动（maxHeight={355}）。生成面板里用 CreationModelMenu（在模型行下方弹出、与行同宽）。",
       code: `import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
 
 <Dropdown>
   <Button variant="secondary" endIcon={<DownSmallLineIcon />}>DomoAI 2.5</Button>
-  <DropdownMenu aria-label="Model" selectionMode="single" selectedKeys={selected} onSelectionChange={setSelected} className="w-[444px]">
+  <DropdownMenu aria-label="Model" selectionMode="single" selectedKeys={selected} onSelectionChange={setSelected} maxHeight={355} className="w-[444px]">
     <DropdownItem id="seedance-2-fast" title="Seedance 2.0 Fast" description="Quicker generation with audio & cinematic shots"
       thumbnail={<BytedanceIcon size={22} />} tag={<Tag size="xs" color="accent">NEW</Tag>} />
     <DropdownItem id="domoai-2.5" title="DomoAI 2.5" description="Audio, cinematic shots & lifelike physics"

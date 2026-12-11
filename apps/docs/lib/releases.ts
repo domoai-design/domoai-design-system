@@ -30,6 +30,24 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.2.0",
+    date: "2026-12-11",
+    highlights: [
+      "新增多帧模式（Frames to Video）：帧轨道、图片帧、过渡提示词卡片与编辑浮层、添加帧菜单",
+      "新增 CreationModelMenu：模型菜单在模型行下方弹出、与行同宽，最大高度 355 后滚动",
+      "DropdownMenu 支持 maxHeight / offset / matchTriggerWidth",
+    ],
+    changes: {
+      added: [
+        "CreationFramesRail、CreationFrameImage、CreationFrameTransition、CreationFrameAdd：多帧轨道与三种帧（Figma FramesToVideo 3003:100248 / MoreFramesUpload 2888:38026，Web / 移动端两种尺寸）",
+        "CreationFramePrompt / CreationFramePromptPopover：过渡提示词编辑（可拖动调高的输入框 + 时长 + Reset / Save，Figma MoreFramesPrompt 2888:38113）",
+        "CreationDurationStepper：时长步进 1–8s",
+        "CreationModelMenu：生成面板里的模型选择菜单（Figma 4507:69435）",
+        "DropdownMenu：maxHeight（超出滚动）、offset / crossOffset、matchTriggerWidth",
+      ],
+    },
+  },
+  {
     version: "3.1.1",
     date: "2026-12-11",
     highlights: ["TextArea 占位文字按 Figma 改为 foreground/muted；创作面板浮层位置与生成页设计稿一致"],

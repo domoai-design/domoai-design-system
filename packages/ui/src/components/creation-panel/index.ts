@@ -25,6 +25,7 @@ export {
   CreationFunctionItem,
   CreationFunctionMenu,
   CreationFunctionSection,
+  CreationModelMenu,
   type CreationChatBoxProps,
   type CreationFunctionItemProps,
   type CreationFunctionMenuProps,
@@ -44,4 +45,20 @@ export {
   type CreationSettingsPopoverProps,
   type CreationSettingsToggleProps,
 } from "./creation-settings.tsx";
+export {
+  CreationDurationStepper,
+  CreationFrameAdd,
+  CreationFrameImage,
+  CreationFramePrompt,
+  CreationFramePromptPopover,
+  CreationFramesRail,
+  CreationFrameTransition,
+  creationFrameTileStyles,
+  type CreationDurationStepperProps,
+  type CreationFrameAddProps,
+  type CreationFrameImageProps,
+  type CreationFramePromptPopoverProps,
+  type CreationFramePromptProps,
+  type CreationFrameTransitionProps,
+} from "./creation-frames.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";

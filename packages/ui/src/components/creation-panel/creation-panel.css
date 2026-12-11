@@ -177,3 +177,26 @@
     outline: none;
   }
 }
+
+/* ── 多帧模式（Figma FramesToVideo 3003:100248） ── */
+@layer components {
+  /* 帧轨道内描边（不占布局） */
+  .domo-frames-rail::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 1px solid var(--border-secondary);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+  /* 图片帧角标：surface-tertiary 叠在 surface-inverse 上 + blur/sm */
+  .domo-frame-chip {
+    background: linear-gradient(var(--surface-tertiary), var(--surface-tertiary)), var(--surface-inverse);
+    backdrop-filter: blur(var(--blur-sm));
+  }
+  /* 图片帧按钮：surface-tertiary 叠在 extended/black 上 + blur/xs */
+  .domo-frame-action {
+    background: linear-gradient(var(--surface-tertiary), var(--surface-tertiary)), var(--extended-black);
+    backdrop-filter: blur(var(--blur-xs));
+  }
+}

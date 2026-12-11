@@ -5,6 +5,7 @@ import { Dropdown as HeroDropdown } from "@heroui/react";
 import type { ComponentProps, ReactNode } from "react";
 import { Button as AriaButton, Header, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn } from "../../lib/cn.ts";
+import { DropdownMenu, type DropdownMenuProps } from "../dropdown/dropdown.tsx";
 
 /**
  * 生成功能切换菜单 — Figma：BusinessComponents / CreationPanel 区块
@@ -170,4 +171,23 @@ export function CreationChatBox({
       </div>
     </div>
   );
+}
+
+/* ── 模型选择菜单 ─────────────────────────────────────────────────────── */
+
+/**
+ * 面板里的模型选择菜单（Figma 4507:69435，交互见 Web UI A018 / A047）：
+ * 在模型行（<CreationPanelItem onPress>）正下方 4px 弹出，与模型行同宽，最大高度 355，超出后滚动；单选，选中项显示对勾。
+ * 菜单项用 <DropdownItem thumbnail title tag description>。
+ *
+ * @example
+ * <Dropdown>
+ *   <CreationPanelItem thumbnail={logo} title="DomoAI 2.5" description="…" onPress={() => {}} />
+ *   <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={…}>
+ *     <DropdownItem id="domoai-2.5" thumbnail={logo} title="DomoAI 2.5" tag={newTag} description="…" />
+ *   </CreationModelMenu>
+ * </Dropdown>
+ */
+export function CreationModelMenu<T extends object>(props: DropdownMenuProps<T>) {
+  return <DropdownMenu placement="bottom start" offset={4} matchTriggerWidth maxHeight={355} {...props} />;
 }
