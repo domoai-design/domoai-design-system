@@ -55,7 +55,6 @@ jobs:
           DOCS_DIST_DIR: .next-export
           NEXT_PUBLIC_BASE_PATH: /staging
           NEXT_PUBLIC_DOCS_ENV: staging
-          NEXT_PUBLIC_DOCS_COMMIT: ${{ github.sha }}
 
       # 取回已发布的网站（公开仓库，不需要密钥）：线上要保留 /v/ 和 /staging/，测试要保留根路径和 /v/
       - name: Fetch the published site

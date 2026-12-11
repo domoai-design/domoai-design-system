@@ -23,7 +23,7 @@ import {
 } from "@domoai/ui";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BASE_PATH, DOCS_COMMIT, IS_SNAPSHOT, IS_STAGING, SITE_ROOT } from "../lib/base-path";
+import { BASE_PATH, IS_SNAPSHOT, IS_STAGING, SITE_ROOT } from "../lib/base-path";
 import {
   buildManifest,
   compareMinor,
@@ -213,20 +213,6 @@ export function VersionSwitcher({ notice }: { notice?: "desktop" | "mobile" }) {
         </Popover>
       ) : null}
     </>
-  );
-}
-
-/** 测试环境顶部的提示条：这里是还没发布的改动，提供去线上版同一页的入口。 */
-export function StagingBanner() {
-  if (!IS_STAGING) return null;
-  return (
-    <AnnouncementBanner
-      tone="accent"
-      actionLabel="前往线上版"
-      onAction={() => void goToSite("/")}
-    >
-      测试环境：还没发布的改动{DOCS_COMMIT ? `（${DOCS_COMMIT}）` : ""}，组件包仍是 {CURRENT_LABEL}
-    </AnnouncementBanner>
   );
 }
 

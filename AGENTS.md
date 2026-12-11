@@ -48,7 +48,7 @@
 - 新组件要在这四处登记：`src/index.ts`（导出）、`src/metas.ts`（元数据）、`src/styles.css`（CSS 导入）、`apps/docs/demos/index.tsx`（示例）。
 - Token 改动：编辑 `packages/tokens/src/*.ts`，然后运行 `pnpm tokens`，会同时生成 CSS、JSON 和 TOKENS.md。
 - 测试与线上两个环境：
-  - 测试（`dev` 分支）：日常改动都推到 dev，自动更新测试环境 https://domoai-design.github.io/staging/ （顶部有「测试环境」提示条）。不改版本号、不建 Release、不弹更新提示，改多少次都行。
+  - 测试（`dev` 分支）：日常改动都推到 dev，自动更新测试环境 https://domoai-design.github.io/staging/ 。不改版本号、不建 Release、不弹更新提示，改多少次都行。
   - 线上（`main` 分支）：确认要发布时，在 dev 上加版本记录、改版本号，再把 dev 合并到 main。之后自动完成：创建 Release（`v<版本>`，附三个 .tgz，说明取自 releases.ts）、更新线上文档站、把这个版本的网站存成快照 `/v/<x.y>/`（顶部版本菜单可切换）。main 只在发布时更新；只改网站说明、急需上线的小改动可以直接推 main（不改版本号）。
 - 发布新版本：在 `apps/docs/lib/releases.ts` 最前面加一条版本记录（版本号、日期、2–3 条更新要点、改动列表，汇总这次发布包含的所有改动），同时把 `packages/{tokens,icons,ui}/package.json` 的 `version` 改成同一个号（两处不一致时文档站构建会失败）。版本号规则：新增组件或修改规范升第二位（3.1.0，老访客会看到更新提示），只有修 bug 升第三位（3.1.1，刷新 V3.1 快照，不弹提示）。本地试打包：`node scripts/pack-packages.ts`（输出到 `release/`）。组件文件第一行必须是 `"use client";`，打包时会检查。
 - 视觉回归：在 `tests/visual/fixtures.ts` 里加用例，在 `tests/visual/baseline/` 里放 Figma 截图，然后运行 `pnpm test:visual`。
