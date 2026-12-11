@@ -48,8 +48,8 @@
     outline: var(--domo-radio-border-width) solid var(--domo-radio-border);
     outline-offset: calc(var(--domo-radio-border-width) * -1);
     transition:
-      background-color 150ms var(--ease-out),
-      outline-color 150ms var(--ease-out);
+      background-color var(--duration-fast) var(--ease-standard),
+      outline-color var(--duration-fast) var(--ease-standard);
   }
 
   /* 键盘聚焦：2px 白色外环（Figma 未设计 focus 态） */
@@ -63,7 +63,7 @@
     border-radius: var(--radius-full);
     background-color: var(--accent);
     opacity: 0;
-    transition: opacity 150ms var(--ease-out);
+    transition: opacity var(--duration-fast) var(--ease-standard);
   }
   .radio.domo-radio[data-selected] .domo-radio__dot {
     opacity: 1;

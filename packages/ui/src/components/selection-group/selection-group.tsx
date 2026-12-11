@@ -42,7 +42,7 @@ export type SelectionGroupSize = NonNullable<GroupStyles["size"]>;
 
 // ── .SegmentedOption ─────────────────────────────────────────────────────
 export const segmentedOptionStyles = tv({
-  base: "inline-flex shrink-0 cursor-pointer items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-3 outline-none transition-colors duration-150 data-[focus-visible]:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[selected]:bg-extended-white data-[selected]:text-foreground-inverse [&_svg]:size-3.5 [&_svg]:shrink-0",
+  base: "inline-flex shrink-0 cursor-pointer items-center justify-center gap-0.5 whitespace-nowrap rounded-full px-3 outline-none transition-colors data-[focus-visible]:focus-ring data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[selected]:bg-extended-white data-[selected]:text-foreground-inverse [&_svg]:size-3.5 [&_svg]:shrink-0",
   variants: {
     variant: {
       // Figma：default 文字 tertiary；hover 底 surface/secondary；selected 白底黑字 Medium；disabled 白字 50%
@@ -89,7 +89,7 @@ export function SegmentedOption({ size, variant, icon, children, className, ...r
 // ── .SelectableCard ──────────────────────────────────────────────────────
 export const selectableCardStyles = tv({
   slots: {
-    base: "flex min-w-0 flex-1 basis-0 cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md text-foreground-tertiary outline-none transition-colors duration-150 typo-body-14-400 data-[focus-visible]:focus-ring data-[hovered]:bg-default-hover data-[selected]:bg-default-hover data-[selected]:text-foreground data-[selected]:typo-body-14-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:not-data-[selected]:text-foreground",
+    base: "flex min-w-0 flex-1 basis-0 cursor-pointer flex-col items-center justify-center gap-1 whitespace-nowrap rounded-md text-foreground-tertiary outline-none transition-colors typo-body-14-400 data-[focus-visible]:focus-ring data-[hovered]:bg-default-hover data-[selected]:bg-default-hover data-[selected]:text-foreground data-[selected]:typo-body-14-500 data-[disabled]:cursor-not-allowed data-[disabled]:opacity-50 data-[disabled]:not-data-[selected]:text-foreground",
     icon: "flex size-6 shrink-0 items-center justify-center [&_svg]:size-6",
     label: "flex items-center justify-center gap-0.5",
     labelIcon: "flex size-3 shrink-0 items-center justify-center [&_svg]:size-3",

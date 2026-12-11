@@ -10,7 +10,7 @@ export default function AiPage() {
         head={["文件", "内容"]}
         rows={[
           [<Code key="1">packages/ui/COMPONENTS.md</Code>, "有哪些组件、属性怎么传、什么时候用"],
-          [<Code key="2">packages/tokens/TOKENS.md</Code>, "颜色、文字、圆角、间距、断点对应的类名"],
+          [<Code key="2">packages/tokens/TOKENS.md</Code>, "颜色、文字、圆角、间距、断点、动效对应的类名"],
           [<Code key="3">packages/icons/ICONS.md</Code>, "可用图标"],
         ]}
       />
@@ -22,6 +22,7 @@ export default function AiPage() {
           ["颜色用语义类（bg-surface、text-foreground-secondary）", "写死颜色、用 Tailwind 默认色板"],
           ["文字用 typo-*（typo-body-14-500）", "拆开写字号和字重"],
           ["响应式只用 md:（tablet）和 xl:（desktop）", "sm:、lg:、2xl:"],
+          ["动效用预设：颜色变化 transition-colors，位移 duration-normal ease-enter，弹簧 motionSpring()", "duration-300、自定的曲线和弹簧参数"], // design-lint-ignore 说明文字中提到被禁用的类名
           ["设计系统里没有的东西，先组合现有组件，再考虑新增组件", "在页面里手写一个新样式"],
         ]}
       />

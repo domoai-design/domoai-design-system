@@ -24,8 +24,8 @@
       linear-gradient(var(--surface-tertiary), var(--surface-tertiary)), var(--extended-black);
     @apply backdrop-blur-xs;
     transition:
-      opacity 150ms,
-      background-color 150ms;
+      opacity var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
 
     &[data-hovered],
     &[data-pressed] {
@@ -37,7 +37,7 @@
   .domo-upload__action--plain {
     background: var(--extended-black);
     @apply backdrop-blur-md;
-    transition: background-color 150ms;
+    transition: background-color var(--duration-fast) var(--ease-standard);
 
     &[data-hovered],
     &[data-pressed] {

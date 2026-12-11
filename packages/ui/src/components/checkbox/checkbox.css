@@ -76,8 +76,8 @@
     outline: var(--domo-checkbox-border-width) solid var(--domo-checkbox-border);
     outline-offset: calc(var(--domo-checkbox-border-width) * -1);
     transition:
-      background-color 150ms var(--ease-out),
-      outline-color 150ms var(--ease-out);
+      background-color var(--duration-fast) var(--ease-standard),
+      outline-color var(--duration-fast) var(--ease-standard);
 
     /* HeroUI 用 ::before 做选中底色缩放动画，这里直接用背景色 */
     &::before {

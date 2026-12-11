@@ -121,7 +121,8 @@ async function runFixture(page: Page, fixture: Fixture): Promise<Result[]> {
 
 // Linux 无头 Chromium 默认对字形宽度做整数 hinting（Figma / macOS 为小数宽度），关闭以对齐 Figma 排版
 const browser = await chromium.launch({ args: ["--font-render-hinting=none", "--disable-lcd-text"] });
-const page = await browser.newPage({ deviceScaleFactor: 1, colorScheme: "dark" });
+// reducedMotion：Motion（JS 动画）直接跳到终态，与关闭 CSS transition 的效果一致
+const page = await browser.newPage({ deviceScaleFactor: 1, colorScheme: "dark", reducedMotion: "reduce" });
 const all: Result[] = [];
 for (const fixture of fixtures.filter((f) => only.length === 0 || only.includes(f.slug))) {
   const r = await runFixture(page, fixture);

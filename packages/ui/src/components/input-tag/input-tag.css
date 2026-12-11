@@ -128,7 +128,7 @@
     white-space: nowrap;
     cursor: default;
     outline: none;
-    transition: background-color 100ms var(--ease-smooth);
+    transition: background-color var(--duration-instant) var(--ease-standard);
     @apply typo-body-14-500;
 
     @media (hover: hover) {

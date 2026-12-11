@@ -1,6 +1,6 @@
 {
   "name": "@domoai/ui",
-  "version": "3.3.1",
+  "version": "3.4.0",
   "private": true,
   "type": "module",
   "description": "DomoAI Design System components (HeroUI v3 based). Pages must import UI only from here.",
@@ -42,6 +42,7 @@
     "@internationalized/date": "3.12.4",
     "@react-aria/ssr": "3.10.1",
     "@react-aria/utils": "3.34.1",
+    "motion": "15.0.2",
     "react-aria": "3.53.1",
     "react-aria-components": "1.22.1",
     "tailwind-variants": "3.3.1"

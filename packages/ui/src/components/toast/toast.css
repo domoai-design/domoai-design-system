@@ -71,7 +71,7 @@
   /* 关闭按钮：Figma 为 ghost xs 纯图标、50% 透明度；悬停时恢复不透明 */
   .toast.domo-toast .domo-toast__close {
     opacity: var(--disabled-opacity);
-    transition: opacity 150ms;
+    transition: opacity var(--duration-fast) var(--ease-standard);
 
     @media (hover: hover) {
       &:hover,

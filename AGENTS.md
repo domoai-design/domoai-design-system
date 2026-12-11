@@ -5,8 +5,15 @@
 ## 写页面前先读
 
 1. `packages/ui/COMPONENTS.md`：有哪些组件，props 怎么传，什么时候用。
-2. `packages/tokens/TOKENS.md`：颜色、文字样式、圆角、间距、断点对应的类名。
+2. `packages/tokens/TOKENS.md`：颜色、文字样式、圆角、间距、断点、动效对应的类名。
 3. `packages/icons/ICONS.md`：可用图标。
+
+## 动效分工
+
+- 简单变色（背景、文字、描边颜色、透明度）：CSS transition，`transition-colors` 默认就是预设 fast + standard。
+- 组件库里的进场 / 退场、位移、尺寸、布局变化、弹簧：Motion（`motion/react`），transition 传 `motionSpring("snappy" | "smooth" | "bouncy")` 或 `motionTween(时长, 曲线)`（`@domoai/tokens`）。开启「减少动态效果」时用 `useReducedMotion()` 跳过位移和缩放。
+- 活动页 / 主视觉的编排：GSAP，`registerGsapEases(CustomEase)` 后用 `gsapEase()` / `gsapDuration()`。GSAP 只装在页面项目里，不进组件包。
+- 预设的数值与用途见 `packages/tokens/TOKENS.md`「动效」和文档站「动效」页；Figma 原型用 Custom bezier / Custom spring 填同样的数。
 
 ## 硬性规则（`pnpm lint` 会检查 apps/ 下的代码）
 
@@ -19,6 +26,7 @@
 | 间距用 Tailwind 4px 刻度（Figma space/12 → `p-3`） | 不在 Figma 间距表里的数值 |
 | 响应式只用 `md:`（≥768 tablet）和 `xl:`（≥1280 desktop），默认写 mobile | `sm:`、`lg:`、`2xl:` |
 | 图标用 `@domoai/icons`，颜色跟随 `text-*` | 内联 SVG、第三方图标库 |
+| 动效用预设：颜色变化 `transition-colors`（默认 fast + standard），位移 / 展开 `duration-normal ease-enter`，弹簧 `ease-spring-snappy duration-spring-snappy` | `duration-300`、`ease-out`、`cubic-bezier(…)`、CSS 里写死的毫秒数 |
 | 组件的 `className` 只用来调布局（margin、flex、宽度） | 用 `className` 改组件的颜色、圆角、高度 |
 
 确实需要豁免的单行，在行尾加 `// design-lint-ignore <原因>`。

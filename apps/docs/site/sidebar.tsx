@@ -20,6 +20,7 @@ const foundations = [
   { href: "/foundations/colors", label: "颜色" },
   { href: "/foundations/typography", label: "文字" },
   { href: "/foundations/layout", label: "圆角 · 阴影 · 间距" },
+  { href: "/foundations/motion", label: "动效" },
   { href: "/foundations/icons", label: "图标" },
 ];
 

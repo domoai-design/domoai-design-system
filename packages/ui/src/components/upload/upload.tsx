@@ -25,6 +25,8 @@ import {
   isFileDropItem,
   type DropZoneProps,
 } from "react-aria-components";
+import { motionSpring, motionTween } from "@domoai/tokens";
+import { motion, useReducedMotion } from "motion/react";
 import { tv } from "../../lib/cn.ts";
 import { Button } from "../button/button.tsx";
 import { MediaTile, UploadAction, uploadActionStyles } from "./upload-media.tsx";
@@ -285,48 +287,36 @@ const R2V_TILES: { key: R2vTile; rotate: number; icon: ReactNode; tone: string }
   { key: "image", rotate: 0, icon: <ImageLineIcon />, tone: "text-foreground-secondary" },
 ];
 
-/**
- * Figma 弹簧预设换算成 CSS linear()：按弹簧方程每 10ms 取一点，取到离终点 < 0.1% 为止。
- * 只支持欠阻尼（damping < 2√(stiffness × mass)），Figma 的 Bouncy / Gentle / Quick 都是。
- */
-function springTransition(stiffness: number, damping: number, mass = 1) {
-  const w0 = Math.sqrt(stiffness / mass);
-  const zeta = damping / (2 * Math.sqrt(stiffness * mass));
-  const wd = w0 * Math.sqrt(1 - zeta * zeta);
-  const at = (t: number) => 1 - Math.exp(-zeta * w0 * t) * (Math.cos(wd * t) + ((zeta * w0) / wd) * Math.sin(wd * t));
-  let settle = 0;
-  for (let ms = 0; ms <= 3000; ms += 1) if (Math.abs(1 - at(ms / 1000)) > 0.001) settle = ms;
-  const steps = Math.ceil(settle / 10);
-  const points = Array.from({ length: steps + 1 }, (_, i) => (i === steps ? 1 : Number(at((i * 10) / 1000).toFixed(4))));
-  return { duration: steps * 10, easing: `linear(${points.join(", ")})` };
-}
-
-// 原型：移入图标 → Smart Animate「Bouncy」（mass 1、stiffness 600、damping 15，约 870ms、回弹 36%）；移出 → ease-out 250ms
-const R2V_ENTER = springTransition(600, 15);
+// 原型：移入图标 → Smart Animate「Bouncy」→ 预设 bouncy 弹簧（Motion 物理弹簧，打断时保留当前速度）；
+// 移出 → 原型 ease-out 250ms → 预设 normal + standard
+const R2V_ENTER = motionSpring("bouncy");
+const R2V_LEAVE = motionTween("normal", "standard");
 
 function R2vIcons({ onPress, isDisabled }: { onPress: () => void; isDisabled?: boolean }) {
   const [active, setActive] = useState<R2vTile | null>(null);
+  const reduceMotion = useReducedMotion();
   const layout = R2V_LAYOUT[(!isDisabled && active) || "none"];
-  const motion = active
-    ? { transitionDuration: `${R2V_ENTER.duration}ms`, transitionTimingFunction: R2V_ENTER.easing }
-    : { transitionDuration: "250ms", transitionTimingFunction: "ease-out" };
+  const transition = reduceMotion ? { duration: 0 } : active ? R2V_ENTER : R2V_LEAVE;
   return (
     <span aria-hidden className="relative block h-[75px] w-[147.226px]">
       {R2V_TILES.map(({ key, rotate, icon, tone }) => {
         const [x, y, size] = layout[key];
         return (
-          <span
+          <motion.span
             key={key}
             // 叠在整块的选择按钮上面才能单独感知悬停；点击转给选择按钮
             onPointerEnter={(e) => e.pointerType !== "touch" && setActive(key)}
             onPointerLeave={() => setActive((cur) => (cur === key ? null : cur))}
             onClick={onPress}
-            className={`pointer-events-auto absolute flex cursor-pointer items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm transition-[left,top,width,height] motion-reduce:transition-none data-[disabled]:pointer-events-none [&>svg]:size-[56.25%] ${tone}`}
+            className={`pointer-events-auto absolute flex cursor-pointer items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm data-[disabled]:pointer-events-none [&>svg]:size-[56.25%] ${tone}`}
             data-disabled={isDisabled || undefined}
-            style={{ left: x, top: y, width: size, height: size, transform: `translate(-50%, -50%) rotate(${rotate}deg)`, ...motion }}
+            initial={false}
+            animate={{ left: x, top: y, width: size, height: size }}
+            transition={transition}
+            style={{ x: "-50%", y: "-50%", rotate }}
           >
             {icon}
-          </span>
+          </motion.span>
         );
       })}
     </span>

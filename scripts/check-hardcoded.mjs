@@ -12,7 +12,7 @@ const targets = process.argv.slice(2).length ? process.argv.slice(2) : ["apps"];
 const IGNORE_DIRS = new Set(["node_modules", ".next", ".next-visual", ".next-export", ".next-snapshot", "dist", ".turbo", "public"]);
 const EXT = /\.(tsx?|jsx?|css|mdx)$/;
 // 视觉比对用的测试页面需要还原 Figma 示例，允许例外
-const IGNORE_FILES = [/apps\/docs\/app\/visual\//];
+const IGNORE_FILES = [/apps\/docs\/app\/visual\//, /apps\/docs\/lib\/releases\.ts$/ /* 更新日志正文 */];
 
 const PALETTE = "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
 const rules = [
@@ -23,6 +23,9 @@ const rules = [
   { id: "primitive-token", re: /--primitive-/g, msg: "原子 Token 只供语义层使用，页面请用语义 Token" },
   { id: "breakpoint", re: /(?<![\w-])(?:sm|lg|2xl):(?=[a-z[!-])/g, msg: "只允许 md:（≥768）与 xl:（≥1280）两个断点" },
   { id: "heroui-import", re: /from\s+["']@heroui\/react["']/g, msg: "页面不要直接引用 HeroUI，请从 @domoai/ui 引用" },
+  { id: "motion-class", re: /(?<![\w-])(?:duration-(?:\d+|\[)|ease-(?:\[|(?:in|out|in-out)(?![\w-])))/g, msg: "动效只用预设：duration-instant/fast/normal/slow、ease-standard/enter/exit、ease-spring-* + duration-spring-*" },
+  { id: "motion-curve", re: /\b(?:cubic-bezier|steps)\(/g, msg: "曲线只用预设：var(--ease-standard / enter / exit / spring-*)" },
+  { id: "raw-duration", ext: /\.css$/, re: /(?<![\w.-])(?!0s\b)\d*\.?\d+m?s\b/g, msg: "时长只用预设：var(--duration-instant / fast / normal / slow)；循环动画行尾加 design-lint-ignore" },
   { id: "raw-typography", re: /(?<![\w-])(?:text-(?:2xs|xs|sm|base|lg|xl|[2-9]xl)|font-(?:thin|light|normal|medium|semibold|bold|black))(?![\w-])/g, msg: "文字样式请用 typo-* 组合类" },
 ];
 
@@ -44,6 +47,7 @@ for (const file of files) {
   lines.forEach((line, i) => {
     if (/design-lint-ignore/.test(line) || /design-lint-ignore-next-line/.test(lines[i - 1] ?? "")) return;
     for (const rule of rules) {
+      if (rule.ext && !rule.ext.test(file)) continue;
       for (const m of line.matchAll(rule.re)) {
         count++;
         console.log(`${relative(root, file)}:${i + 1}:${(m.index ?? 0) + 1}  [${rule.id}] ${m[0]} — ${rule.msg}`);

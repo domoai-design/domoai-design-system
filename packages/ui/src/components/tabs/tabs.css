@@ -61,7 +61,7 @@
     cursor: var(--cursor-interactive);
     outline: none;
     -webkit-tap-highlight-color: transparent;
-    transition: color 150ms var(--ease-smooth);
+    transition: color var(--duration-fast) var(--ease-standard);
     @apply motion-reduce:transition-none;
 
     &[data-focus-visible="true"] {
@@ -81,8 +81,9 @@
   .domo-tab__indicator {
     position: absolute;
     transition-property: translate, width, height;
-    transition-duration: 250ms;
-    transition-timing-function: var(--ease-out-fluid);
+    /* 指示条滑动：snappy 弹簧（CSS linear() 近似） */
+    transition-duration: var(--duration-spring-snappy);
+    transition-timing-function: var(--ease-spring-snappy);
     @apply motion-reduce:transition-none;
   }
 

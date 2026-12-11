@@ -56,7 +56,7 @@
 @layer components {
   .docs-playground {
     --docs-playground-panel: 240px;
-    --docs-playground-ease: cubic-bezier(0.23, 1, 0.32, 1);
+    --docs-playground-ease: var(--ease-enter);
   }
   .docs-playground__demo {
     display: flex;
@@ -76,7 +76,7 @@
     display: none;
   }
   .docs-playground__panel[data-open] {
-    animation: docs-playground-in 0.2s var(--docs-playground-ease);
+    animation: docs-playground-in var(--duration-normal) var(--docs-playground-ease);
   }
   @media (min-width: 768px) {
     /* 宽屏：预览与面板叠在同一格，面板靠右浮在预览上；打开时预览让出面板宽度 */
@@ -89,7 +89,7 @@
     }
     .docs-playground__demo {
       padding: 32px;
-      transition: padding-inline-end 0.3s var(--docs-playground-ease);
+      transition: padding-inline-end var(--duration-normal) var(--docs-playground-ease);
     }
     .docs-playground[data-open] .docs-playground__demo {
       padding-inline-end: var(--docs-playground-panel);
@@ -99,8 +99,8 @@
       justify-self: end;
       animation: none;
       transition:
-        opacity 0.2s var(--docs-playground-ease),
-        transform 0.3s var(--docs-playground-ease),
+        opacity var(--duration-normal) var(--docs-playground-ease),
+        transform var(--duration-normal) var(--docs-playground-ease),
         visibility 0s linear 0s;
     }
     .docs-playground__panel:not([data-open]) {
@@ -109,9 +109,9 @@
       opacity: 0;
       transform: translateX(8px);
       transition:
-        opacity 0.15s ease-out,
-        transform 0.15s ease-out,
-        visibility 0s linear 0.15s;
+        opacity var(--duration-fast) var(--ease-exit),
+        transform var(--duration-fast) var(--ease-exit),
+        visibility 0s linear var(--duration-fast);
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -160,7 +160,7 @@
     color: var(--foreground);
     cursor: pointer;
     outline: none;
-    transition: background-color 150ms;
+    transition: background-color var(--duration-fast) var(--ease-standard);
     @apply typo-body-14-400;
 
     & svg {
@@ -199,8 +199,8 @@
     cursor: pointer;
     outline: none;
     transition:
-      color 150ms,
-      background-color 150ms;
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
     @apply typo-body-12-500;
 
     &[data-hovered] {

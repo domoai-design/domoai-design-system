@@ -15,12 +15,12 @@ export const indicatorStyles = tv({
   slots: {
     base: [
       "domo-indicator inline-flex shrink-0 items-center gap-1 rounded-full p-1 backdrop-blur-4xl",
-      "transition-[padding,background-color] duration-150 ease-out motion-reduce:transition-none",
+      "transition-[padding,background-color] duration-fast motion-reduce:transition-none",
       "hover:bg-surface hover:p-2 data-[hovered=true]:bg-surface data-[hovered=true]:p-2",
     ],
     dot: [
       "relative block h-1.5 shrink-0 overflow-hidden rounded-full outline-none",
-      "transition-[width,background-color] duration-250 ease-out motion-reduce:transition-none",
+      "transition-[width,background-color] duration-normal motion-reduce:transition-none",
       "data-[focus-visible]:focus-ring cursor-(--cursor-interactive)",
     ],
     progress: "absolute inset-y-0 left-0 rounded-full bg-foreground",

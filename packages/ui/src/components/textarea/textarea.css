@@ -192,7 +192,7 @@
     color: var(--foreground);
     cursor: var(--cursor-interactive);
     outline: none;
-    transition: background-color 150ms var(--ease-smooth);
+    transition: background-color var(--duration-fast) var(--ease-standard);
     @apply typo-body-12-500;
     & svg {
       width: 14px;

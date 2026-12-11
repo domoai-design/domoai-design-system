@@ -85,7 +85,7 @@
     cursor: pointer;
     color: var(--foreground);
     outline: none;
-    transition: background-color 150ms;
+    transition: background-color var(--duration-fast) var(--ease-standard);
     &[data-focus-visible="true"] {
       outline: 2px solid var(--focus);
       outline-offset: 2px;

@@ -9,6 +9,10 @@ import {
   BLUR_RATIO,
   blurs,
   breakpoints,
+  cssBezier,
+  cssSpring,
+  durations,
+  easings,
   fontFamily,
   grids,
   herouiBridge,
@@ -21,9 +25,12 @@ import {
   semanticValueTokens,
   shadows,
   space,
+  springCurve,
+  springs,
   textScale,
   textStyles,
   type AliasToken,
+  type SpringName,
 } from "../src/index.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -56,6 +63,23 @@ for (const t of semanticValueTokens) lines.push(`  ${t.css}: ${t.value}; /* ${t.
 lines.push("", "  /* ── HeroUI 兼容层（非 Figma Token，页面代码不要直接使用） ── */");
 lines.push("  --radius: var(--primitive-radius-md);", "  --field-radius: var(--primitive-radius-md);", "  --border-width: var(--primitive-border-width-sm);");
 for (const b of herouiBridge) lines.push(`  ${b.css}: ${b.value};${b.note ? ` /* ${b.note} */` : ""}`);
+lines.push("", "  /* ── 动效预设（src/motion.ts）：时长、曲线、弹簧（linear() 近似，配同名 --duration-spring-*） ── */");
+for (const [k, d] of Object.entries(durations)) lines.push(`  --duration-${k}: ${d.ms}ms;`);
+for (const [k, e] of Object.entries(easings)) lines.push(`  --ease-${k}: ${cssBezier(e.bezier)};`);
+for (const k of Object.keys(springs) as SpringName[]) {
+  const c = cssSpring(k);
+  lines.push(`  --ease-spring-${k}: ${c.easing};`, `  --duration-spring-${k}: ${c.duration};`);
+}
+lines.push(
+  "  /* Tailwind transition-* 的默认时长与曲线 → fast + standard */",
+  "  --default-transition-duration: var(--duration-fast);",
+  "  --default-transition-timing-function: var(--ease-standard);",
+  "  /* HeroUI 内部曲线指向预设（组件自带的过渡与浮层动画随之统一） */",
+  "  --ease-smooth: var(--ease-standard);",
+  "  --ease-out: var(--ease-enter);",
+  "  --ease-out-quart: var(--ease-enter);",
+  "  --ease-out-fluid: var(--ease-enter);",
+);
 lines.push("}", "");
 
 // Tailwind theme
@@ -96,12 +120,21 @@ lines.push("  --shadow-surface: var(--surface-shadow);", "  --shadow-overlay: va
 lines.push(`  /* 背景模糊（Figma blur/*，CSS = Figma × ${BLUR_RATIO}） */`, "  --blur-*: initial;");
 for (const [k, b] of Object.entries(blurs)) lines.push(`  --blur-${k}: ${b.radius * BLUR_RATIO}px;`);
 lines.push("");
+lines.push("  /* 动效曲线 → ease-standard / ease-enter / ease-exit / ease-spring-* 工具类 */");
+for (const [k, e] of Object.entries(easings)) lines.push(`  --ease-${k}: ${cssBezier(e.bezier)};`);
+for (const k of Object.keys(springs) as SpringName[]) lines.push(`  --ease-spring-${k}: ${cssSpring(k).easing};`);
+lines.push("");
 lines.push("  /* 断点：只使用 md（tablet ≥768）与 xl（desktop ≥1280） */");
 for (const [k, v] of Object.entries(breakpoints)) lines.push(`  --breakpoint-${k}: ${v}px;`);
 lines.push("}", "");
 
 // typo-* utilities（并通过 @source inline 全部预生成，动态拼接类名时也可用）
 lines.push(`@source inline("${textStyles.map((s) => `typo-${s.name}`).join(" ")}");`, "");
+lines.push("/* 动效时长 → duration-instant / fast / normal / slow、duration-spring-*（与 ease-spring-* 成对使用） */");
+for (const k of [...Object.keys(durations), ...Object.keys(springs).map((n) => `spring-${n}`)]) {
+  lines.push(`@utility duration-${k} {`, `  --tw-duration: var(--duration-${k});`, `  transition-duration: var(--duration-${k});`, "}");
+}
+lines.push("");
 lines.push("/* 文字样式（Figma Text Styles）→ typo-* 组合工具类 */");
 for (const s of textStyles) {
   lines.push(
@@ -131,6 +164,16 @@ const json = {
   breakpoints,
   grids,
   space,
+  motion: {
+    durations,
+    easings,
+    springs: Object.fromEntries(
+      Object.entries(springs).map(([k, sp]) => {
+        const c = springCurve(sp);
+        return [k, { ...sp, durationMs: c.durationMs, overshoot: c.overshoot }];
+      }),
+    ),
+  },
 };
 writeFileSync(join(root, "dist/tokens.json"), JSON.stringify(json, null, 2));
 
@@ -149,6 +192,7 @@ const md: string[] = [
   "3. 文字样式只用 `typo-*` 组合类，不要单独拼 `text-sm font-medium`。",
   "4. 圆角用 `rounded-*`（xs / sm / sm-plus / md / lg / xl / 2xl / 3xl / full），间距用 Tailwind 4px 刻度（space/12 → `p-3`）。",
   "5. 响应式只用 `md:`（≥768 tablet）和 `xl:`（≥1280 desktop）。",
+  "6. 动效只用下文「动效」里的预设：CSS 写 `duration-*` + `ease-*`，Motion 用 `motionSpring()` / `motionTween()`，GSAP 用 `registerGsapEases()`；不要写 `duration-300`、`ease-[…]` 或自定的弹簧参数。",
   "",
   "## 语义颜色",
   "",
@@ -187,6 +231,52 @@ const md: string[] = [
   "|---|---|---|---|",
   ...Object.entries(shadows).map(([k, s]) => `| \`shadow-${k}\` | \`${s.figma}\` | \`${s.value}\` | ${s.description} |`),
   ...Object.entries(blurs).map(([k, b]) => `| \`backdrop-blur-${k}\` | \`${b.figma}\` | ${b.radius * BLUR_RATIO}px（Figma ${b.radius}） | |`),
+  "",
+  "## 动效",
+  "",
+  "分工：简单变色（背景、文字、描边颜色、透明度）用 CSS transition，Tailwind 的 `transition-colors` 等默认就是 fast + standard；进场 / 退场、位移、尺寸、布局变化和弹簧用 Motion（`motion/react`）；活动页 / 主视觉的编排用 GSAP。Figma 原型里用 Custom bezier / Custom spring 填同样的数。",
+  "",
+  "### 时长",
+  "",
+  "| 工具类 | CSS 变量 | 值 | Motion / GSAP（秒） | 用途 |",
+  "|---|---|---|---|---|",
+  ...Object.entries(durations).map(([k, d]) => `| \`duration-${k}\` | \`--duration-${k}\` | ${d.ms}ms | ${d.ms / 1000} | ${d.description} |`),
+  "",
+  "### 曲线",
+  "",
+  "| 工具类 | CSS 变量 | cubic-bezier（Figma Custom bezier） | GSAP | 用途 |",
+  "|---|---|---|---|---|",
+  ...Object.entries(easings).map(([k, e]) => `| \`ease-${k}\` | \`--ease-${k}\` | \`${e.bezier.join(", ")}\` | \`domo-${k}\` | ${e.description} |`),
+  "",
+  "### 弹簧",
+  "",
+  "| 名称 | Figma Custom spring（stiffness / damping / mass） | Motion | CSS（两个类一起用） | 回弹 | 停稳 | 用途 |",
+  "|---|---|---|---|---|---|---|",
+  ...(Object.keys(springs) as SpringName[]).map((k) => {
+    const sp = springs[k];
+    const c = springCurve(sp);
+    return `| ${k} | ${sp.stiffness} / ${sp.damping} / ${sp.mass} | \`motionSpring("${k}")\` | \`ease-spring-${k} duration-spring-${k}\` | ${Math.round(c.overshoot * 100)}% | ${c.durationMs}ms | ${sp.description} |`;
+  }),
+  "",
+  "```tsx",
+  "// CSS：颜色变化直接用默认；位移等用预设",
+  "<div className=\"transition-colors hover:bg-default-hover\" />",
+  "<div className=\"transition-transform duration-normal ease-enter\" />",
+  "",
+  "// Motion（组件库）",
+  "import { motion } from \"motion/react\";",
+  "import { motionSpring, motionTween } from \"@domoai/tokens\";",
+  "<motion.div animate={{ x: 120 }} transition={motionSpring(\"snappy\")} />",
+  "<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={motionTween(\"normal\", \"enter\")} />",
+  "",
+  "// GSAP（活动页）",
+  "import gsap from \"gsap\"; import { CustomEase } from \"gsap/CustomEase\";",
+  "import { gsapDuration, gsapEase, registerGsapEases } from \"@domoai/tokens\";",
+  "gsap.registerPlugin(CustomEase); registerGsapEases(CustomEase);",
+  "gsap.to(el, { y: 0, ease: gsapEase(\"spring-smooth\"), duration: gsapDuration(\"spring-smooth\") });",
+  "```",
+  "",
+  "系统开启「减少动态效果」时：Motion 组件跳过位移、缩放动画（组件库已处理）；自己写的 CSS 位移动画加 `motion-reduce:transition-none`。",
   "",
   "## 断点与栅格",
   "",

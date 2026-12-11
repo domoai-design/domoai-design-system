@@ -104,7 +104,7 @@ export function CreationPanelHeader({ icon, children, className, ...rest }: Crea
         {icon ? <span className="flex size-[22px] items-center justify-center [&>svg]:size-full">{icon}</span> : null}
         <span className="typo-body-16-700 whitespace-nowrap">{children}</span>
       </span>
-      <DownSmallLineIcon size={18} className="transition-transform duration-150 group-aria-expanded:rotate-180" />
+      <DownSmallLineIcon size={18} className="transition-transform duration-normal group-aria-expanded:rotate-180 motion-reduce:transition-none" />
     </AriaButton>
   );
 }

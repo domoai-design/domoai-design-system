@@ -10,6 +10,7 @@
 3. 文字样式只用 `typo-*` 组合类，不要单独拼 `text-sm font-medium`。
 4. 圆角用 `rounded-*`（xs / sm / sm-plus / md / lg / xl / 2xl / 3xl / full），间距用 Tailwind 4px 刻度（space/12 → `p-3`）。
 5. 响应式只用 `md:`（≥768 tablet）和 `xl:`（≥1280 desktop）。
+6. 动效只用下文「动效」里的预设：CSS 写 `duration-*` + `ease-*`，Motion 用 `motionSpring()` / `motionTween()`，GSAP 用 `registerGsapEases()`；不要写 `duration-300`、`ease-[…]` 或自定的弹簧参数。
 
 ## 语义颜色
 
@@ -234,6 +235,55 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 | `backdrop-blur-2xl` | `blur/2xl` | 50px（Figma 100） | |
 | `backdrop-blur-3xl` | `blur/3xl` | 75px（Figma 150） | |
 | `backdrop-blur-4xl` | `blur/4xl` | 100px（Figma 200） | |
+
+## 动效
+
+分工：简单变色（背景、文字、描边颜色、透明度）用 CSS transition，Tailwind 的 `transition-colors` 等默认就是 fast + standard；进场 / 退场、位移、尺寸、布局变化和弹簧用 Motion（`motion/react`）；活动页 / 主视觉的编排用 GSAP。Figma 原型里用 Custom bezier / Custom spring 填同样的数。
+
+### 时长
+
+| 工具类 | CSS 变量 | 值 | Motion / GSAP（秒） | 用途 |
+|---|---|---|---|---|
+| `duration-instant` | `--duration-instant` | 100ms | 0.1 | 按下反馈、很小的颜色变化 |
+| `duration-fast` | `--duration-fast` | 150ms | 0.15 | 悬停变色、透明度（CSS transition 的默认时长）；退场 |
+| `duration-normal` | `--duration-normal` | 250ms | 0.25 | 小浮层进出（Tooltip、菜单、Popover）、小元素位移、复原 |
+| `duration-slow` | `--duration-slow` | 400ms | 0.4 | 大面板进出（Modal、Drawer）、较大的位移 |
+
+### 曲线
+
+| 工具类 | CSS 变量 | cubic-bezier（Figma Custom bezier） | GSAP | 用途 |
+|---|---|---|---|---|
+| `ease-standard` | `--ease-standard` | `0.2, 0, 0, 1` | `domo-standard` | 默认：屏幕内的状态变化、位移、复原（先快后稳） |
+| `ease-enter` | `--ease-enter` | `0.16, 1, 0.3, 1` | `domo-enter` | 进场：出现、展开（迅速出来、柔和落定） |
+| `ease-exit` | `--ease-exit` | `0.4, 0, 1, 1` | `domo-exit` | 退场：消失、收起（加速离开，配合 fast） |
+
+### 弹簧
+
+| 名称 | Figma Custom spring（stiffness / damping / mass） | Motion | CSS（两个类一起用） | 回弹 | 停稳 | 用途 |
+|---|---|---|---|---|---|---|
+| snappy | 500 / 40 / 1 | `motionSpring("snappy")` | `ease-spring-snappy duration-spring-snappy` | 0% | 380ms | 默认弹簧：开关、指示条、小范围位移，干脆、不回弹 |
+| smooth | 200 / 26 / 1 | `motionSpring("smooth")` | `ease-spring-smooth duration-spring-smooth` | 0% | 470ms | 布局变化、卡片展开、面板滑入，柔和、不回弹 |
+| bouncy | 600 / 15 / 1 | `motionSpring("bouncy")` | `ease-spring-bouncy duration-spring-bouncy` | 36% | 870ms | 强调：少数需要活泼感的地方（如 Upload r2v 图标卡），回弹明显 |
+
+```tsx
+// CSS：颜色变化直接用默认；位移等用预设
+<div className="transition-colors hover:bg-default-hover" />
+<div className="transition-transform duration-normal ease-enter" />
+
+// Motion（组件库）
+import { motion } from "motion/react";
+import { motionSpring, motionTween } from "@domoai/tokens";
+<motion.div animate={{ x: 120 }} transition={motionSpring("snappy")} />
+<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={motionTween("normal", "enter")} />
+
+// GSAP（活动页）
+import gsap from "gsap"; import { CustomEase } from "gsap/CustomEase";
+import { gsapDuration, gsapEase, registerGsapEases } from "@domoai/tokens";
+gsap.registerPlugin(CustomEase); registerGsapEases(CustomEase);
+gsap.to(el, { y: 0, ease: gsapEase("spring-smooth"), duration: gsapDuration("spring-smooth") });
+```
+
+系统开启「减少动态效果」时：Motion 组件跳过位移、缩放动画（组件库已处理）；自己写的 CSS 位移动画加 `motion-reduce:transition-none`。
 
 ## 断点与栅格
 

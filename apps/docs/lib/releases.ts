@@ -30,6 +30,27 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.4.0",
+    date: "2026-12-11",
+    highlights: [
+      "新增动效预设：4 档时长、3 条曲线（standard / enter / exit）、3 种弹簧（snappy / smooth / bouncy），文档站「动效」页可以点播放感受",
+      "组件库接入 Motion：弹簧和布局动画走物理弹簧，打断时保留速度；简单变色继续用 CSS，活动页用 GSAP（registerGsapEases 注册同一套曲线）",
+      "所有组件和 HeroUI 自带的过渡改用预设；设计规范检查会拦下写死的时长和曲线",
+    ],
+    changes: {
+      added: [
+        "@domoai/tokens 动效预设：CSS 变量（--duration-* / --ease-* / --ease-spring-*）、Tailwind 类（duration-fast、ease-enter、ease-spring-snappy + duration-spring-snappy…）、Motion 用的 motionSpring() / motionTween()、GSAP 用的 registerGsapEases() / gsapEase() / gsapDuration()",
+        "文档站「基础规范 → 动效」页：每个预设的演示、曲线图、Figma Custom bezier / Custom spring 的数值和三种写法",
+        "设计规范检查新增 motion-class / motion-curve / raw-duration 三条规则",
+      ],
+      changed: [
+        "@domoai/ui 依赖 motion：Upload r2v 图标卡改用 Motion 弹簧（bouncy），移出改为 normal + standard",
+        "Tailwind transition-* 默认改为 fast + standard；HeroUI 内部曲线（ease-smooth / ease-out 等）指向预设",
+        "Tabs 指示条、Switch 滑块改用 snappy 弹簧；其余组件的过渡时长、曲线全部改用预设",
+      ],
+    },
+  },
+  {
     version: "3.3.1",
     date: "2026-12-11",
     highlights: ["Upload 去掉聚焦时的白色描边，键盘聚焦改为图标和文字变亮"],

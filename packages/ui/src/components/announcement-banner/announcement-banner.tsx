@@ -33,7 +33,7 @@ export const announcementBannerStyles = tv({
     action:
       "group inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1 whitespace-nowrap rounded-full pl-4 pr-3 typo-body-14-500 outline-none transition-colors data-[focus-visible]:focus-ring",
     actionIcon:
-      "inline-flex transition-transform duration-200 group-data-[hovered]:translate-x-0.5",
+      "inline-flex transition-transform duration-fast group-data-[hovered]:translate-x-0.5 motion-reduce:transition-none",
     dismiss:
       "absolute right-3 top-1/2 inline-flex size-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full outline-none transition-colors data-[focus-visible]:focus-ring",
   },
