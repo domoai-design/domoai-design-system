@@ -123,8 +123,8 @@ export const creationPanelItemStyles = tv({
       footer: "domo-creation-divider bg-surface-inverse px-3 py-4",
     },
     interactive: {
-      // Figma 面板里 hover 状态的实例仍是 surface/inverse 底（不变色），这里只给指针和焦点环
-      true: "cursor-pointer data-[focus-visible]:focus-ring data-[disabled]:cursor-default data-[disabled]:opacity-(--disabled-opacity)",
+      // 可点击的行：悬停 / 按下用 DropdownItem 的 hover 底色 surface/tertiary（Figma DropdownItem state=hover，这一行就是 DropdownItem 搭的）
+      true: "cursor-pointer transition-colors data-[hovered]:bg-surface-tertiary data-[pressed]:bg-surface-tertiary data-[focus-visible]:focus-ring data-[disabled]:cursor-default data-[disabled]:bg-surface-inverse data-[disabled]:opacity-(--disabled-opacity)",
     },
   },
   defaultVariants: { appearance: "filled" },
