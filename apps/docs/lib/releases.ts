@@ -30,6 +30,14 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.2.1",
+    date: "2026-12-11",
+    highlights: ["多帧轨道里的过渡卡片在提示词较长时保持正方形"],
+    changes: {
+      fixed: ["CreationFrameTransition（web）：长提示词会把卡片撑高（144 → 156），现在固定为正方形，提示词按卡片高度省略"],
+    },
+  },
+  {
     version: "3.2.0",
     date: "2026-12-11",
     highlights: [

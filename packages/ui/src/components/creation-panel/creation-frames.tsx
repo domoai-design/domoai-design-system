@@ -40,8 +40,9 @@ export const creationFrameTileStyles = tv({
   base: "relative flex shrink-0 text-foreground outline-none",
   variants: {
     size: {
-      // web：撑满轨道宽度的正方形（轨道里 144，Figma 组件 128）、radius xl
-      web: "aspect-square w-full rounded-xl",
+      // web：撑满轨道宽度的正方形（轨道里 144，Figma 组件 128）、radius xl；
+      // min-h-0：aspect-ratio 默认最小高度 = 内容高度，长提示词会把卡片撑高
+      web: "aspect-square min-h-0 w-full rounded-xl",
       // mobile：67 × 90、radius lg
       mobile: "h-[90px] w-[67px] rounded-lg",
     },
