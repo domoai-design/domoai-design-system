@@ -18,6 +18,36 @@
     scrollbar-width: thin;
     scrollbar-color: var(--border) transparent;
   }
+  /*
+   * 滚动条（Figma 未设计）：Chromium / Safari 用自定义滚动条，占右侧 8px 留白（padding-right 换成同宽的滚动条槽，
+   * 有没有滚动内容宽度都一样）；滑块 4px 宽、圆头、border/default，上下各让出 12px，不压到圆角和描边。
+   * 只在支持 ::-webkit-scrollbar 和 scrollbar-gutter 时生效；Firefox 保留上面的细滚动条。
+   * scrollbar-width / scrollbar-color 必须恢复 auto，否则 Chrome 121+ 会忽略 ::-webkit-scrollbar。
+   */
+  @supports selector(::-webkit-scrollbar) and (scrollbar-gutter: stable) {
+    .dropdown__popover.domo-dropdown__popover {
+      padding-right: 0;
+      scrollbar-gutter: stable;
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: 8px; /* = padding space/8 */
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+        margin-block: 12px; /* space/12，避开 radius 16 的圆角 */
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: var(--radius-full);
+        background: var(--border) padding-box;
+      }
+      &::-webkit-scrollbar-button,
+      &::-webkit-scrollbar-corner {
+        display: none;
+      }
+    }
+  }
   /* 与触发元素同宽（RAC 提供 --trigger-width） */
   .dropdown__popover.domo-dropdown__popover.domo-dropdown__popover--trigger-width {
     width: var(--trigger-width);
