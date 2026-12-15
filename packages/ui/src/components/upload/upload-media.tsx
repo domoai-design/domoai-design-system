@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseSmallLineIcon, ReeditLineIcon } from "@domoai/icons";
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { tv } from "../../lib/cn.ts";
 
@@ -86,6 +86,10 @@ export interface MediaTileProps {
   editLabel?: string;
   /** 尺寸与圆角类（内部使用） */
   className?: string;
+  /** 内联样式（内部使用：Upload fit="contain" 传比例变量） */
+  style?: CSSProperties;
+  /** 读到图片 / 视频的原始宽高时回调（内部使用：Upload fit="contain" 按原比例显示） */
+  onMediaSize?: (width: number, height: number) => void;
 }
 
 /** @internal 缩略图本体，UploadMedia 与 Upload（已上传状态）共用。 */
@@ -101,10 +105,24 @@ export function MediaTile({
   removeLabel = "Remove",
   editLabel = "Edit",
   className,
+  style,
+  onMediaSize,
 }: MediaTileProps) {
   const s = uploadMediaStyles();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const imgRef = useRef<HTMLImageElement>(null);
   const reveal = !alwaysShowActions;
+  // 服务端渲染时图片 / 视频可能在水合前就已加载完（onLoad 不会再触发）：挂载后补读一次原始宽高
+  const sizeCallback = useRef(onMediaSize);
+  sizeCallback.current = onMediaSize;
+  useEffect(() => {
+    const report = sizeCallback.current;
+    if (!report) return;
+    const img = imgRef.current;
+    if (img?.complete && img.naturalWidth) report(img.naturalWidth, img.naturalHeight);
+    const video = videoRef.current;
+    if (video && video.readyState >= 1 && video.videoWidth) report(video.videoWidth, video.videoHeight);
+  }, [src]);
   // 视频：web 端悬停时静音预览播放
   const hoverPlay =
     type === "video" && reveal
@@ -114,7 +132,7 @@ export function MediaTile({
         }
       : {};
   return (
-    <div className={`${s.base()} ${className ?? ""}`} {...hoverPlay}>
+    <div className={`${s.base()} ${className ?? ""}`} style={style} {...hoverPlay}>
       {type === "video" ? (
         <video
           ref={videoRef}
@@ -124,10 +142,26 @@ export function MediaTile({
           loop
           playsInline
           preload="metadata"
+          onLoadedMetadata={
+            onMediaSize
+              ? (e) => onMediaSize(e.currentTarget.videoWidth, e.currentTarget.videoHeight)
+              : undefined
+          }
           className={s.media()}
         />
       ) : src ? (
-        <img src={src} alt={alt} className={s.media()} draggable={false} />
+        <img
+          ref={imgRef}
+          src={src}
+          alt={alt}
+          className={s.media()}
+          draggable={false}
+          onLoad={
+            onMediaSize
+              ? (e) => onMediaSize(e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)
+              : undefined
+          }
+        />
       ) : null}
       {label != null ? <span className={s.chip()}>{label}</span> : null}
       {onRemove ? (

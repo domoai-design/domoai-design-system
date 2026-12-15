@@ -1,7 +1,7 @@
 import type { Cell, Fixture } from "../types.ts";
 
 /**
- * Upload（Figma #1545:2447）：16 个变体。坐标为子组件相对组件集的位置。
+ * Upload（Figma #1545:2447）：16 个 1:1 / 空状态变体（另 4 个等比完整显示变体见 uploadFitFixture）。坐标为子组件相对组件集的位置。
  * hover 用 props.hoverAt（相对格子的坐标）放一个不拦截事件的定位点，测试脚本悬停到该点上。
  */
 type P = Record<string, unknown>;
@@ -188,5 +188,28 @@ export const r2vIconHoverFixture: Fixture = {
     c("8815:117", "icon-hover-1（视频卡）", 484, 20, 444, 220, R2V, [181, 66]),
     c("8815:135", "icon-hover-2（音频卡）", 20, 260, 444, 220, R2V, [263, 66]),
     c("8815:153", "icon-hover-3（图片卡）", 484, 260, 444, 220, R2V, [222, 63]),
+  ],
+};
+
+/**
+ * fit="contain"（单图按原比例完整显示）：Figma Upload state=filled-landscape / filled-portrait × desktop（444×250）/ mobile（351×250）。
+ * 基准图：4 个变体的实例放在 rgb 18 底的临时画框里导出（组件集外的变体直接导出是空白）。
+ * Figma 用同一张 1:1 人像按 FILL 裁出 16:9 / 9:16，代码里用同一张图的居中 16:9 / 9:16 裁切文件；竖图 Figma 宽 131（9:16 实为 131.6）。
+ * desktop 按钮悬停才显示，按 hover 比对。
+ */
+const FIT = { media: "image", state: "filled", fit: "contain" };
+export const uploadFitFixture: Fixture = {
+  slug: "upload-fit",
+  title: "Upload 单图等比完整显示（fit=contain）",
+  figmaNode: "1545:2447",
+  baseline: "upload-fit.png",
+  width: 948,
+  height: 560,
+  background: "rgb(18 18 18)",
+  cells: [
+    c("15824:206", "image / filled-landscape / desktop", 20, 20, 444, 250, { ...D, ...FIT, ratio: "landscape" }, [222, 125]),
+    c("15824:218", "image / filled-portrait / desktop", 484, 20, 444, 250, { ...D, ...FIT, ratio: "portrait" }, [222, 125]),
+    c("15824:230", "image / filled-landscape / mobile", 20, 290, 351, 250, { ...M, ...FIT, ratio: "landscape" }),
+    c("15824:242", "image / filled-portrait / mobile", 484, 290, 351, 250, { ...M, ...FIT, ratio: "portrait" }),
   ],
 };

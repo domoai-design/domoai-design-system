@@ -4,6 +4,7 @@ export {
   uploadStyles,
   type UploadFile,
   type UploadFileType,
+  type UploadFit,
   type UploadMediaKind,
   type UploadProps,
   type UploadSize,

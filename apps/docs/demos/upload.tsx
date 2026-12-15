@@ -1,14 +1,25 @@
 "use client";
 
-import { Upload, UploadMedia, type UploadFile, type UploadMediaKind, type UploadProps, type UploadSize } from "@domoai/ui";
+import {
+  Upload,
+  UploadMedia,
+  type UploadFile,
+  type UploadFit,
+  type UploadMediaKind,
+  type UploadProps,
+  type UploadSize,
+} from "@domoai/ui";
 import { useEffect, useState } from "react";
 import { Playground } from "../site/playground";
 import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
 const IMG = withBase("/visual/thumbnail-placeholder.png");
+const IMG_LANDSCAPE = withBase("/visual/upload-sample-video-poster.jpg");
+const IMG_PORTRAIT = withBase("/visual/upload-sample-image-portrait.jpg");
 const MEDIA_KINDS: UploadMediaKind[] = ["image", "video", "audio", "r2v"];
 const UPLOAD_SIZES: UploadSize[] = ["desktop", "mobile"];
+const UPLOAD_FITS: UploadFit[] = ["cover", "contain"];
 const noop = () => {};
 
 /** 受控上传区：选择 / 拖入 / 粘贴的文件写回 state（不模拟上传进度，与生成的代码一致）。 */
@@ -24,10 +35,11 @@ function ControlledUpload(props: Omit<UploadProps, "files" | "onFilesChange">) {
 function UploadPlayground() {
   return (
     <Playground
-      defaults={{ media: "image" as UploadMediaKind, size: "desktop" as UploadSize, showTutorial: false, showAssets: false, showIndex: true, isDisabled: false }}
+      defaults={{ media: "image" as UploadMediaKind, size: "desktop" as UploadSize, fit: "cover" as UploadFit, showTutorial: false, showAssets: false, showIndex: true, isDisabled: false }}
       controls={[
         { prop: "media", type: "segmented", options: MEDIA_KINDS },
         { prop: "size", type: "segmented", options: UPLOAD_SIZES },
+        { prop: "fit", type: "segmented", options: UPLOAD_FITS },
         { prop: "showTutorial", type: "switch" },
         { prop: "showAssets", type: "switch" },
         { prop: "showIndex", type: "switch" },
@@ -37,6 +49,7 @@ function UploadPlayground() {
         const attrs = [
           v.media !== "image" ? `media="${v.media}"` : "",
           v.size !== "desktop" ? `size="${v.size}"` : "",
+          v.fit !== "cover" ? `fit="${v.fit}"` : "",
           "files={files}",
           "onFilesChange={setFiles}",
           v.showTutorial ? "showTutorial" : "",
@@ -50,11 +63,12 @@ function UploadPlayground() {
       }}
     >
       {(v) => (
-        <div className={v.size === "desktop" ? (v.media === "video" || v.media === "r2v" ? "w-[444px] max-w-full" : "w-[420px] max-w-full") : undefined}>
+        <div className={v.size === "desktop" || v.fit === "contain" ? (v.size === "mobile" ? "w-[351px] max-w-full" : v.media === "video" || v.media === "r2v" || v.fit === "contain" ? "w-[444px] max-w-full" : "w-[420px] max-w-full") : undefined}>
           <ControlledUpload
             key={v.media}
             media={v.media}
             size={v.size}
+            fit={v.fit}
             showTutorial={v.showTutorial}
             onTutorialPress={noop}
             showAssets={v.showAssets}
@@ -126,6 +140,8 @@ function Demo({
 const SAMPLE: Record<string, UploadFile[]> = {
   uploading: [{ id: "u", type: "image", status: "uploading", progress: 45 }],
   image: [{ id: "i", type: "image", url: IMG }],
+  landscape: [{ id: "l", type: "image", url: IMG_LANDSCAPE }],
+  portrait: [{ id: "p", type: "image", url: IMG_PORTRAIT }],
   audio: [{ id: "a", type: "audio", duration: 3 }],
   r2v: [
     { id: "1", type: "image", url: IMG },
@@ -139,25 +155,32 @@ function Filled({
   files: initial,
   media,
   size = "desktop",
+  fit,
 }: {
   files: UploadFile[];
   media: UploadMediaKind;
   size?: "desktop" | "mobile";
+  fit?: UploadFit;
 }) {
   const [files, setFiles] = useState(initial);
   return (
     <div
       className={
-        size === "desktop"
-          ? media === "r2v"
-            ? "w-[444px] max-w-full"
-            : "w-[420px] max-w-full"
-          : undefined
+        fit === "contain"
+          ? size === "desktop"
+            ? "w-[444px] max-w-full" // Figma CreationPanel 里的上传区 444
+            : "w-[351px] max-w-full" // Figma 手机 375 − 两侧 12
+          : size === "desktop"
+            ? media === "r2v"
+              ? "w-[444px] max-w-full"
+              : "w-[420px] max-w-full"
+            : undefined
       }
     >
       <Upload
         media={media}
         size={size}
+        fit={fit}
         files={files}
         onFilesChange={setFiles}
         onAssetsPress={() => {}}
@@ -213,6 +236,23 @@ export const uploadDocs: ComponentDocs = {
           <Filled media="image" size="mobile" files={SAMPLE.uploading!} />
           <Filled media="image" size="mobile" files={SAMPLE.image!} />
           <Filled media="audio" size="mobile" files={SAMPLE.audio!} />
+        </div>
+      ),
+    },
+    {
+      id: "contain",
+      title: "单图按原比例完整显示",
+      description:
+        'fit="contain"：已上传的图片 / 视频按原比例完整显示，不裁切（如图生视频）。上传区撑满宽度（mobile 也是），默认高 250；图片在内边距以内尽量放大（最高 234，宽超出时按宽等比缩小），角标、删除、编辑叠在图上。比例读自图片元数据，已知时可在文件上带 width / height。',
+      code: `<Upload media="image" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="image" size="mobile" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />`,
+      render: () => (
+        <div className="flex flex-col gap-4">
+          <Filled media="image" fit="contain" files={SAMPLE.landscape!} />
+          <Filled media="image" fit="contain" files={SAMPLE.portrait!} />
+          <div className="flex flex-wrap gap-4">
+            <Filled media="image" size="mobile" fit="contain" files={SAMPLE.landscape!} />
+            <Filled media="image" size="mobile" fit="contain" files={SAMPLE.portrait!} />
+          </div>
         </div>
       ),
     },

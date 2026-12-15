@@ -14,7 +14,15 @@ import {
   TextToSpeechFillIcon,
   TrashLineIcon,
 } from "@domoai/icons";
-import { useCallback, useMemo, useRef, useState, type ClipboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import {
   Button as AriaButton,
   DropZone,
@@ -70,13 +78,27 @@ export interface UploadFile {
   duration?: number;
   /** 音频波形峰值（0–1），不传时用示意波形。 */
   waveform?: number[];
+  /** 图片 / 视频的原始宽高（px）。`fit="contain"` 时用来提前确定预览比例，不传时读取图片 / 视频元数据。 */
+  width?: number;
+  height?: number;
 }
+
+/** 单张图片 / 视频的预览方式：cover 1:1 裁切铺满；contain 按原比例完整显示。 */
+export type UploadFit = "cover" | "contain";
 
 export interface UploadProps {
   /** 素材类型，对应 Figma `media`（Figma 值 `Video` 在代码里统一为小写 `video`）。r2v = 参考生视频的多素材上传。默认 image。 */
   media?: UploadMediaKind;
   /** 尺寸，对应 Figma `size`：desktop 撑满父容器宽度（Figma 420 / 444px）/ mobile 136×136。默认 desktop。 */
   size?: UploadSize;
+  /**
+   * 单张图片 / 视频已上传后的预览方式。默认 cover。
+   * - cover：1:1 裁切铺满（Figma `state=filled`），mobile 为 136×136 小格。
+   * - contain：按原比例完整显示，不裁切（Figma `state=filled-landscape` / `filled-portrait`）。预览在上传区内边距以内尽量放大，
+   *   角标和按钮叠在图片上；上传区撑满父容器宽度（mobile 也是），高度默认 250（可用 `height` / `aspectRatio` 覆盖）。
+   * r2v 多素材网格始终 1:1，不受影响。
+   */
+  fit?: UploadFit;
   /** 已选文件（受控）。 */
   files?: UploadFile[];
   /** 初始文件（非受控）。 */
@@ -121,10 +143,10 @@ export interface UploadProps {
   "aria-label"?: string;
   /**
    * desktop 的高度（px），覆盖默认高度（image / audio 212、video 272、r2v 220）。
-   * 生成面板里按布局使用，如 Image to Video 的 250。与 aspectRatio 二选一。
+   * 生成面板里按布局使用，如 Image to Video 的 250。与 aspectRatio 二选一。`fit="contain"` 时 mobile 也生效（默认 250）。
    */
   height?: number;
-  /** desktop 按宽高比撑开高度（CSS aspect-ratio，如 "1 / 1"），用于并排的方形上传区。与 height 二选一。 */
+  /** desktop 按宽高比撑开高度（CSS aspect-ratio，如 "1 / 1"），用于并排的方形上传区。与 height 二选一。`fit="contain"` 时 mobile 也生效。 */
   aspectRatio?: string;
   /** 仅用于布局（宽度、外边距）。 */
   className?: string;
@@ -153,15 +175,21 @@ export const uploadStyles = tv({
   variants: {
     size: {
       desktop: { base: "w-full", tutorial: "px-2 typo-body-12-500", index: "size-[22px]" },
-      mobile: { base: "size-[136px]", tutorial: "w-7", index: "size-[18px]" },
+      mobile: { tutorial: "w-7", index: "size-[18px]" },
     },
+    /** contain：mobile 也撑满父容器宽度（Figma 351×250） */
+    fit: { cover: {}, contain: { base: "w-full" } },
     /** 悬停整块时图标、标题变亮。r2v desktop 空状态不变（Figma 9777:44750 标题不变，图标改为单张悬停，见 R2vIcons） */
     hoverHighlight: {
       true: { icon: "group-hover/upload:text-foreground", title: "group-hover/upload:text-foreground" },
     },
   },
-  defaultVariants: { hoverHighlight: true },
+  compoundVariants: [{ size: "mobile", fit: "cover", class: { base: "size-[136px]" } }],
+  defaultVariants: { fit: "cover", hoverHighlight: true },
 });
+
+/** fit="contain" 的默认上传区高度（Figma Upload state=filled-landscape / filled-portrait：250，图片最高 234） */
+const CONTAIN_HEIGHT = 250;
 
 /* ── 默认文案 / 图标 / 格式 ─────────────────────────────────────────────── */
 
@@ -403,6 +431,48 @@ function AudioPreview({
   );
 }
 
+/**
+ * fit="contain" 的单张预览：框贴合图片 / 视频原比例，在可用区域里尽量放大（宽、高都不超出），不留黑边；
+ * 角标、删除、编辑叠在图上（离边 4）。比例优先用 UploadFile 的 width / height，否则读取元数据（读到前按 1:1）。
+ * 换文件时由使用方按 id 重新挂载，比例随之重置。
+ */
+function ContainTile({
+  item,
+  label,
+  alwaysShowActions,
+  onRemove,
+  onEdit,
+}: {
+  item: UploadFile;
+  label: ReactNode;
+  alwaysShowActions: boolean;
+  onRemove: () => void;
+  onEdit?: () => void;
+}) {
+  const [natural, setNatural] = useState<number | null>(null);
+  const ratio = item.width && item.height ? item.width / item.height : (natural ?? 1);
+  return (
+    // 尺寸容器：子元素宽 = min(可用宽, 可用高 × 比例)，高由 aspect-ratio 推出
+    <div className="flex size-full min-h-0 items-center justify-center [container-type:size]">
+      <MediaTile
+        type={item.type === "video" ? "video" : "image"}
+        src={item.url}
+        poster={item.poster}
+        alt={item.name}
+        label={label}
+        alwaysShowActions={alwaysShowActions}
+        onRemove={onRemove}
+        onEdit={onEdit}
+        onMediaSize={(w, h) => {
+          if (w > 0 && h > 0) setNatural(w / h);
+        }}
+        style={{ "--upload-ratio": ratio } as CSSProperties}
+        className="aspect-(--upload-ratio) w-[min(100cqw,calc(100cqh*var(--upload-ratio)))] rounded-md"
+      />
+    </div>
+  );
+}
+
 /* ── Upload ─────────────────────────────────────────────────────────────── */
 
 /**
@@ -415,6 +485,7 @@ function AudioPreview({
 export function Upload({
   media = "image",
   size = "desktop",
+  fit = "cover",
   files: filesProp,
   defaultFiles,
   onFilesChange,
@@ -440,10 +511,12 @@ export function Upload({
   className,
   ...rest
 }: UploadProps) {
-  const s = uploadStyles({ size });
+  const multi = media === "r2v";
+  // r2v 网格始终 1:1；音频没有画面，fit 只影响图片 / 视频预览（上传区尺寸对所有状态生效，避免传图前后跳动）
+  const contain = fit === "contain" && !multi;
+  const s = uploadStyles({ size, fit: contain ? "contain" : "cover" });
   const pickerRef = useRef<HTMLButtonElement>(null);
   const desktop = size === "desktop";
-  const multi = media === "r2v";
   const max = maxFiles ?? (multi ? 50 : 1);
   const acceptList = accept ?? DEFAULT_ACCEPT[media];
 
@@ -685,16 +758,23 @@ export function Upload({
   const item = multi ? undefined : files[0];
   const state = !item ? "default" : item.status === "uploading" ? "uploading" : "filled";
 
-  // Figma：image / audio 420×212，video 444×272，r2v 444×220
-  const desktopHeight =
-    height != null || aspectRatio != null ? "" : media === "video" ? "h-[272px]" : media === "r2v" ? "h-[220px]" : "h-[212px]";
-  const sizeStyle = desktop && (height != null || aspectRatio != null) ? { height, aspectRatio } : undefined;
+  // Figma：image / audio 420×212，video 444×272，r2v 444×220；fit="contain" 默认高 250（mobile 也撑满宽度）
+  const customHeight = height ?? (contain && aspectRatio == null ? CONTAIN_HEIGHT : undefined);
+  const hasCustomSize = (desktop || contain) && (customHeight != null || aspectRatio != null);
+  const desktopHeight = hasCustomSize
+    ? ""
+    : media === "video"
+      ? "h-[272px]"
+      : media === "r2v"
+        ? "h-[220px]"
+        : "h-[212px]";
+  const sizeStyle = hasCustomSize ? { height: customHeight, aspectRatio } : undefined;
   const layout = desktop
     ? `${desktopHeight} ${state === "filled" ? (item?.type === "audio" ? "gap-2 px-10" : "p-2") : media === "r2v" ? "gap-2 p-2" : state === "uploading" ? "gap-1 px-8" : "gap-3 px-8"}`
-    : `${state === "filled" ? (item?.type === "audio" ? "gap-2 px-2" : "") : "gap-3 px-1"}`;
-  // mobile 的已上传图片 / 视频：整块就是缩略图，不需要底色
+    : `${state === "filled" ? (item?.type === "audio" ? "gap-2 px-2" : contain ? "p-2" : "") : "gap-3 px-1"}`;
+  // mobile 的已上传图片 / 视频（cover）：整块就是缩略图，不需要底色；contain 的图不铺满，保留底色
   const surface =
-    !desktop && state === "filled" && item?.type !== "audio" ? "" : "bg-surface-inverse";
+    !desktop && !contain && state === "filled" && item?.type !== "audio" ? "" : "bg-surface-inverse";
 
   return (
     <DropZone
@@ -732,7 +812,18 @@ export function Upload({
           />
         ) : null}
 
-        {state === "filled" && item && item.type !== "audio" ? (
+        {state === "filled" && item && item.type !== "audio" && contain ? (
+          <ContainTile
+            key={item.id}
+            item={item}
+            label={labelFor(item, index)}
+            alwaysShowActions={!desktop}
+            onRemove={() => removeFile(item)}
+            onEdit={onEdit ? () => onEdit(item) : undefined}
+          />
+        ) : null}
+
+        {state === "filled" && item && item.type !== "audio" && !contain ? (
           <MediaTile
             type={item.type}
             src={item.url}

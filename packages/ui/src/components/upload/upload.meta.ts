@@ -11,6 +11,7 @@ export const uploadMeta: ComponentMeta = {
       '自己上传时，把对应文件的 `status` 设为 "uploading" 并更新 `progress`（0–100），完成后改回 "done" 并可把 `url` 换成远程地址。',
       '生成页侧栏用 `size="desktop"`（撑满父容器宽度）；移动端紧凑布局用 `size="mobile"`（136×136）。',
       '参考生视频（多图 / 视频 / 音频混合）用 `media="r2v"`。',
+      '单张图片要按原比例完整显示（不裁切，如图生视频）时用 `fit="contain"`：上传区撑满宽度、默认高 250，图片在内边距以内尽量放大，角标和按钮叠在图上。已知宽高时在文件上带 `width` / `height`，避免读到元数据前先按 1:1 显示。',
       "Assets、Tutorial 按钮传了 `onAssetsPress` / `onTutorialPress` 才显示；额外按钮放 `actionSlot`。",
     ],
     dont: [
@@ -36,9 +37,17 @@ export const uploadMeta: ComponentMeta = {
       figmaProp: "size",
     },
     {
+      name: "fit",
+      type: '"cover" | "contain"',
+      default: '"cover"',
+      description:
+        "单张图片 / 视频的预览：cover 1:1 裁切铺满；contain 按原比例完整显示（上传区撑满宽度，mobile 也是，默认高 250）。r2v 网格不受影响",
+      figmaProp: "state=filled-landscape / filled-portrait",
+    },
+    {
       name: "files / defaultFiles",
       type: "UploadFile[]",
-      description: "已选文件（受控 / 非受控）",
+      description: "已选文件（受控 / 非受控）。图片 / 视频可带 width / height（原始像素），供 fit=\"contain\" 提前确定比例",
     },
     {
       name: "onFilesChange",
@@ -89,8 +98,8 @@ export const uploadMeta: ComponentMeta = {
       description: "音频「加入素材库」按钮（传入才显示）",
     },
     { name: "isDisabled", type: "boolean", default: "false", description: "禁用" },
-    { name: "height", type: "number", description: "desktop 自定义高度（px），覆盖默认 212 / 272 / 220；已上传缩略图随之占满（如生成面板 250 → 234）" },
-    { name: "aspectRatio", type: "string", description: "desktop 按宽高比撑开（如 \"1 / 1\"），用于并排的方形上传区；与 height 二选一" },
+    { name: "height", type: "number", description: "desktop 自定义高度（px），覆盖默认 212 / 272 / 220；已上传缩略图随之占满（如生成面板 250 → 234）。fit=\"contain\" 时 mobile 也生效（默认 250）" },
+    { name: "aspectRatio", type: "string", description: "desktop 按宽高比撑开（如 \"1 / 1\"），用于并排的方形上传区；与 height 二选一。fit=\"contain\" 时 mobile 也生效" },
   ],
   examples: [
     {
@@ -100,6 +109,10 @@ export const uploadMeta: ComponentMeta = {
     {
       title: "移动端",
       code: '<Upload media="image" size="mobile" files={files} onFilesChange={setFiles} />',
+    },
+    {
+      title: "单图按原比例完整显示",
+      code: '<Upload media="image" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />',
     },
     {
       title: "参考生视频（多素材）",
