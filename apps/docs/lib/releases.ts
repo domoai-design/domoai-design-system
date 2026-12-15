@@ -30,6 +30,36 @@ export interface Release {
 
 export const releases: Release[] = [
   {
+    version: "3.5.0",
+    date: "2026-12-15",
+    highlights: [
+      "CreationPanel：新增教程浮层 CreationTutorialPopover（在面板右侧弹出）；Web 功能菜单加入 Omni Reference、Image Editing 排第一；提示词框聚焦描边改为整张卡片外圈",
+      "动效预设接入所有浮层和展开收起：菜单 / 浮层的出现与消失、Accordion、列表增删都改用预设时长、曲线和弹簧",
+      "DomoAILogo 新增 black 版（浅色 / 彩色背景用），头像不再发糊；图标页按品牌规范展示四种用法",
+    ],
+    changes: {
+      added: [
+        "CreationTutorialPopover：功能教程浮层（Modal tutorial 样式，宽 420）；在 CreationPanel 里出现在面板卡片右侧 8px、顶部与点击的 Tutorial 按钮对齐，无遮罩，点外部或 Esc 关闭。文档站示例接入各功能的教程（含 Omni Reference Guide）",
+        "ModalChecklist：excludedItems（不支持的条目，CloseCircleFill 图标）",
+        "DomoAILogo：variant=\"black\"（黑字，用于浅色和彩色背景）；\"white\" 为 Figma 名称，原 \"full\" 仍可用",
+      ],
+      changed: [
+        "CreationFunctionMenu（Web）：AI Video 菜单加入 Omni Reference 并排第一，Video Upscaler 改为 Video Upscale；AI Image 菜单 Image Editing 排第一；卡片行、列间距统一为 4（Figma 15625:137931 / 3036:144603）。移动端菜单按 Figma 保持不变",
+        "CreationPanel：组合里的提示词框（提示词 + Templates）聚焦时，描边画在整张卡片外圈（1.5px border/default，圆角 16），不再画成被裁切的直角框",
+        "CreationPanelItem：可点击的行（如模型行）悬停 / 按下底色 surface-tertiary；打开菜单时箭头朝下",
+        "浮层动效：Popover、Dropdown、Tooltip、Modal、Drawer、Toast 的出现 / 消失改用预设时长与曲线；与触发元素同宽的菜单从触发元素一侧的中点弹出",
+        "Accordion 展开收起用 smooth 弹簧；多帧轨道、Upload r2v 列表增删有过渡；Input、NavigationItem、Tabber 悬停变色有过渡",
+        "拖动调高加上下限：过渡提示词输入区 80–400（浮层不超出窗口），TextArea 120–400",
+        "文档站图标页：品牌 Logo 按 Brand Style Guide 展示浅色背景、深色背景、彩色背景（渐变图）、独立图标四种用法",
+      ],
+      fixed: [
+        "DomoAILogo white / black：头像不再嵌在 SVG 里（Chromium 缩放 SVG 内位图会发糊），改为矢量字样 + 圆形头像图，小尺寸下也清楚",
+        "Dropdown 滚动条不再压到圆角和描边：占右侧 8px 留白，滑块 4px，上下各让出 12px",
+        "文档站：模型行选中后显示所选模型；示例里可用顶部功能菜单切换面板",
+      ],
+    },
+  },
+  {
     // 3.1.0–3.3.1 是 12-11 当天连发的版本，已合并到这一条（Release 保留，旧快照已删除）
     version: "3.4.0",
     date: "2026-12-11",
