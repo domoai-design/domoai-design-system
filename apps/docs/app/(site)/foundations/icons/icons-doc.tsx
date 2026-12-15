@@ -5,18 +5,22 @@ import { DomoAILogo } from "@domoai/icons/brand";
 import { iconKeywords } from "@domoai/icons/keywords";
 import { Input } from "@domoai/ui";
 import { useMemo, useState, type ComponentType } from "react";
+import { withBase } from "../../../../lib/base-path";
 import { Code, H2, P, PageHeader } from "../../../../site/prose";
 
 type IconComp = ComponentType<{ size?: number }>;
 const ALL = Object.entries(Icons).filter(([n]) => n.endsWith("Icon")) as [string, IconComp][];
 
-/** Logo 用法（Figma Brand Style Guide 8195:93681 的 Logo 区：浅色 / 深色 / 彩色背景 / 独立图标） */
-const LOGO_USAGES = [
+/**
+ * Logo 用法（Figma Brand Style Guide 8195:93681 的 Logo 区：浅色 / 深色 / 彩色背景 / 独立图标）。
+ * 彩色背景是 Figma 里的绿色渐变图（8197:6146，图片 + 噪点，按 2 倍导出）。
+ */
+const LOGO_USAGES: { label: string; variant: "black" | "white" | "icon"; bg: string; image?: string }[] = [
   { label: "浅色背景", variant: "black", bg: "bg-foreground" },
   { label: "深色背景", variant: "white", bg: "bg-background" },
-  { label: "彩色背景", variant: "black", bg: "bg-accent" },
+  { label: "彩色背景", variant: "black", bg: "bg-accent bg-cover bg-center", image: "/visual/brand/logo-bg-colored.jpg" },
   { label: "独立图标", variant: "icon", bg: "preview-canvas" },
-] as const;
+];
 
 function IconCell({ name, Icon }: { name: string; Icon: IconComp }) {
   const [copied, setCopied] = useState(false);
@@ -66,7 +70,10 @@ export function IconsDoc() {
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {LOGO_USAGES.map((u) => (
           <div key={u.label} className="flex flex-col items-center gap-4 rounded-3xl bg-background-secondary p-2">
-            <div className={`flex h-40 w-full items-center justify-center rounded-2xl ${u.bg}`}>
+            <div
+              className={`flex h-40 w-full items-center justify-center rounded-2xl ${u.bg}`}
+              style={u.image ? { backgroundImage: `url(${withBase(u.image)})` } : undefined}
+            >
               <DomoAILogo variant={u.variant} height={u.variant === "icon" ? 48 : 40} />
             </div>
             <span className="pb-2 typo-code-12-400 text-foreground-tertiary">
