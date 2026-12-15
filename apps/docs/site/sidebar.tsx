@@ -58,7 +58,7 @@ function Brand({ notice }: { notice?: "desktop" | "mobile" }) {
   return (
     <div className="flex items-center whitespace-nowrap pl-2">
       <Link href="/" aria-label="DomoAI Design System 首页" className="flex shrink-0 items-center">
-        <DomoAILogo variant="full" height={24} className="shrink-0" />
+        <DomoAILogo variant="white" height={24} className="shrink-0" />
       </Link>
       <VersionSwitcher notice={notice} />
     </div>

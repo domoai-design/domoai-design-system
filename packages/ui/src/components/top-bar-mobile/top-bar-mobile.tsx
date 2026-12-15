@@ -22,7 +22,7 @@ export const topBarMobileStyles = tv({
 export interface TopBarMobileProps {
   /** 右侧操作组（间距 8px）：已登录放积分入口、`<TopBarMobileAction>`、`<Avatar size="sm">`；未登录放语言切换与「Get Started」按钮。 */
   actions?: ReactNode;
-  /** 替换左侧 Logo（默认 `<DomoAILogo variant="full" />`）。 */
+  /** 替换左侧 Logo（默认 `<DomoAILogo variant="white" />`）。 */
   logo?: ReactNode;
   /** 默认 Logo 的跳转地址（通常是首页）。 */
   logoHref?: string;
@@ -48,7 +48,7 @@ export interface TopBarMobileProps {
  */
 export function TopBarMobile({ actions, logo, logoHref, children, className }: TopBarMobileProps) {
   const s = topBarMobileStyles();
-  const defaultLogo = <DomoAILogo variant="full" alt="DomoAI" className="block" />;
+  const defaultLogo = <DomoAILogo variant="white" alt="DomoAI" className="block" />;
   const logoNode =
     logo ??
     (logoHref !== undefined ? (

@@ -14,7 +14,7 @@ export const topBarMobileMeta: ComponentMeta = {
   },
   props: [
     { name: "TopBarMobile.actions", type: "ReactNode", description: "右侧操作组（间距 8px）", figmaProp: "variant（LoggedIn / NotLoggedIn 由内容体现）" },
-    { name: "TopBarMobile.logo", type: "ReactNode", description: "替换左侧 Logo（默认 DomoAILogo full）" },
+    { name: "TopBarMobile.logo", type: "ReactNode", description: "替换左侧 Logo（默认 DomoAILogo white）" },
     { name: "TopBarMobile.logoHref", type: "string", description: "默认 Logo 的跳转地址" },
     { name: "TopBarMobile.children", type: "ReactNode", description: "完全自定义内容（忽略 logo / actions）", figmaProp: "Content（slot）" },
     { name: "TopBarMobileAction", type: "ButtonProps（无 variant / size）", description: "ghost 36px 纯图标按钮，图标 foreground/secondary；需 aria-label" },

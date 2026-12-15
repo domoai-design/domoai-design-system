@@ -10,6 +10,14 @@ import { Code, H2, P, PageHeader } from "../../../../site/prose";
 type IconComp = ComponentType<{ size?: number }>;
 const ALL = Object.entries(Icons).filter(([n]) => n.endsWith("Icon")) as [string, IconComp][];
 
+/** Logo 用法（Figma Brand Style Guide 8195:93681 的 Logo 区：浅色 / 深色 / 彩色背景 / 独立图标） */
+const LOGO_USAGES = [
+  { label: "浅色背景", variant: "black", bg: "bg-foreground" },
+  { label: "深色背景", variant: "white", bg: "bg-background" },
+  { label: "彩色背景", variant: "black", bg: "bg-accent" },
+  { label: "独立图标", variant: "icon", bg: "preview-canvas" },
+] as const;
+
 function IconCell({ name, Icon }: { name: string; Icon: IconComp }) {
   const [copied, setCopied] = useState(false);
   const kw = iconKeywords[name.replace(/Icon$/, "")];
@@ -52,15 +60,18 @@ export function IconsDoc() {
 
       <H2 id="brand">品牌 Logo</H2>
       <P>
-        Figma：Brand 页 / Logo。用法：<Code>{'<DomoAILogo variant="full" />'}</Code>（头像 + 字样）或 <Code>{'<DomoAILogo variant="icon" />'}</Code>（仅头像）。
+        Figma：Brand 页 / Logo（用法见 Brand Style Guide）。按背景选版本：深色背景 <Code>{'<DomoAILogo variant="white" />'}</Code>，浅色或彩色背景{" "}
+        <Code>{'<DomoAILogo variant="black" />'}</Code>，只放头像时 <Code>{'<DomoAILogo variant="icon" />'}</Code>。
       </P>
-      <div className="flex flex-wrap gap-3">
-        {(["full", "icon"] as const).map((v) => (
-          <div key={v} className="flex min-w-56 flex-col items-center gap-4 rounded-3xl bg-background-secondary p-2">
-            <div className="flex h-32 w-full items-center justify-center rounded-2xl preview-canvas">
-              <DomoAILogo variant={v} height={v === "full" ? 36 : 40} />
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+        {LOGO_USAGES.map((u) => (
+          <div key={u.label} className="flex flex-col items-center gap-4 rounded-3xl bg-background-secondary p-2">
+            <div className={`flex h-40 w-full items-center justify-center rounded-2xl ${u.bg}`}>
+              <DomoAILogo variant={u.variant} height={u.variant === "icon" ? 48 : 40} />
             </div>
-            <span className="pb-2 typo-code-12-400 text-foreground-tertiary">variant=&quot;{v}&quot;</span>
+            <span className="pb-2 typo-code-12-400 text-foreground-tertiary">
+              {u.label} · variant=&quot;{u.variant}&quot;
+            </span>
           </div>
         ))}
       </div>
