@@ -310,10 +310,12 @@ const R2V_LAYOUT: Record<R2vTile | "none", Record<R2vTile, readonly [number, num
 
 // 叠放顺序同 Figma：图片卡在最上层。旋转方向：Figma 正角度为逆时针，CSS 相反。
 // 图标颜色照 Figma：视频、图片 foreground/secondary；音频第 1 根声波 secondary、其余 foreground
+// 背景模糊只给最上层的图片卡（它压着另外两张，重叠处要模糊）；下面两张的背景是纯色，模糊看不出来，
+// 而多张带 backdrop-filter 的卡叠在一起时，Safari / macOS 显卡合成会取错背景（图片卡上出现竖直硬边）。
 const R2V_TILES: { key: R2vTile; rotate: number; icon: ReactNode; tone: string }[] = [
   { key: "video", rotate: -24, icon: <ImageToVideoLineIcon />, tone: "text-foreground-secondary" },
   { key: "audio", rotate: 24, icon: <TextToSpeechFillIcon />, tone: "text-foreground [&>svg>path:first-child]:text-foreground-secondary" },
-  { key: "image", rotate: 0, icon: <ImageLineIcon />, tone: "text-foreground-secondary" },
+  { key: "image", rotate: 0, icon: <ImageLineIcon />, tone: "text-foreground-secondary backdrop-blur-sm" },
 ];
 
 // 原型：移入图标 → Smart Animate「Bouncy」→ 预设 bouncy 弹簧（Motion 物理弹簧，打断时保留当前速度）；
@@ -347,12 +349,13 @@ function R2vIcons({ onPress, isDisabled }: { onPress: () => void; isDisabled?: b
             onPointerEnter={(e) => e.pointerType !== "touch" && setActive(key)}
             onPointerLeave={() => setActive((cur) => (cur === key ? null : cur))}
             onClick={onPress}
-            className={`pointer-events-auto absolute flex cursor-pointer items-center justify-center rounded-xl bg-default-hover backdrop-blur-sm data-[disabled]:pointer-events-none [&>svg]:size-[56.25%] ${tone}`}
+            className={`pointer-events-auto absolute flex cursor-pointer items-center justify-center rounded-xl bg-default-hover data-[disabled]:pointer-events-none [&>svg]:size-[56.25%] ${tone}`}
             data-disabled={isDisabled || undefined}
             initial={false}
-            animate={{ left: x, top: y, width: size, height: size }}
+            // 用左上角定位（中心 − 半边长），不用 translate(-50%)：带背景模糊的元素有位移时，Safari 会按位移前的位置取背景
+            animate={{ left: x - size / 2, top: y - size / 2, width: size, height: size }}
             transition={transition}
-            style={{ x: "-50%", y: "-50%", rotate }}
+            style={rotate ? { rotate } : undefined}
           >
             {icon}
           </motion.span>
