@@ -124,9 +124,9 @@ export interface CreationChatBoxProps {
 }
 
 // 描边用内阴影画（Figma 内描边不占布局；用 border 会让文字和按钮整体右移 1px）
-const CHATBOX_SURFACE = "bg-background-secondary/80 shadow-[inset_0_0_0_1px_var(--border-secondary)] backdrop-blur-xs";
+const CHATBOX_SURFACE = "bg-surface-glass shadow-[inset_0_0_0_1px_var(--border-secondary)] backdrop-blur-xl";
 
-/** 移动端功能按钮：44 圆形、半透明深色底 + 背景模糊 + border-secondary（Figma ChatBox 左侧 Item）。 */
+/** 移动端功能按钮：44 圆形、毛玻璃底 surface-glass + 背景模糊 blur/xl + border-secondary（Figma CreationInputBar 的 FunctionButton）。 */
 export function CreationChatBoxFunctionButton({ icon, label, ...rest }: { icon: ReactNode; label: string } & Omit<AriaButtonProps, "className" | "children">) {
   return (
     <AriaButton
@@ -140,7 +140,7 @@ export function CreationChatBoxFunctionButton({ icon, label, ...rest }: { icon: 
 }
 
 /**
- * 移动端生成页底部输入条（Figma ChatBox 6138:202020）：左侧当前功能按钮 + 输入条（点按打开创作抽屉）+ 生成按钮。
+ * 移动端生成页底部输入条（Figma CreationInputBar 6138:202020，原名 ChatBox）：左侧当前功能按钮 + 输入条（点按打开创作抽屉）+ 生成按钮。
  */
 export function CreationChatBox({
   functionIcon,
