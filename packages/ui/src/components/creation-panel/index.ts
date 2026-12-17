@@ -62,4 +62,12 @@ export {
   type CreationFrameTransitionProps,
 } from "./creation-frames.tsx";
 export { CreationTutorialPopover, type CreationTutorialPopoverProps } from "./creation-tutorial.tsx";
+export {
+  CreationFooterMobile,
+  ParamsCapsule,
+  isShownParamValue,
+  type CreationFooterMobileProps,
+  type CreationParamValue,
+  type ParamsCapsuleProps,
+} from "./creation-footer.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";
