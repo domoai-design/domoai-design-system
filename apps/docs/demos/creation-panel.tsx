@@ -178,7 +178,7 @@ type Block =
   | { kind: "uploadRow"; uploads: UploadSpec[] }
   /** 首尾帧 / 多帧：上传区 + Multi-Frame Mode 开关行拼成一张卡片 */
   | { kind: "frames"; uploads?: UploadSpec[]; multi?: boolean }
-  | { kind: "prompt"; placeholder: string; required?: boolean; tutorial?: boolean; optimize?: boolean; maxLength?: number; templates?: boolean; omni?: boolean; filledValue?: string }
+  | { kind: "prompt"; title?: string; placeholder: string; required?: boolean; tutorial?: boolean; optimize?: boolean; maxLength?: number; templates?: boolean; omni?: boolean; filledValue?: string }
   | { kind: "selection"; label: string; options: string[]; value: string }
   | { kind: "item"; icon: "style" | "voice"; title: string }
   | { kind: "tip"; text: string }
@@ -346,8 +346,8 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <TextToSpeechFillIcon />, iconCode: "<TextToSpeechFillIcon />", title: "Text to Speech" },
     blocks: [
       { kind: "selection", label: "Speakers", options: ["Single", "Multi"], value: "Single" },
-      { kind: "item", icon: "voice", title: "Choose a Voice" },
-      { kind: "prompt", placeholder: DESCRIBE_AVATAR, required: true, tutorial: true, maxLength: 4000 },
+      { kind: "item", icon: "voice", title: "Choose a voice" },
+      { kind: "prompt", title: "Text Script", placeholder: "Type here... Highlight text or type tags like [Cheerful] to add emotion.", required: true, tutorial: true, maxLength: 4000 },
     ],
   },
   {
@@ -629,7 +629,7 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
       const filled = state === "filled" && b.filledValue != null;
       const textarea = (
         <TextArea
-          title="Prompt"
+          title={b.title ?? "Prompt"}
           height="fill"
           isRequired={b.required}
           placeholder={b.placeholder}
@@ -901,7 +901,7 @@ function blockCode(b: Block): string {
         : b.omni
           ? '\n  footer={<>{/* @ 引用、重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button>}'
           : "";
-      const ta = `<TextArea\n  title="Prompt"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
+      const ta = `<TextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
       if (!b.templates) return ta;
       return `<CreationPanelGroup className="min-h-0 flex-1">\n${ind(ta, 2)}\n  <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />\n</CreationPanelGroup>`;
     }
@@ -1040,7 +1040,7 @@ export const creationPanelDocs: ComponentDocs = {
       title: "组成部分",
       description: "顶部功能切换、选择行（filled / attached / footer）、参数摘要、提示、多帧缩略图、素材引用 Shot。",
       code: `<CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>
-<CreationPanelItem icon={<VolumeLineIcon />} title="Choose a Voice" onPress={openVoices} />
+<CreationPanelItem icon={<VolumeLineIcon />} title="Choose a voice" onPress={openVoices} />
 <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }]} onPress={openSettings} />
 <CreationPanelTip>Upscaler V1 has been upgraded to V2 for better quality.</CreationPanelTip>
 <p>A robot dancing in neon lights. <Shot thumbnail={imageUrl}>Image1</Shot></p>
@@ -1048,7 +1048,7 @@ export const creationPanelDocs: ComponentDocs = {
       render: () => (
         <div className="flex w-[444px] flex-col gap-3">
           <CreationPanelHeader icon={<ImageToVideoLineIcon />}>Image to Video</CreationPanelHeader>
-          <CreationPanelItem icon={<VolumeLineIcon />} title="Choose a Voice" onPress={noop} />
+          <CreationPanelItem icon={<VolumeLineIcon />} title="Choose a voice" onPress={noop} />
           <div className="flex gap-1">
             <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }, { icon: <Resolution720pLineIcon />, label: "720P" }]} onPress={noop} />
           </div>
