@@ -39,6 +39,7 @@
 | `accent` | `--accent` | `accent/default` | `color/brand/500` | `#32ec9e` | 品牌强调色背景 |
 | `accent-hover` | `--accent-hover` | `accent/hover` | `color/brand/400` | `#39faaa` |  |
 | `accent-foreground` | `--accent-foreground` | `accent/foreground` | `foreground/inverse` | `#000000` | 反色文本 / 图标，用于浅色背景、强调色背景、功能色实色背景 |
+| `accent-foreground-secondary` | `--accent-foreground-secondary` | `accent/foreground-secondary` | `color/alpha/black/60` | `rgb(0 0 0 / 60%)` | 强调色背景上的次要文字 / 图标（如 Generate 按钮里的价格） |
 | `accent-border` | `--accent-border` | `accent/border` | `color/brand/500` | `#32ec9e` |  |
 | `accent-soft` | `--accent-soft` | `accent/soft` | `color/alpha/brand/15` | `rgb(50 236 158 / 15%)` |  |
 | `accent-soft-hover` | `--accent-soft-hover` | `accent/soft-hover` | `color/alpha/brand/20` | `rgb(50 236 158 / 20%)` |  |
@@ -227,6 +228,7 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 |---|---|---|---|
 | `shadow-100` | `shadow/100` | `0 2px 16px 0 rgb(0 0 0 / 20%)` | 小组件微阴影 |
 | `shadow-200` | `shadow/200` | `0 16px 32px 0 rgb(0 0 0 / 25%), 0 4px 8px 0 rgb(0 0 0 / 35%)` | 弹窗 / 抽屉 / 浮层阴影 |
+| `shadow-highlight-top` | `highlight/top` | `inset 0 1px 0 0 rgb(255 255 255 / 30%)` | 主按钮顶部 1px 高光 |
 | `backdrop-blur-xs` | `blur/xs` | 5px（Figma 10） | |
 | `backdrop-blur-sm` | `blur/sm` | 10px（Figma 20） | |
 | `backdrop-blur-md` | `blur/md` | 20px（Figma 40） | |

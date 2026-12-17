@@ -4,6 +4,11 @@ export const shadows = {
   "200": { figma: "shadow/200", value: "0 16px 32px 0 rgb(0 0 0 / 25%), 0 4px 8px 0 rgb(0 0 0 / 35%)", description: "弹窗 / 抽屉 / 浮层阴影" },
 } as const;
 
+/** 高光（Figma 效果样式 highlight/*）：实心按钮可点状态的顶部 1px 内高光，不可点时去掉。 */
+export const highlights = {
+  top: { figma: "highlight/top", value: "inset 0 1px 0 0 rgb(255 255 255 / 30%)", description: "主按钮顶部 1px 高光" },
+} as const;
+
 /**
  * 背景模糊。Figma 的 blur 半径与 CSS `blur()` 的标准差定义不同，经验换算为 CSS = Figma / 2。
  * Phase 1 视觉比对后如有偏差，只需调整 BLUR_RATIO。

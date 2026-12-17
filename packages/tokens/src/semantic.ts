@@ -47,6 +47,7 @@ export const semanticTokens: AliasToken[] = [
   { css: "--accent", figma: "accent/default", ref: "color/brand/500", description: "品牌强调色背景" },
   { css: "--accent-hover", figma: "accent/hover", ref: "color/brand/400" },
   { css: "--accent-foreground", figma: "accent/foreground", ref: "foreground/inverse", description: FG_INVERSE_DESC },
+  { css: "--accent-foreground-secondary", figma: "accent/foreground-secondary", ref: "color/alpha/black/60", description: "强调色背景上的次要文字 / 图标（如 Generate 按钮里的价格）" },
   { css: "--accent-border", figma: "accent/border", ref: "color/brand/500" },
   { css: "--accent-soft", figma: "accent/soft", ref: "color/alpha/brand/15" },
   { css: "--accent-soft-hover", figma: "accent/soft-hover", ref: "color/alpha/brand/20" },
@@ -115,6 +116,7 @@ function extendedHue(hue: string): AliasToken[] {
 /** 非颜色语义 Token。Figma 中 disabled-opacity = 50（百分比），CSS 用 0–1。 */
 export const semanticValueTokens: ValueToken[] = [
   { css: "--disabled-opacity", figma: "disabled-opacity", value: "0.5", description: "禁用态整体透明度" },
+  { css: "--surface-glass", figma: "surface/glass", value: "rgb(33 33 33 / 70%)", description: "毛玻璃底色，配合背景模糊 blur-xl 使用（功能菜单、手机创作输入条）" },
 ];
 
 /**

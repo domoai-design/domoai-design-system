@@ -24,6 +24,7 @@ import {
   semanticTokens,
   semanticValueTokens,
   shadows,
+  highlights,
   space,
   springCurve,
   springs,
@@ -85,6 +86,7 @@ lines.push("}", "");
 // Tailwind theme
 const colorNames = [
   ...semanticTokens.map((t) => t.css.slice(2)),
+  ...semanticValueTokens.filter((t) => /^(rgb|#|hsl|oklch)/.test(t.value)).map((t) => t.css.slice(2)),
   ...herouiBridge.map((b) => b.css.slice(2)).filter((n) => !n.endsWith("-shadow") && !n.startsWith("field-")),
 ];
 lines.push("@theme inline {", "  /* 清空 Tailwind 默认色板：只允许使用设计系统的语义颜色 */", "  --color-*: initial;");
@@ -116,6 +118,7 @@ for (const [k, [size, lh]] of Object.entries(textScale)) {
 lines.push("");
 lines.push("  /* 阴影（Figma shadow/*） */", "  --shadow-*: initial;");
 for (const [k, s] of Object.entries(shadows)) lines.push(`  --shadow-${k}: ${s.value};`);
+for (const [k, h] of Object.entries(highlights)) lines.push(`  --shadow-highlight-${k}: ${h.value}; /* ${h.figma} */`);
 lines.push("  --shadow-surface: var(--surface-shadow);", "  --shadow-overlay: var(--overlay-shadow);", "  --shadow-field: var(--field-shadow);", "");
 lines.push(`  /* 背景模糊（Figma blur/*，CSS = Figma × ${BLUR_RATIO}） */`, "  --blur-*: initial;");
 for (const [k, b] of Object.entries(blurs)) lines.push(`  --blur-${k}: ${b.radius * BLUR_RATIO}px;`);
@@ -160,6 +163,7 @@ const json = {
   textStyles,
   radius,
   shadows,
+  highlights,
   blurs: Object.fromEntries(Object.entries(blurs).map(([k, b]) => [k, { ...b, css: b.radius * BLUR_RATIO }])),
   breakpoints,
   grids,
@@ -230,6 +234,7 @@ const md: string[] = [
   "| 工具类 | Figma | 值 | 说明 |",
   "|---|---|---|---|",
   ...Object.entries(shadows).map(([k, s]) => `| \`shadow-${k}\` | \`${s.figma}\` | \`${s.value}\` | ${s.description} |`),
+  ...Object.entries(highlights).map(([k, h]) => `| \`shadow-highlight-${k}\` | \`${h.figma}\` | \`${h.value}\` | ${h.description} |`),
   ...Object.entries(blurs).map(([k, b]) => `| \`backdrop-blur-${k}\` | \`${b.figma}\` | ${b.radius * BLUR_RATIO}px（Figma ${b.radius}） | |`),
   "",
   "## 动效",
