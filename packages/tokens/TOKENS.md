@@ -228,7 +228,7 @@ Figma `space/N`（px）→ Tailwind 刻度 N/4：
 |---|---|---|---|
 | `shadow-100` | `shadow/100` | `0 2px 16px 0 rgb(0 0 0 / 20%)` | 小组件微阴影 |
 | `shadow-200` | `shadow/200` | `0 16px 32px 0 rgb(0 0 0 / 25%), 0 4px 8px 0 rgb(0 0 0 / 35%)` | 弹窗 / 抽屉 / 浮层阴影 |
-| `shadow-highlight-top` | `highlight/top` | `inset 0 1px 0 0 rgb(255 255 255 / 30%)` | 主按钮顶部 1px 高光 |
+| `shadow-highlight-top` | `highlight/top` | `inset 0 1px 0 0 rgb(255 255 255 / 30%)` | GenerateButton 顶部 1px 高光（普通 Button 不用） |
 | `backdrop-blur-xs` | `blur/xs` | 5px（Figma 10） | |
 | `backdrop-blur-sm` | `blur/sm` | 10px（Figma 20） | |
 | `backdrop-blur-md` | `blur/md` | 20px（Figma 40） | |

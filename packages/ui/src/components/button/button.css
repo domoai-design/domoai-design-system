@@ -71,17 +71,6 @@
     --button-bg-hover: var(--accent-hover);
     --button-bg-pressed: var(--accent-hover);
     --button-fg: var(--accent-foreground);
-    /* Figma highlight/top：可点时顶部 1px 高光。聚焦时 HeroUI 用 box-shadow 画焦点环，
-       高光通过 --tw-inset-shadow 并进同一个 box-shadow，两者都保留 */
-    --tw-inset-shadow: var(--shadow-highlight-top);
-  }
-  .button.domo-button--primary:not([data-focus-visible="true"]) {
-    box-shadow: var(--shadow-highlight-top);
-  }
-  .button.domo-button--primary:disabled,
-  .button.domo-button--primary[data-disabled="true"] {
-    --tw-inset-shadow: 0 0 #0000;
-    box-shadow: none;
   }
   .button.domo-button--secondary {
     --button-bg: var(--default);

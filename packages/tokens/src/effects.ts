@@ -4,9 +4,9 @@ export const shadows = {
   "200": { figma: "shadow/200", value: "0 16px 32px 0 rgb(0 0 0 / 25%), 0 4px 8px 0 rgb(0 0 0 / 35%)", description: "弹窗 / 抽屉 / 浮层阴影" },
 } as const;
 
-/** 高光（Figma 效果样式 highlight/*）：实心按钮可点状态的顶部 1px 内高光，不可点时去掉。 */
+/** 高光（Figma 效果样式 highlight/*）：GenerateButton 可点状态的顶部 1px 内高光，不可点时去掉。普通 Button 不用。 */
 export const highlights = {
-  top: { figma: "highlight/top", value: "inset 0 1px 0 0 rgb(255 255 255 / 30%)", description: "主按钮顶部 1px 高光" },
+  top: { figma: "highlight/top", value: "inset 0 1px 0 0 rgb(255 255 255 / 30%)", description: "GenerateButton 顶部 1px 高光（普通 Button 不用）" },
 } as const;
 
 /**
