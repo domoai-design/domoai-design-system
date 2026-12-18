@@ -29,9 +29,12 @@ import { fixture as audioPlayer } from "./audio-player.ts";
 import { fixture as formFixture } from "./form.ts";
 import { fixtures as navigationFixtures } from "./navigation.ts";
 import { fixtures as creationPanelFixtures } from "./creation-panel.ts";
+import { fixture as spinnerFixture } from "./spinner.ts";
+import { fixture as generateButtonFixture } from "./generate-button.ts";
+import { fixture as waveformPlayerFixture } from "./waveform-player.ts";
 
 /**
  * Phase 2 起的组件视觉用例登记处。每个组件一个文件：fixtures/<slug>.ts，导出 `fixture`（或 `fixtures` 数组），在这里加一行。
  * 基准图放在 baseline/<slug>.png（Figma 组件集的 1x 截图，contentsOnly）。
  */
-export const componentFixtures: Fixture[] = [textarea, inputTag, selectionItem, toastFixture, alertFixture, announcementBannerFixture, ...skeletonFixtures, ...checkboxFixtures, ...radioFixtures, ...selectionGroupFixtures, switchFixture, tabsFixture, tabsElementFixture, badgeFixture, badgeTypeFixture, linkFixture, breadcrumbsFixture, separatorFixture, indicatorFixture, modalFixture, drawerFixture, popoverFixture, tooltipFixture, upload, r2vIconHoverFixture, uploadFitFixture, uploadMedia, ...slider, audioPlayer, formFixture, ...navigationFixtures, ...creationPanelFixtures];
+export const componentFixtures: Fixture[] = [textarea, inputTag, selectionItem, toastFixture, alertFixture, announcementBannerFixture, ...skeletonFixtures, ...checkboxFixtures, ...radioFixtures, ...selectionGroupFixtures, switchFixture, tabsFixture, tabsElementFixture, badgeFixture, badgeTypeFixture, linkFixture, breadcrumbsFixture, separatorFixture, indicatorFixture, modalFixture, drawerFixture, popoverFixture, tooltipFixture, upload, r2vIconHoverFixture, uploadFitFixture, uploadMedia, ...slider, audioPlayer, formFixture, ...navigationFixtures, ...creationPanelFixtures, spinnerFixture, generateButtonFixture, waveformPlayerFixture];

@@ -39,3 +39,6 @@ export * from "./components/sidebar-navigation/index.ts";
 export * from "./components/tabber/index.ts";
 export * from "./components/top-bar-mobile/index.ts";
 export * from "./components/creation-panel/index.ts";
+export * from "./components/spinner/index.ts";
+export * from "./components/generate-button/index.ts";
+export * from "./components/waveform-player/index.ts";

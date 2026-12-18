@@ -11,6 +11,9 @@ import { alertDocs } from "./alert";
 import { skeletonDocs } from "./skeleton";
 import { announcementBannerDocs } from "./announcement-banner";
 import { creationPanelDocs } from "./creation-panel";
+import { spinnerDocs } from "./spinner";
+import { generateButtonDocs } from "./generate-button";
+import { waveformPlayerDocs } from "./waveform-player";
 
 
 import { checkboxDocs } from "./checkbox";
@@ -72,4 +75,7 @@ export const componentDocs: Record<string, ComponentDocs> = {
   form: formDocs,
   navigation: navigationDocs,
   "creation-panel": creationPanelDocs,
+  spinner: spinnerDocs,
+  "generate-button": generateButtonDocs,
+  "waveform-player": waveformPlayerDocs,
 };

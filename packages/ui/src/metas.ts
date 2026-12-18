@@ -31,9 +31,12 @@ import { audioPlayerMeta } from "./components/audio-player/audio-player.meta.ts"
 import { formMeta } from "./components/form/form.meta.ts";
 import { navigationMeta } from "./components/sidebar-navigation/navigation.meta.ts";
 import { creationPanelMeta } from "./components/creation-panel/creation-panel.meta.ts";
+import { spinnerMeta } from "./components/spinner/spinner.meta.ts";
+import { generateButtonMeta } from "./components/generate-button/generate-button.meta.ts";
+import { waveformPlayerMeta } from "./components/waveform-player/waveform-player.meta.ts";
 import type { ComponentMeta } from "./meta.ts";
 
 export { FIGMA_FILE, figmaUrl, type ComponentMeta } from "./meta.ts";
 
 /** 全部组件元数据（文档站与 COMPONENTS.md 的数据源）。新增组件时在这里登记。 */
-export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta, tabsMeta, badgeMeta, linkMeta, breadcrumbsMeta, separatorMeta, indicatorMeta, drawerMeta, popoverMeta, tooltipMeta, uploadMeta, uploadMediaMeta, audioPlayerMeta, formMeta, navigationMeta, creationPanelMeta];
+export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta, tabsMeta, badgeMeta, linkMeta, breadcrumbsMeta, separatorMeta, indicatorMeta, drawerMeta, popoverMeta, tooltipMeta, uploadMeta, uploadMediaMeta, audioPlayerMeta, formMeta, navigationMeta, creationPanelMeta, spinnerMeta, generateButtonMeta, waveformPlayerMeta];

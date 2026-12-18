@@ -39,6 +39,9 @@ import { Render as NavigationCell } from "./navigation";
  * 导出 `function Render({ cell }: { cell: Cell }): ReactNode`，在这里按 slug 登记。
  */
 import { Render as CreationPanelCell, CREATION_PANEL_SLUGS } from "./creation-panel";
+import { Render as SpinnerCell } from "./spinner";
+import { Render as GenerateButtonCell } from "./generate-button";
+import { Render as WaveformPlayerCell } from "./waveform-player";
 
 export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode> = {
   textarea: TextareaCell,
@@ -89,4 +92,7 @@ export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode>
   tabber: NavigationCell,
   "tabber-item": NavigationCell,
   ...Object.fromEntries(CREATION_PANEL_SLUGS.map((s) => [s, CreationPanelCell])),
+  spinner: SpinnerCell,
+  "generate-button": GenerateButtonCell,
+  "waveform-player": WaveformPlayerCell,
 };

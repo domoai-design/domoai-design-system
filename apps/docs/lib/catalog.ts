@@ -40,11 +40,11 @@ export const catalog: CatalogCategory[] = [
     items: [item("modal", "Modal", "对话框"), item("drawer", "Drawer", "抽屉"), item("popover", "Popover", "气泡卡片"), item("tooltip", "Tooltip", "文字提示"), item("toast", "Toast", "轻提示")],
   },
   { title: "控件", items: [item("slider", "Slider", "滑块"), item("stepper", "Stepper", "数量加减", "Pricing")] },
-  { title: "反馈", items: [item("alert", "Alert", "警告提示"), item("skeleton", "Skeleton", "骨架屏"), item("announcement-banner", "AnnouncementBanner", "公告横幅")] },
+  { title: "反馈", items: [item("alert", "Alert", "警告提示"), item("skeleton", "Skeleton", "骨架屏"), item("announcement-banner", "AnnouncementBanner", "公告横幅"), item("spinner", "Spinner", "加载动画")] },
   { title: "数据展示", items: [item("tag", "Tag", "标签"), item("badge", "Badge", "徽标"), item("indicator", "Indicator", "指示器")] },
   { title: "布局", items: [item("separator", "Separator", "分割线"), item("accordion", "Accordion", "折叠面板（FAQ）", "FAQ")] },
-  { title: "媒体", items: [item("audio-player", "AudioPlayer", "音频播放器")] },
-  { title: "业务组件", items: [item("creation-panel", "CreationPanel", "创作面板", "BusinessComponents")] },
+  { title: "媒体", items: [item("audio-player", "AudioPlayer", "音频播放器"), item("waveform-player", "WaveformPlayer", "波形播放条", "AudioPlayer")] },
+  { title: "业务组件", items: [item("creation-panel", "CreationPanel", "创作面板", "CreationPanel"), item("generate-button", "GenerateButton", "生成按钮", "CreationPanel")] },
 ];
 
 export const allItems = catalog.flatMap((c) => c.items);

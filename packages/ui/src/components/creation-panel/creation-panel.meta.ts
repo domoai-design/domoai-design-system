@@ -4,7 +4,7 @@ export const creationPanelMeta: ComponentMeta = {
   name: "CreationPanel",
   description:
     "生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。",
-  figma: { page: "BusinessComponents", nodeId: "1919:3142", url: figmaUrl("1919:3142") },
+  figma: { page: "CreationPanel", nodeId: "1919:3142", url: figmaUrl("1919:3142") },
   usage: {
     do: [
       "外壳用 `<CreationPanel header footer>`，宽高由父容器决定（Figma 460 × 852）；内容区超出时自动滚动。",
