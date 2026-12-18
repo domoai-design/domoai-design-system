@@ -9,20 +9,24 @@ const POSTER = "/visual/upload-sample-video-poster.jpg";
 
 export function Render({ cell }: { cell: Cell }) {
   const { type, platform, hoverAt } = cell.props as {
-    type: "image" | "video";
+    type: "image" | "video" | "audio";
     platform: "web" | "mobile";
     hoverAt?: [number, number];
   };
   return (
     <>
-      {type === "video" ? (
+      {type === "audio" ? (
+        <UploadMedia type="audio" src="" platform={platform} label="Audio 1" duration={5} onRemove={() => {}} onReplace={() => {}} />
+      ) : type === "video" ? (
         <UploadMedia
           type="video"
           src=""
           poster={POSTER}
           platform={platform}
           label="Video 1"
+          duration={5}
           onRemove={() => {}}
+          onReplace={() => {}}
           onEdit={() => {}}
         />
       ) : (
@@ -31,6 +35,7 @@ export function Render({ cell }: { cell: Cell }) {
           platform={platform}
           label="Image 1"
           onRemove={() => {}}
+          onReplace={() => {}}
           onEdit={() => {}}
         />
       )}

@@ -1,9 +1,7 @@
 import type { Cell, Fixture } from "../types.ts";
 
 /**
- * UploadMedia（Figma #12906:88969）：6 个变体。
- * 注意 Figma 中 12906:89130 / 12906:89141 都被命名为「State=hover, platform=web, type=video」，
- * 实际分别是 default / web 与 mobile 的样子，这里按实际外观比对。
+ * UploadMedia（Figma #12906:88969）：9 个变体，行 = type（image / video / audio），列 = web default / web hover / mobile default。
  */
 const cell = (
   nodeId: string,
@@ -24,47 +22,29 @@ const cell = (
   props: hover ? { ...props, hoverAt: [size / 2, size / 2] } : props,
 });
 
+const AUDIO_KNOWN = "Figma 示例是播放到 00:01 的状态（前段波形高亮）且波形为示例数据；代码未播放时显示 00:00、占位波形";
+
 const cells: Cell[] = [
-  cell("12906:88977", "default / web / image", 20, 30, 144, { type: "image", platform: "web" }),
-  cell(
-    "12906:89008",
-    "hover / web / image",
-    192,
-    30,
-    144,
-    { type: "image", platform: "web" },
-    true,
-  ),
-  cell("12906:89044", "default / mobile / image", 453, 30, 113, {
-    type: "image",
-    platform: "mobile",
-  }),
-  cell("12906:89130", "default / web / video（Figma 误标为 hover）", 24, 213, 144, {
-    type: "video",
-    platform: "web",
-  }),
-  cell(
-    "12906:89104",
-    "hover / web / video",
-    192,
-    213,
-    144,
-    { type: "video", platform: "web" },
-    true,
-  ),
-  cell("12906:89141", "default / mobile / video（Figma 误标为 hover / web）", 453, 213, 113, {
-    type: "video",
-    platform: "mobile",
-  }),
+  cell("12906:88977", "default / web / image", 40, 40, 144, { type: "image", platform: "web" }),
+  cell("12906:89008", "hover / web / image", 224, 40, 144, { type: "image", platform: "web" }, true),
+  cell("12906:89044", "default / mobile / image", 408, 40, 113, { type: "image", platform: "mobile" }),
+  cell("12906:89130", "default / web / video", 40, 224, 144, { type: "video", platform: "web" }),
+  cell("12906:89104", "hover / web / video", 224, 224, 144, { type: "video", platform: "web" }, true),
+  cell("12906:89141", "default / mobile / video", 408, 224, 113, { type: "video", platform: "mobile" }),
+  cell("15915:3203", "default / web / audio", 40, 408, 144, { type: "audio", platform: "web" }),
+  cell("15915:3286", "hover / web / audio", 224, 408, 144, { type: "audio", platform: "web" }, true),
+  cell("15915:3369", "default / mobile / audio", 408, 408, 113, { type: "audio", platform: "mobile" }),
 ];
+for (const c of cells) if ((c.props as { type: string }).type === "audio") c.knownDifference = AUDIO_KNOWN;
 
 export const fixture: Fixture = {
   slug: "upload-media",
   title: "UploadMedia",
   figmaNode: "12906:88969",
   baseline: "upload-media.png",
-  width: 791,
-  height: 415,
+  width: 561,
+  height: 592,
   background: "transparent",
+  tolerance: { threshold: 0.04, reason: "视频封面取自 Figma 视频 fill 的首帧导出，缩放取样和 Figma 的视频渲染有亚像素差，差异只在画面边缘" },
   cells,
 };

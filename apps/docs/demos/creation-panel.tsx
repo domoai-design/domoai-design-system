@@ -166,6 +166,8 @@ interface UploadSpec {
   /** filled 状态的高度（Figma 视频上传后从 250 变为 272） */
   filledHeight?: number;
   aspectRatio?: string;
+  /** 最多上传几个（r2v 默认 50；全能参考跟线上一致是 20） */
+  maxFiles?: number;
   assets?: boolean;
   tutorial?: boolean;
   /** filled 状态的文件 */
@@ -200,6 +202,8 @@ interface PanelSpec {
 }
 
 const img = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: IMG, label: `Image ${n}` });
+// 全能参考已上传的 3 张图（与 Figma Upload r2v filled 同一组素材）
+const r2vImg = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: withBase(`/visual/upload-sample-r2v-${n}.jpg`), label: `Image ${n}` });
 const DESCRIBE_VIDEO = "Describe the video you want. Clear details make the result better.";
 const DESCRIBE_AVATAR = "Describe the avatar’s actions or expressions (not the spoken script), e.g., smile, wave, nod.";
 const ROBOT = "A robot dancing in neon lights.";
@@ -216,9 +220,10 @@ export const PANELS: PanelSpec[] = [
         kind: "upload",
         upload: {
           media: "r2v",
+          maxFiles: 20,
           assets: true,
           tutorial: true,
-          filled: [img(1), img(2), img(3), { id: "v1", type: "video", poster: POSTER, label: "Video 1" }, { id: "a1", type: "audio", label: "Audio1", duration: 5 }],
+          filled: [r2vImg(1), r2vImg(2), r2vImg(3), { id: "v1", type: "video", poster: POSTER, label: "Video 1", duration: 5 }, { id: "a1", type: "audio", label: "Audio 1", duration: 5 }],
         },
       },
       {
@@ -507,6 +512,7 @@ function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: (e: {
       title={u.title}
       height={state === "filled" && u.filledHeight ? u.filledHeight : u.height}
       aspectRatio={u.aspectRatio}
+      maxFiles={u.maxFiles}
       index={index}
       defaultFiles={state === "filled" ? u.filled : undefined}
       onChooseFromAssets={u.assets ? noop : undefined}
@@ -652,14 +658,16 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
                 <Button variant="secondary" size="xs" isIconOnly aria-label="Mention">
                   <AtLineIcon />
                 </Button>
-                <Button variant="secondary" size="xs" isIconOnly aria-label="Reset">
-                  <ResetLineIcon />
-                </Button>
+                {filled ? (
+                  <Button variant="secondary" size="xs" isIconOnly aria-label="Reset">
+                    <ResetLineIcon />
+                  </Button>
+                ) : null}
               </>
             ) : undefined
           }
           footerEnd={
-            b.omni ? (
+            b.omni && filled ? (
               <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse">
                 <SmallScreenLineIcon />
               </Button>
@@ -871,7 +879,7 @@ const ind = (s: string, n: number) => s.replace(/^/gm, " ".repeat(n));
 const attr = (name: string, v: unknown) => (v == null || v === false ? "" : v === true ? ` ${name}` : typeof v === "number" ? ` ${name}={${v}}` : ` ${name}="${v}"`);
 
 function uploadCode(u: UploadSpec, index?: number) {
-  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${index && index > 1 ? ` index={${index}}` : ""}${u.assets ? " onChooseFromAssets={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
+  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${attr("maxFiles", u.maxFiles)}${index && index > 1 ? ` index={${index}}` : ""}${u.assets ? " onChooseFromAssets={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
 }
 
 function blockCode(b: Block): string {
@@ -898,7 +906,7 @@ function blockCode(b: Block): string {
       const footer = b.optimize
         ? '\n  footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}'
         : b.omni
-          ? '\n  footer={<>{/* @ 引用、重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button>}'
+          ? '\n  footer={<>{/* @ 引用；有内容后再显示重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={hasText ? <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button> : null}'
           : "";
       const ta = `<TextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
       if (!b.templates) return ta;
