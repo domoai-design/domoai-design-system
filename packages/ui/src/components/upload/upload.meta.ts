@@ -171,6 +171,7 @@ export const uploadMediaMeta: ComponentMeta = {
       "web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮。",
       "mobile：传 `onRemove`（常显 ×）和 `onPreview`（点格子打开 UploadPreview，替换、编辑、删除都在预览里）。",
       "音频：web 在波形下显示「当前 / 总时长」，点击 / 拖动波形播放；mobile 在左下角显示总时长。",
+      "音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动按整秒定位，停下时亮条与当前时间一致。没传 waveform 时用 Figma 的示意波形。",
     ],
     dont: ["不要用它做上传入口；上传入口用 Upload。", "mobile 不要放替换 / 编辑按钮（传了也不显示）。"],
   },

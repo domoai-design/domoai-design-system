@@ -120,22 +120,31 @@ export function UploadReplaceAction({
 
 /* ── 音频波形 ─────────────────────────────────────────────────────────── */
 
-/** Figma 音频波形（desktop 71 根）的高度 / 40，作为没有真实波形时的示意。 */
-export const SAMPLE_WAVEFORM = [
-  6, 14, 30, 28, 6, 6, 6, 10, 14, 18, 22, 28, 14, 14, 22, 30, 32, 40, 30, 20, 20, 18, 16, 22, 10,
-  24, 20, 20, 10, 4, 12, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4,
-  4, 4, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4, 4, 4, 4,
-].map((h) => h / 40);
+/**
+ * Figma 各尺寸音频波形的示意高度（px，从左到右），没有真实波形时原样使用：
+ * lg desktop 单张 71 根（Upload 2658:6696）；md web 格子 26 根（UploadMedia 15915:3203）；
+ * sm 手机单张 42 根（Upload 1784:2122）；xs 手机格子 21 根（UploadMedia 15915:3369）。
+ */
+const SAMPLE_HEIGHTS: Record<AudioWaveSize, number[]> = {
+  lg: [
+    6, 14, 30, 28, 6, 6, 6, 10, 14, 18, 22, 28, 14, 14, 22, 30, 32, 40, 30, 20, 20, 18, 16, 22, 10, 24, 20, 20, 10, 4,
+    12, 8, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8, 4, 4, 4, 4, 4,
+    4, 4, 4,
+  ],
+  md: [6, 14, 30, 28, 6, 6, 6, 10, 14, 18, 22, 28, 14, 14, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4],
+  sm: [
+    4, 10, 21, 19, 4, 4, 4, 7, 10, 13, 15, 19, 10, 10, 15, 21, 23, 28, 21, 14, 14, 13, 11, 15, 7, 17, 14, 14, 7, 3, 9,
+    5, 3, 3, 3, 3, 3, 5, 3, 3, 3, 3,
+  ],
+  xs: [6, 14, 30, 28, 6, 6, 6, 10, 14, 18, 22, 28, 14, 14, 4, 4, 4, 4, 4, 4, 4],
+};
+
+/** Figma desktop 音频波形（71 根）的高度 / 40（0–1），作为没有真实波形时的示意。 */
+export const SAMPLE_WAVEFORM = SAMPLE_HEIGHTS.lg.map((h) => h / 40);
 
 function resample(peaks: number[], n: number) {
   if (peaks.length === 0) return Array.from({ length: n }, () => 0);
   return Array.from({ length: n }, (_, i) => peaks[Math.floor((i * peaks.length) / n)] ?? 0);
-}
-
-/** 真实波形按根数重采样；示意波形取前 n 根（与 Figma 各尺寸的示意波形一致）。 */
-function wavePeaks(waveform: number[] | undefined, n: number) {
-  if (waveform) return resample(waveform, n);
-  return n <= SAMPLE_WAVEFORM.length ? SAMPLE_WAVEFORM.slice(0, n) : resample(SAMPLE_WAVEFORM, n);
 }
 
 /** 秒 → mm:ss。 */
@@ -146,17 +155,30 @@ export function formatUploadTime(seconds: number) {
 
 /**
  * 波形尺寸（根数、粗细、高度、时间文字）：
- * lg desktop 单张（364 宽，3px × 71，高 40，Code/12）；md web 格子（128 宽，3px × 26，高 40，Code/10）；
- * sm 手机单张（120 宽，2px × 42，高 28，Code/10）；xs 手机格子（97 宽，3px × 21，高 40，不显示时间，总时长在左下角）。
+ * lg desktop 单张（364 宽，3px × 71，高 40，Code/12「当前/」亮 + 总时长 tertiary）；
+ * md web 格子（128 宽，3px × 26，高 40，Code/10 整段 foreground）；
+ * sm 手机单张（120 宽，2px × 42，高 28，Code/10「当前/」亮 + 总时长 tertiary）；
+ * xs 手机格子（97 宽，3px × 21，高 40，不显示时间，总时长在左下角）。
  */
 export type AudioWaveSize = "lg" | "md" | "sm" | "xs";
 
-const WAVE: Record<AudioWaveSize, { bars: number; bar: string; track: string; height: number; min: number; time?: string }> = {
-  lg: { bars: 71, bar: "w-[3px]", track: "h-10", height: 40, min: 4, time: "typo-code-12-400" },
-  md: { bars: 26, bar: "w-[3px]", track: "h-10", height: 40, min: 4, time: "typo-code-10-400" },
-  sm: { bars: 42, bar: "w-0.5", track: "h-7", height: 28, min: 3, time: "typo-code-10-400" },
-  xs: { bars: 21, bar: "w-[3px]", track: "h-10", height: 40, min: 4 },
+const WAVE: Record<
+  AudioWaveSize,
+  { bar: string; track: string; height: number; min: number; time?: string; totalTone?: string }
+> = {
+  lg: { bar: "w-[3px]", track: "h-10", height: 40, min: 4, time: "typo-code-12-400", totalTone: "text-foreground-tertiary" },
+  md: { bar: "w-[3px]", track: "h-10", height: 40, min: 4, time: "typo-code-10-400" },
+  sm: { bar: "w-0.5", track: "h-7", height: 28, min: 3, time: "typo-code-10-400", totalTone: "text-foreground-tertiary" },
+  xs: { bar: "w-[3px]", track: "h-10", height: 40, min: 4 },
 };
+
+/** 每根波形条的高度（px）：真实波形按根数重采样、按波形行高换算；没有时用 Figma 的示意高度。 */
+function waveHeights(waveform: number[] | undefined, size: AudioWaveSize) {
+  const sample = SAMPLE_HEIGHTS[size];
+  if (!waveform) return sample;
+  const w = WAVE[size];
+  return resample(waveform, sample.length).map((p) => Math.max(w.min, Math.round(p * w.height)));
+}
 
 export interface AudioWaveProps {
   src?: string;
@@ -170,28 +192,42 @@ export interface AudioWaveProps {
   onDuration?: (seconds: number) => void;
 }
 
-/** @internal 音频波形 + 「当前 / 总时长」。点击 / 拖动波形定位并播放。 */
+/**
+ * @internal 音频波形 + 「当前 / 总时长」。点击 / 拖动波形定位并播放。
+ *
+ * 与 Figma 一致：播放线（1px、与波形同高、foreground）是波形行里的一项，排在已播放（foreground）与未播放（surface/tertiary）
+ * 的波形条之间，整行两端对齐。已播放根数 = 播放进度 × 总根数（四舍五入）：没播放时 00:00、没有亮条、播放线在最左。
+ * Figma 示例停在 00:01 只是展示用的播放中状态。点按 / 拖动按整秒定位，停下来时亮条与「当前时间」一致。
+ */
 export function AudioWave({ src, duration: durationProp, waveform, size, interactive = true, onDuration }: AudioWaveProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
   const [time, setTime] = useState(0);
   const [metaDuration, setMetaDuration] = useState(0);
   const duration = durationProp ?? metaDuration;
   const w = WAVE[size];
-  const peaks = useMemo(() => wavePeaks(waveform, w.bars), [waveform, w.bars]);
+  const heights = useMemo(() => waveHeights(waveform, size), [waveform, size]);
   const max = duration > 0 ? duration : 1;
-  const progress = Math.min(1, time / max);
+  const progress = Math.min(1, Math.max(0, time / max));
+  const played = Math.round(progress * heights.length);
   const seek = (t: number) => {
     setTime(t);
     if (audioRef.current) audioRef.current.currentTime = t;
   };
-  const bars = peaks.map((p, i) => (
+  const bar = (h: number, i: number) => (
     <span
       key={i}
       aria-hidden
-      className={`shrink-0 rounded-full ${w.bar} ${i / peaks.length < progress ? "bg-foreground" : "bg-surface-tertiary"}`}
-      style={{ height: Math.max(w.min, Math.round(p * w.height)) }}
+      className={`shrink-0 rounded-full ${w.bar} ${i < played ? "bg-foreground" : "bg-surface-tertiary"}`}
+      style={{ height: h }}
     />
-  ));
+  );
+  const row = (
+    <>
+      {heights.slice(0, played).map((h, i) => bar(h, i))}
+      <span aria-hidden className="h-full w-px shrink-0 bg-foreground" />
+      {heights.slice(played).map((h, i) => bar(h, played + i))}
+    </>
+  );
   const track = `relative flex w-full items-center justify-between ${w.track}`;
   return (
     <div className="flex w-full flex-col items-center gap-1">
@@ -212,27 +248,26 @@ export function AudioWave({ src, duration: durationProp, waveform, size, interac
           aria-label="Seek"
           minValue={0}
           maxValue={max}
-          step={0.01}
+          step={max >= 1 ? 1 : 0.01}
           value={Math.min(time, max)}
           onChange={seek}
           onChangeEnd={() => void audioRef.current?.play().catch(() => {})}
           className="w-full"
         >
-          <SliderTrack className={`${track} cursor-pointer`}>
-            {bars}
-            <SliderThumb className="top-0 h-full w-px bg-foreground outline-none data-[focus-visible]:focus-ring" />
+          <SliderTrack className={`${track} cursor-pointer rounded-xs has-[[data-focus-visible]]:focus-ring`}>
+            {row}
+            {/* 键盘 / 读屏用的滑块手柄，不显示：可见的播放线是上面行内的那一项 */}
+            <SliderThumb className="top-0 h-full w-px opacity-0 outline-none" />
           </SliderTrack>
         </AriaSlider>
       ) : (
         <div aria-hidden className={track}>
-          {bars}
-          <span className="absolute top-0 h-full w-px bg-foreground" style={{ left: `${progress * 100}%` }} />
+          {row}
         </div>
       )}
       {w.time ? (
-        <span className={w.time}>
-          <span className="text-foreground">{formatUploadTime(time)}/</span>
-          <span className="text-foreground-tertiary">{formatUploadTime(duration)}</span>
+        <span className={`${w.time} text-foreground`}>
+          {formatUploadTime(time)}/<span className={w.totalTone}>{formatUploadTime(duration)}</span>
         </span>
       ) : null}
     </div>
