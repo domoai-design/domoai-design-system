@@ -1,0 +1,24 @@
+/*
+ * Spinner — Figma: Spinner 页 / 组件集 #15871:68
+ * 顺时针匀速旋转，一圈 800ms（Figma 原型 _SpinnerMotion：3 帧 × 267ms，Linear）；减少动态效果时放慢到 2400ms，不停止（仍需表达「进行中」）。
+ */
+@layer components {
+  .domo-spinner__svg {
+    animation: domo-spinner-rotate 800ms linear infinite; /* design-lint-ignore 循环动画，一圈 800ms */
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .domo-spinner__svg {
+      animation-duration: 2400ms; /* design-lint-ignore 减少动态效果时放慢 3 倍 */
+    }
+  }
+}
+
+@keyframes domo-spinner-rotate {
+  from {
+    rotate: 0deg;
+  }
+  to {
+    rotate: 360deg;
+  }
+}

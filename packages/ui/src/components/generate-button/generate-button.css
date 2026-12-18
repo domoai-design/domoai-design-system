@@ -1,0 +1,38 @@
+/*
+ * GenerateButton — Figma: CreationPanel 页 / 组件集 #16051:8624
+ * 外框沿用 Button primary / lg（高 44、左右 16、圆角 full、accent / accent-hover、不可点 opacity = disabled-opacity）。
+ * 内容：Label（Body/16-500, accent/foreground）+ 间距 space/6 + Cost[CreditLine 15 + space/2 + 数值 Body/14-500]（accent/foreground-secondary）。
+ * Label 与价格按文字基线对齐；积分图标在数值行内垂直居中（Figma Cost 框 paddingTop 2 + 居中的效果）。
+ */
+@layer components {
+  .button.domo-button.domo-generate-button {
+    /* 积分图标 15px（Figma CreditIcon 15×15）；覆盖 Button lg 的 20px 图标尺寸 */
+    --button-icon-size: 15px;
+    /* 最小宽度 = 内容宽度，放在 flex 里也不会被压缩、裁切 */
+    min-width: max-content;
+  }
+
+  .domo-generate-button__content {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px; /* space/6 */
+  }
+
+  .domo-generate-button__label {
+    @apply typo-body-16-500;
+    color: var(--accent-foreground);
+  }
+
+  .domo-generate-button__cost {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px; /* space/2 */
+    @apply typo-body-14-500;
+    color: var(--accent-foreground-secondary);
+  }
+
+  /* 只有数值参与基线对齐：Cost 的基线 = 数值的基线，图标仍在数值行高内居中 */
+  .domo-generate-button__cost-value {
+    align-self: baseline;
+  }
+}
