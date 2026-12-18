@@ -69,6 +69,8 @@ import {
   Dropdown,
   Popover,
   SelectionGroup,
+  CreationFooterMobile,
+  GenerateButton,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { withBase } from "../lib/base-path";
@@ -593,4 +595,49 @@ export const partsExamples: Example[] = [
 </Drawer>`,
     render: () => <MobileSettingsDrawerDemo />,
   },
+  {
+    id: "mobile-footer",
+    title: "移动端：底部操作区（参数胶囊 + Generate）",
+    description:
+      "整个参数胶囊是一个按钮，只显示参数值、竖线分隔，值为 Auto 的不显示；放不下时按 比例 → 分辨率 → 时长 收起，音频图标留到最后，全部收起显示「⋯」。Generate 不压缩。点胶囊打开参数抽屉（Parameters / Options 两个页签）。",
+    center: true,
+    code: `<CreationFooterMobile
+  params={[{ id: "ratio", value: ratio }, { id: "duration", value: "30s" }, { id: "resolution", value: "720P" }]}
+  audio={audioOn}
+  onParamsPress={openParamsDrawer}
+  generate={<GenerateButton cost={150} onPress={generate} />}
+/>`,
+    render: () => <MobileFooterDemo />,
+  },
 ];
+
+function MobileFooterDemo() {
+  const params = [
+    { id: "ratio", value: "16:9" },
+    { id: "duration", value: "30s" },
+    { id: "resolution", value: "720P" },
+  ];
+  return (
+    <div className="flex flex-col gap-4">
+      {[
+        { w: 375, label: "375 宽", audio: false },
+        { w: 375, label: "375 宽 · 打开音频：放不下，先收起比例", audio: true },
+        { w: 320, label: "320 宽 · 打开音频：再收起分辨率", audio: true },
+        { w: 260, label: "260 宽 · 打开音频：再收起时长，音频留到最后", audio: true },
+        { w: 375, label: "比例为 Auto：不显示", audio: false, auto: true },
+      ].map((row) => (
+        <div key={row.label} className="flex flex-col gap-2">
+          <span className="typo-body-12-400 text-foreground-tertiary">{row.label}</span>
+          <div style={{ width: row.w - 8 }}>
+            <CreationFooterMobile
+              params={row.auto ? [{ id: "ratio", value: "Auto" }, ...params.slice(1)] : params}
+              audio={row.audio}
+              onParamsPress={() => {}}
+              generate={<GenerateButton cost={150} />}
+            />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}

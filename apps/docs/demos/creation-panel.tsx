@@ -66,6 +66,7 @@ import {
   Upload,
   type UploadFile,
   type UploadMediaKind,
+  GenerateButton,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
@@ -844,9 +845,8 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
               </Popover>
             </>
           ) : null}
-          <Button variant="primary" size="lg" className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled}>
-            Generate
-          </Button>
+          {/* 未填写只显示 Generate 且不可点；填好后显示本次积分（示例 150；Relax 模式不传 cost） */}
+          <GenerateButton className="flex-1" isDisabled={!filled || spec.filledGenerateDisabled} cost={filled && !spec.filledGenerateDisabled ? 150 : undefined} />
         </>
       }
     >
@@ -970,13 +970,10 @@ export function panelCode(id: string) {
           {/* … */}
         </CreationSettingsPopover>
       </Popover>
-      <Button variant="primary" size="lg" className="flex-1" isDisabled={!canGenerate}>
-        Generate
-      </Button>
+      {/* 未填写只显示 Generate；填好后显示本次积分；Relax 模式不传 cost */}
+      <GenerateButton className="flex-1" isDisabled={!canGenerate} cost={canGenerate ? cost : undefined} />
     </>`
-    : `<Button variant="primary" size="lg" className="flex-1" isDisabled={!canGenerate}>
-      Generate
-    </Button>`;
+    : `<GenerateButton className="flex-1" isDisabled={!canGenerate} cost={canGenerate ? cost : undefined} />`;
   return `<CreationPanel
   className="h-full w-[460px]"
   header={

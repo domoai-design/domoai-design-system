@@ -61,7 +61,7 @@ export function ParamsCapsule({ params, audio, collapsed = [], className, "aria-
         <AdjustLineIcon size={16} />
       </span>
       {hasSegment ? (
-        <span className="flex h-full min-w-0 items-center gap-1.5 pl-2 pr-3">
+        <span className="flex h-full shrink-0 items-center gap-1.5 pl-2 pr-3">
           {showMore ? <MoreHorizontalLineIcon size={16} aria-hidden /> : null}
           {shown.map((p, i) => (
             <Fragment key={p.id}>
