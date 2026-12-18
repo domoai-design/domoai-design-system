@@ -21,7 +21,9 @@ export const creationPanelMeta: ComponentMeta = {
       "模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。",
       "多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement=\"right\" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size=\"mobile\"`（67 × 90）。",
       "教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction` 的 `onPress`）、Multi-Frame Mode 的帮助图标都打开 `<CreationTutorialPopover>`：浮窗放在面板右侧 8px、顶部与被点的按钮对齐（把事件的 `e.target` 传给 `anchor`），没有遮罩，点别处或 Esc 关闭。外观同 Modal tutorial（标题 + 演示图 + 要点，不支持的写进 `excludedItems`）；每种功能的文案见 Figma 生成页教程物料（8478:38031）。",
-      "参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type=\"selectableCard\">`（选项多时传 `columns`）；开关面板用 `size=\"sm\"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。移动端把同样内容放进 `<Drawer>`。",
+      "参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type=\"selectableCard\">`（选项多时传 `columns`）；开关面板用 `size=\"sm\"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。",
+      "移动端底部操作区用 `<CreationFooterMobile>`（参数胶囊 + `<GenerateButton>`）；点胶囊打开 `<CreationParamsDrawer>`：顶部 Parameters / Options 两个页签（默认 Parameters，两页同高、切换不跳），`parameters` 放与电脑端参数浮层相同的参数组，`options` 放与开关浮层相同的开关（Figma 16028:9090 / 16028:9233）。",
+      "不在面板里单独展示电脑端操作栏（文档、对比稿）时用 `<CreationFooter>`：与 CreationPanel 的 footer 插槽同样式（上描边、surface 底、padding 8、gap 4）。",
     ],
     dont: [
       "不要在内容区自己写卡片背景和圆角：上传区、提示词框、选择组都用组件自带样式（面板内圆角会自动放大一级，与 Figma 一致）。",
@@ -66,6 +68,9 @@ export const creationPanelMeta: ComponentMeta = {
     { name: "CreationDurationStepper.value / minValue / maxValue", type: "number", default: "1 – 8", description: "时长步进（秒）：两侧 − / +，到边界时置灰" },
     { name: "CreationTutorialPopover", type: "isOpen, onOpenChange, anchor, title, image, items, excludedItems?", description: "教程浮窗（420 宽，外观同 Modal tutorial）：放在 CreationPanel 里时出现在面板右侧 8px、顶部对齐 anchor（被点的 Tutorial 按钮）" },
     { name: "ColorSwatchPicker", type: "colors?, value, onChange, aria-label", description: "颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色）" },
+    { name: "CreationFooter.children", type: "ReactNode", description: "电脑端底部操作栏（单独展示时用，CreationPanel 的 footer 插槽已自带）：上描边 border-secondary、surface 底、padding 8、gap 4" },
+    { name: "CreationFooterMobile", type: "params, audio?, collapseOrder?, onParamsPress, generate", description: "手机端底部操作区：参数胶囊（ParamsCapsule，值为 Auto 不显示）+ Generate；放不下时按 比例 → 分辨率 → 时长 收起，音频最后，全部收起显示「⋯」" },
+    { name: "CreationParamsDrawer", type: "isOpen, onOpenChange, parameters, options, selectedTab?, parametersLabel?, optionsLabel?", description: "手机端参数抽屉：Drawer + Parameters / Options 页签（surface/inverse 胶囊、两项平分、选中 default/hover 底），内容区 padding 8 / 12 / 16 / 12，Parameters 组间距 16、Options 行间距 4；两页同高" },
   ],
   examples: [
     {

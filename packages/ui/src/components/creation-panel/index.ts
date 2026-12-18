@@ -63,10 +63,15 @@ export {
 } from "./creation-frames.tsx";
 export { CreationTutorialPopover, type CreationTutorialPopoverProps } from "./creation-tutorial.tsx";
 export {
+  CreationFooter,
   CreationFooterMobile,
+  CreationParamsDrawer,
   ParamsCapsule,
   isShownParamValue,
   type CreationFooterMobileProps,
+  type CreationFooterProps,
+  type CreationParamsDrawerProps,
+  type CreationParamsDrawerTab,
   type CreationParamValue,
   type ParamsCapsuleProps,
 } from "./creation-footer.tsx";

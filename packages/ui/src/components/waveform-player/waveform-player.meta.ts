@@ -48,7 +48,7 @@ export const waveformPlayerMeta: ComponentMeta = {
     {
       name: "onTimeChange",
       type: "(seconds: number) => void",
-      description: "播放推进，或在波形上点按 / 拖动 / 方向键定位",
+      description: "播放推进，或在波形上点按 / 拖动（按整秒定位）/ 方向键定位",
     },
     {
       name: "duration",

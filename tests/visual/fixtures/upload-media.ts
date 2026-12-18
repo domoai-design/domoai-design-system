@@ -22,7 +22,7 @@ const cell = (
   props: hover ? { ...props, hoverAt: [size / 2, size / 2] } : props,
 });
 
-const AUDIO_KNOWN = "Figma 示例是播放到 00:01 的状态（前段波形高亮）且波形为示例数据；代码未播放时显示 00:00、占位波形";
+const AUDIO_KNOWN = "Figma 示例停在播放中的 00:01（前 10 根亮、播放线在第 10 根之后）；代码未播放时为 00:00、没有亮条、播放线在最左。波形根数、高度、间距、颜色、时间样式与 Figma 一致（把代码强制成同一状态比对：差异 ≤ 2.3%，只剩文字和 2px 波形条的抗锯齿）";
 
 const cells: Cell[] = [
   cell("12906:88977", "default / web / image", 40, 40, 144, { type: "image", platform: "web" }),

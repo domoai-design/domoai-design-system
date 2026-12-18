@@ -63,14 +63,15 @@ import {
   CreationSettingsPopover,
   CreationSettingsSection,
   CreationSettingsToggle,
-  Drawer,
-  DrawerBody,
   KEYING_COLORS,
   Dropdown,
   Popover,
   SelectionGroup,
   CreationFooterMobile,
+  CreationParamsDrawer,
   GenerateButton,
+  ParamsCapsule,
+  type CreationParamValue,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { withBase } from "../lib/base-path";
@@ -237,20 +238,67 @@ function ParamsPopoverDemo() {
   );
 }
 
-function MobileSettingsDrawerDemo() {
-  const [open, setOpen] = useState(false);
+/* ── 手机端参数抽屉（Figma 参数抽屉 · Parameters 16028:9090 / · Options 16028:9233） ─────────── */
+
+/** 手机端参数：比例（id，"auto" 在胶囊里不显示）、时长、分辨率。 */
+export interface MobileParams {
+  ratio: string;
+  duration: string;
+  resolution: string;
+}
+
+/** 参数抽屉的选项。比例、时长同 Figma 参数抽屉；分辨率与底部胶囊的 720P 一致（Figma 抽屉示例写的是图片的 2K / 4K）。 */
+export const MOBILE_PARAM_OPTIONS = {
+  ratio: RATIOS,
+  duration: opts(["5s", "10s", "20s", "30s", "60s"]),
+  resolution: opts(["720P", "1080P"]),
+};
+
+/** 胶囊里显示的参数（顺序 比例 → 时长 → 分辨率）。 */
+export const capsuleParams = (p: MobileParams): CreationParamValue[] => [
+  { id: "ratio", value: p.ratio },
+  { id: "duration", value: p.duration },
+  { id: "resolution", value: p.resolution },
+];
+
+/** 参数抽屉 Parameters 页：比例 / 时长 / 分辨率，每组 标题 + SelectionGroup（受控，选了胶囊跟着变）。 */
+export function MobileParamsContent({
+  value,
+  onChange,
+  options = MOBILE_PARAM_OPTIONS,
+}: {
+  value: MobileParams;
+  onChange: (next: MobileParams) => void;
+  options?: typeof MOBILE_PARAM_OPTIONS;
+}) {
   return (
     <>
-      <Button variant="secondary" onPress={() => setOpen(true)}>
-        Open settings
-      </Button>
-      <Drawer isOpen={open} onOpenChange={setOpen} aria-label="Video settings">
-        <DrawerBody>
-          <div className="flex flex-col gap-4">
-            <VideoSettingsContent />
-          </div>
-        </DrawerBody>
-      </Drawer>
+      <CreationSettingsSection label="Ratio">
+        <SelectionGroup type="selectableCard" aria-label="Ratio" value={value.ratio} onChange={(ratio) => onChange({ ...value, ratio })} options={options.ratio} />
+      </CreationSettingsSection>
+      <CreationSettingsSection label="Duration">
+        <SelectionGroup type="selectableCard" aria-label="Duration" value={value.duration} onChange={(duration) => onChange({ ...value, duration })} options={options.duration} />
+      </CreationSettingsSection>
+      <CreationSettingsSection label="Resolution">
+        <SelectionGroup type="selectableCard" aria-label="Resolution" value={value.resolution} onChange={(resolution) => onChange({ ...value, resolution })} options={options.resolution} />
+      </CreationSettingsSection>
+    </>
+  );
+}
+
+/** 单独的参数抽屉：点参数胶囊打开（Parameters 默认；Options 是开关，同电脑端设置按钮的开关浮层）。 */
+function MobileSettingsDrawerDemo() {
+  const [open, setOpen] = useState(false);
+  const [params, setParams] = useState<MobileParams>({ ratio: "auto", duration: "5s", resolution: "720P" });
+  return (
+    <>
+      <ParamsCapsule params={capsuleParams(params)} onPress={() => setOpen(true)} />
+      <CreationParamsDrawer
+        isOpen={open}
+        onOpenChange={setOpen}
+        parameters={<MobileParamsContent value={params} onChange={setParams} />}
+        options={<TogglesContent />}
+      />
     </>
   );
 }
@@ -583,61 +631,96 @@ export const partsExamples: Example[] = [
   {
     id: "mobile-settings",
     title: "移动端：参数抽屉",
-    description: "移动端把同样的参数内容放进底部 Drawer。",
+    description:
+      "手机端参数和开关合在一个抽屉里（CreationParamsDrawer），点参数胶囊打开：顶部 Parameters / Options 两个页签，默认 Parameters；Parameters 放比例、时长、分辨率，Options 放开关（同电脑端设置按钮的开关浮层）。两页高度一致，切换时不跳。在抽屉里改参数，胶囊跟着变（比例选 Auto 时胶囊不显示比例）。",
     center: true,
-    code: `<Drawer isOpen={open} onOpenChange={setOpen} aria-label="Video settings">
-  <DrawerBody>
-    <div className="flex flex-col gap-4">
-      <CreationSettingsSection label="Ratio">…</CreationSettingsSection>
-      <CreationSettingsSection label="Duration">…</CreationSettingsSection>
-    </div>
-  </DrawerBody>
-</Drawer>`,
+    code: `const [open, setOpen] = useState(false);
+
+<ParamsCapsule params={[{ id: "ratio", value: ratio }, { id: "duration", value: duration }, { id: "resolution", value: resolution }]} onPress={() => setOpen(true)} />
+<CreationParamsDrawer
+  isOpen={open}
+  onOpenChange={setOpen}
+  parameters={
+    <>
+      <CreationSettingsSection label="Ratio">
+        <SelectionGroup type="selectableCard" aria-label="Ratio" value={ratio} onChange={setRatio} options={ratioOptions} />
+      </CreationSettingsSection>
+      <CreationSettingsSection label="Duration">
+        <SelectionGroup type="selectableCard" aria-label="Duration" value={duration} onChange={setDuration} options={durationOptions} />
+      </CreationSettingsSection>
+      <CreationSettingsSection label="Resolution">
+        <SelectionGroup type="selectableCard" aria-label="Resolution" value={resolution} onChange={setResolution} options={resolutionOptions} />
+      </CreationSettingsSection>
+    </>
+  }
+  options={
+    <>
+      <CreationSettingsToggle title="No Watermark" isSelected={noWatermark} onChange={setNoWatermark} />
+      <CreationSettingsToggle title="Relax Mode" info="Generate without spending credits. Queues may be longer." />
+      <CreationSettingsDivider />
+      {/* Lip Sync / Subject Only / Screen Keying … */}
+      {keying ? <ColorSwatchPicker aria-label="Keying color" value={color} onChange={setColor} /> : null}
+    </>
+  }
+/>`,
     render: () => <MobileSettingsDrawerDemo />,
   },
   {
     id: "mobile-footer",
     title: "移动端：底部操作区（参数胶囊 + Generate）",
     description:
-      "整个参数胶囊是一个按钮，只显示参数值、竖线分隔，值为 Auto 的不显示；放不下时按 比例 → 分辨率 → 时长 收起，音频图标留到最后，全部收起显示「⋯」。Generate 不压缩。点胶囊打开参数抽屉（Parameters / Options 两个页签）。",
+      "整个参数胶囊是一个按钮，只显示参数值、竖线分隔，值为 Auto 的不显示；放不下时按 比例 → 分辨率 → 时长 收起，音频图标留到最后，全部收起显示「⋯」。Generate 不压缩。点胶囊打开参数抽屉（CreationParamsDrawer，Parameters / Options 两个页签），收起的参数在抽屉里照样能改；每一行都可以点开试。",
     center: true,
     code: `<CreationFooterMobile
-  params={[{ id: "ratio", value: ratio }, { id: "duration", value: "30s" }, { id: "resolution", value: "720P" }]}
+  params={[{ id: "ratio", value: ratio }, { id: "duration", value: duration }, { id: "resolution", value: resolution }]}
   audio={audioOn}
-  onParamsPress={openParamsDrawer}
+  onParamsPress={() => setParamsOpen(true)}
   generate={<GenerateButton cost={150} onPress={generate} />}
-/>`,
+/>
+<CreationParamsDrawer isOpen={paramsOpen} onOpenChange={setParamsOpen} parameters={…} options={…} />`,
     render: () => <MobileFooterDemo />,
   },
 ];
 
+const MOBILE_FOOTER_ROWS: { w: number; label: string; audio: boolean; params: MobileParams }[] = [
+  { w: 375, label: "375 宽", audio: false, params: { ratio: "16:9", duration: "30s", resolution: "720P" } },
+  { w: 375, label: "375 宽 · 打开音频：放不下，先收起比例", audio: true, params: { ratio: "16:9", duration: "30s", resolution: "720P" } },
+  { w: 320, label: "320 宽 · 打开音频：再收起分辨率", audio: true, params: { ratio: "16:9", duration: "30s", resolution: "720P" } },
+  { w: 260, label: "260 宽 · 打开音频：再收起时长，音频留到最后", audio: true, params: { ratio: "16:9", duration: "30s", resolution: "720P" } },
+  { w: 375, label: "比例为 Auto：不显示", audio: false, params: { ratio: "auto", duration: "30s", resolution: "720P" } },
+];
+
+/** 每一行点胶囊都打开同一个参数抽屉，改的是这一行的参数。 */
 function MobileFooterDemo() {
-  const params = [
-    { id: "ratio", value: "16:9" },
-    { id: "duration", value: "30s" },
-    { id: "resolution", value: "720P" },
-  ];
+  const [rows, setRows] = useState(() => MOBILE_FOOTER_ROWS.map((r) => r.params));
+  const [open, setOpen] = useState(false);
+  // 关闭后保留上一次的行：退场动画期间抽屉内容不变
+  const [active, setActive] = useState(0);
+  const update = (next: MobileParams) => setRows((rs) => rs.map((r, i) => (i === active ? next : r)));
   return (
     <div className="flex flex-col gap-4">
-      {[
-        { w: 375, label: "375 宽", audio: false },
-        { w: 375, label: "375 宽 · 打开音频：放不下，先收起比例", audio: true },
-        { w: 320, label: "320 宽 · 打开音频：再收起分辨率", audio: true },
-        { w: 260, label: "260 宽 · 打开音频：再收起时长，音频留到最后", audio: true },
-        { w: 375, label: "比例为 Auto：不显示", audio: false, auto: true },
-      ].map((row) => (
+      {MOBILE_FOOTER_ROWS.map((row, i) => (
         <div key={row.label} className="flex flex-col gap-2">
           <span className="typo-body-12-400 text-foreground-tertiary">{row.label}</span>
           <div style={{ width: row.w - 8 }}>
             <CreationFooterMobile
-              params={row.auto ? [{ id: "ratio", value: "Auto" }, ...params.slice(1)] : params}
+              params={capsuleParams(rows[i]!)}
               audio={row.audio}
-              onParamsPress={() => {}}
+              onParamsPress={() => {
+                setActive(i);
+                setOpen(true);
+              }}
               generate={<GenerateButton cost={150} />}
             />
           </div>
         </div>
       ))}
+      <CreationParamsDrawer
+        isOpen={open}
+        onOpenChange={setOpen}
+        parameters={<MobileParamsContent value={rows[active]!} onChange={update} />}
+        options={<TogglesContent />}
+      />
     </div>
   );
 }

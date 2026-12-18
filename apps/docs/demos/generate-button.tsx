@@ -1,8 +1,42 @@
 "use client";
 
-import { GenerateButton } from "@domoai/ui";
+import { AdjustLineIcon, DurationLineIcon, RadioAutoLineIcon, Resolution720pLineIcon } from "@domoai/icons";
+import { Button, CreationFooter, CreationPanelParams, CreationSettingsPopover, GenerateButton, Popover } from "@domoai/ui";
 import { Playground } from "../site/playground";
+import { TogglesContent, VideoSettingsContent } from "./creation-panel-parts";
 import type { ComponentDocs } from "./types";
+
+/**
+ * 电脑端底部操作栏（Figma CreationFooter 区块用法示例「英语 · 150：全部显示」16127:10714，同 CreationPanel 的 ButtonArea）：
+ * 参数设置按钮（开关浮层）→ 参数摘要（参数浮层）→ GenerateButton 占剩余宽度。
+ */
+function FooterExample() {
+  return (
+    <CreationFooter className="w-[460px] max-w-full">
+      <Popover>
+        <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+          <AdjustLineIcon />
+        </Button>
+        <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+          <TogglesContent />
+        </CreationSettingsPopover>
+      </Popover>
+      <Popover>
+        <CreationPanelParams
+          items={[
+            { icon: <RadioAutoLineIcon />, label: "Auto" },
+            { icon: <DurationLineIcon />, label: "30s" },
+            { icon: <Resolution720pLineIcon />, label: "720P" },
+          ]}
+        />
+        <CreationSettingsPopover aria-label="Video settings">
+          <VideoSettingsContent />
+        </CreationSettingsPopover>
+      </Popover>
+      <GenerateButton cost={150} className="flex-1" />
+    </CreationFooter>
+  );
+}
 
 const COSTS = ["none", "150", "9999"] as const;
 const LABELS = ["Generate", "Generieren"] as const;
@@ -38,7 +72,9 @@ function GenerateButtonPlayground() {
 }
 
 export const generateButtonDocs: ComponentDocs = {
-  compare: ["generate-button"],
+  compare: ["generate-button", "creation-footer-web"],
+  // 底部操作区示例里有参数 / 开关浮层（surface 底），用页面背景才能和操作栏、浮层分开
+  canvas: "page",
   preview: () => <GenerateButton cost={150} />,
   playground: GenerateButtonPlayground,
   examples: [
@@ -67,14 +103,36 @@ export const generateButtonDocs: ComponentDocs = {
       id: "footer",
       title: "底部操作区",
       description:
-        "放在底部操作区时用 className 给 flex-1 撑满剩余宽度；最小宽度固定为内容宽度，不会被压缩或裁切，空间不够时先收起旁边的参数。",
-      code: `<div className="flex items-center gap-2">\n  {params}\n  <GenerateButton cost={150} className="flex-1" onPress={generate} />\n</div>`,
-      render: () => (
-        <div className="flex w-[375px] max-w-full items-center gap-2 rounded-2xl bg-background p-3">
-          <span className="flex h-11 shrink-0 items-center rounded-full bg-default px-4 typo-body-14-500 text-foreground">16:9 | 5s | 720P</span>
-          <GenerateButton cost={150} className="flex-1" />
-        </div>
-      ),
+        "GenerateButton 放在底部操作栏最右，用 className 给 flex-1 占满剩余宽度；最小宽度固定为内容宽度，不会被压缩或裁切。电脑端顺序：参数设置按钮（开关浮层）→ 参数摘要 CreationPanelParams（参数浮层）→ GenerateButton，在 CreationPanel 里直接放进 footer 插槽（插槽自带这层操作栏样式），单独展示时用 CreationFooter。手机端用 CreationFooterMobile（参数胶囊 + GenerateButton），见 CreationPanel「移动端：底部操作区」。",
+      code: `{/* 在 CreationPanel 里放进 footer={<>…</>}；单独展示时外面包 CreationFooter */}
+<CreationFooter className="w-[460px]">
+  <Popover>
+    <Button variant="secondary" size="lg" isIconOnly aria-label="More settings">
+      <AdjustLineIcon />
+    </Button>
+    <CreationSettingsPopover size="sm" aria-label="More settings" className="w-[260px]">
+      <CreationSettingsToggle title="No Watermark" isSelected={noWatermark} onChange={setNoWatermark} />
+      {/* … */}
+    </CreationSettingsPopover>
+  </Popover>
+  <Popover>
+    <CreationPanelParams
+      items={[
+        { icon: <RadioAutoLineIcon />, label: "Auto" },
+        { icon: <DurationLineIcon />, label: "30s" },
+        { icon: <Resolution720pLineIcon />, label: "720P" },
+      ]}
+    />
+    <CreationSettingsPopover aria-label="Video settings">
+      <CreationSettingsSection label="Ratio">
+        <SelectionGroup type="selectableCard" aria-label="Ratio" value={ratio} onChange={setRatio} options={ratioOptions} />
+      </CreationSettingsSection>
+      {/* … */}
+    </CreationSettingsPopover>
+  </Popover>
+  <GenerateButton cost={150} className="flex-1" onPress={generate} />
+</CreationFooter>`,
+      render: () => <FooterExample />,
     },
   ],
 };

@@ -166,9 +166,12 @@ export function WaveformPlayer({
     if (audioRef.current && src) audioRef.current.currentTime = next;
   };
 
+  // 点按 / 拖动按整秒定位（时长不足 1 秒时不取整）：停下来时亮条与「当前时间」一致，不会出现亮了一截却还是 00:00
   const seekToPointer = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    if (rect.width > 0) seek(((e.clientX - rect.left) / rect.width) * duration);
+    if (rect.width <= 0) return;
+    const t = ((e.clientX - rect.left) / rect.width) * duration;
+    seek(duration >= 1 ? Math.round(t) : t);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {

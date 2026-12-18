@@ -42,6 +42,7 @@ import { Render as CreationPanelCell, CREATION_PANEL_SLUGS } from "./creation-pa
 import { Render as SpinnerCell } from "./spinner";
 import { Render as GenerateButtonCell } from "./generate-button";
 import { Render as WaveformPlayerCell } from "./waveform-player";
+import { Render as CreationFooterCell, CREATION_FOOTER_SLUGS } from "./creation-footer";
 
 export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode> = {
   textarea: TextareaCell,
@@ -94,4 +95,5 @@ export const cellRenderers: Record<string, (props: { cell: Cell }) => ReactNode>
   spinner: SpinnerCell,
   "generate-button": GenerateButtonCell,
   "waveform-player": WaveformPlayerCell,
+  ...Object.fromEntries(CREATION_FOOTER_SLUGS.map((s) => [s, CreationFooterCell])),
 };
