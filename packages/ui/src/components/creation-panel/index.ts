@@ -70,4 +70,12 @@ export {
   type CreationParamValue,
   type ParamsCapsuleProps,
 } from "./creation-footer.tsx";
+export {
+  CreationPanelExpandButton,
+  CreationPanelPrompt,
+  CreationPanelSplit,
+  type CreationPanelExpandButtonProps,
+  type CreationPanelPromptProps,
+  type CreationPanelSplitProps,
+} from "./creation-split.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";

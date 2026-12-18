@@ -244,3 +244,89 @@
     backdrop-filter: blur(var(--blur-xs));
   }
 }
+
+/* ── 上传区 + 提示词（CreationPanelSplit，Web UI A018「拖拽交互」#12428:178684） ── */
+@layer components {
+  .domo-creation-split__top {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /*
+     * 滚动条（Web UI 组件 Slider arrow=vertical #12685:58007）：4px 宽、全圆角、default/default，距面板右边 2px。
+     * 放进面板右侧 8px 留白（滚动条槽 8px、滑块左右各让 2px），内容宽度不变。
+     */
+    margin-right: -8px;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--default) transparent;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    .domo-creation-split__top {
+      scrollbar-width: auto;
+      scrollbar-color: auto;
+      &::-webkit-scrollbar {
+        width: 8px;
+      }
+      &::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      &::-webkit-scrollbar-thumb {
+        border: 2px solid transparent;
+        border-radius: var(--radius-full);
+        background: var(--default) padding-box;
+      }
+      &::-webkit-scrollbar-button,
+      &::-webkit-scrollbar-corner {
+        display: none;
+      }
+    }
+  }
+  /* 间隙 8px 即分界线；可拖时悬停 / 拖动 / 键盘聚焦显示 2px 的线（Figma Line：foreground/muted，与内容同宽） */
+  .domo-creation-split__handle {
+    position: relative;
+    flex: none;
+    height: 8px;
+    outline: none;
+  }
+  .domo-creation-split__handle[data-resizable] {
+    cursor: row-resize;
+    touch-action: none;
+    /* 命中区域上下各扩 4px，好抓 */
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -4px 0;
+    }
+  }
+  .domo-creation-split__handle::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: 3px;
+    height: 2px;
+    background-color: var(--foreground-muted);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--duration-fast) var(--ease-standard);
+  }
+  .domo-creation-split__handle[data-resizable]:hover::after,
+  .domo-creation-split__handle[data-dragging]::after,
+  .domo-creation-split__handle[data-resizable]:focus-visible::after {
+    opacity: 1;
+  }
+  /* 拖动时整页保持上下移动光标、不选中文字 */
+  .domo-creation-split:has(.domo-creation-split__handle[data-dragging]) {
+    cursor: row-resize;
+    user-select: none;
+  }
+
+  /* 提示词放大（CreationPanelExpandButton）：内容区只保留提示词区，盖住模型行和上传区 */
+  .domo-creation-panel__content[data-prompt-expanded] {
+    > :not(.domo-creation-panel__prompt):not(:has(.domo-creation-panel__prompt)) {
+      display: none;
+    }
+    .domo-creation-split__top,
+    .domo-creation-split__handle {
+      display: none;
+    }
+  }
+}

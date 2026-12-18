@@ -46,7 +46,9 @@ import {
   CreationPanelGroup,
   CreationPanelHeader,
   CreationPanelItem,
+  CreationPanelExpandButton,
   CreationPanelParams,
+  CreationPanelSplit,
   CreationPanelTip,
   CreationFunctionItem,
   CreationFunctionMenu,
@@ -63,6 +65,7 @@ import {
   Tag,
   TextArea,
   TextAreaAction,
+  Tooltip,
   Upload,
   type UploadFile,
   type UploadMediaKind,
@@ -505,7 +508,13 @@ function NewTag() {
   );
 }
 
-function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: (e: { target: Element }) => void) {
+function renderUpload(
+  u: UploadSpec,
+  state: State,
+  index = 1,
+  onTutorial?: (e: { target: Element }) => void,
+  controlled?: { files: UploadFile[]; onFilesChange: (files: UploadFile[]) => void },
+) {
   return (
     <Upload
       media={u.media}
@@ -514,7 +523,7 @@ function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: (e: {
       aspectRatio={u.aspectRatio}
       maxFiles={u.maxFiles}
       index={index}
-      defaultFiles={state === "filled" ? u.filled : undefined}
+      {...(controlled ? { files: controlled.files, onFilesChange: controlled.onFilesChange } : { defaultFiles: state === "filled" ? u.filled : undefined })}
       onChooseFromAssets={u.assets ? noop : undefined}
       onTutorialPress={u.tutorial ? (onTutorial ?? noop) : undefined}
       onEdit={state === "filled" ? noop : undefined}
@@ -641,6 +650,7 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
           placeholder={b.placeholder}
           defaultValue={filled ? b.filledValue : undefined}
           maxLength={b.maxLength}
+          isResizable={!b.omni}
           headerEnd={
             b.tutorial ? (
               <TextAreaAction icon={<HelpFillIcon />} onPress={tutorial?.("prompt") ?? noop}>
@@ -753,6 +763,97 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
   }
 }
 
+/**
+ * 全能参考：上传区 + 提示词有状态（Figma CreationPanel「提示词区」注释）——
+ * 清空（↻）清掉面板里的图片、视频、音频和文字，悬停提示 Clear all inputs；清空和右下角放大按钮有内容后才显示；
+ * 右下角按钮点一下提示词放大占满内容区，再点还原。
+ */
+function OmniSplit({
+  upload,
+  prompt,
+  state,
+  tutorial,
+  initialFiles,
+}: {
+  upload: UploadSpec;
+  prompt: Extract<Block, { kind: "prompt" }>;
+  state: State;
+  tutorial?: TutorialOpener;
+  initialFiles?: UploadFile[];
+}) {
+  const [files, setFiles] = useState<UploadFile[]>(() => initialFiles ?? (state === "filled" ? (upload.filled ?? []) : []));
+  const [text, setText] = useState(() => (state === "filled" ? (prompt.filledValue ?? "") : ""));
+  const hasContent = files.length > 0 || text.trim() !== "";
+  return (
+    <CreationPanelSplit
+      top={renderUpload(upload, state, undefined, tutorial?.("upload"), { files, onFilesChange: setFiles })}
+      bottom={
+        <TextArea
+          title={prompt.title ?? "Prompt"}
+          height="fill"
+          placeholder={prompt.placeholder}
+          value={text}
+          onChange={setText}
+          footer={
+            <>
+              <Button variant="secondary" size="xs" isIconOnly aria-label="Mention">
+                <AtLineIcon />
+              </Button>
+              {hasContent ? (
+                <Tooltip content="Clear all inputs">
+                  <Button
+                    variant="secondary"
+                    size="xs"
+                    isIconOnly
+                    aria-label="Clear all inputs"
+                    onPress={() => {
+                      setFiles([]);
+                      setText("");
+                    }}
+                  >
+                    <ResetLineIcon />
+                  </Button>
+                </Tooltip>
+              ) : null}
+            </>
+          }
+          footerEnd={hasContent ? <CreationPanelExpandButton /> : null}
+        />
+      }
+    />
+  );
+}
+
+/** 上传区后面紧跟提示词时，两者放进 CreationPanelSplit：素材多时上传区内部滚动、分界线可拖（Web UI A018「拖拽交互」） */
+function renderBlocks(blocks: Block[], state: State, tutorial?: TutorialOpener, initialFiles?: UploadFile[]): ReactNode[] {
+  const out: ReactNode[] = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    const next = blocks[i + 1];
+    if (next?.kind === "prompt" && (b.kind === "upload" || b.kind === "uploadRow" || b.kind === "frames" || b.kind === "imageEdit")) {
+      out.push(
+        next.omni && b.kind === "upload" ? (
+          <OmniSplit key={`${i}-${state}`} upload={b.upload} prompt={next} state={state} tutorial={tutorial} initialFiles={initialFiles} />
+        ) : (
+          <CreationPanelSplit key={i} top={renderBlock(b, state, i, tutorial)} bottom={renderBlock(next, state, i + 1, tutorial)} />
+        ),
+      );
+      i++;
+      continue;
+    }
+    out.push(renderBlock(b, state, i, tutorial));
+  }
+  return out;
+}
+
+/** 示例「素材多时」：12 张图（同 Web UI A018「拖拽交互」稿） */
+const OVERFLOW_FILES: UploadFile[] = Array.from({ length: 12 }, (_, i) => ({
+  id: `o${i + 1}`,
+  type: "image",
+  url: i % 4 === 3 ? IMG : withBase(`/visual/upload-sample-r2v-${(i % 4) + 1}.jpg`),
+  label: `Image ${i + 1}`,
+}));
+
 /** 示例里每种功能对应功能菜单的哪一项（同一功能的变体示例指向同一项） */
 const FUNCTION_OF: Record<string, string> = { "i2v-seedance": "image-to-video", "multi-frame": "frames-to-video", "tts-multi": "text-to-speech" };
 
@@ -786,7 +887,18 @@ function ParamsContent({ params }: { params: Param[] }) {
  * 按 spec 渲染一种生成功能的面板（文档示例与视觉比对共用）。
  * 交互与 Figma 生成页（3009:106337）一致：点顶部按钮打开功能菜单；点设置按钮 / 参数摘要从底部操作栏向上弹出浮层。
  */
-export function CreationPanelPreset({ id, state = "default", className = "h-[852px] w-[460px]" }: { id: string; state?: State; className?: string }) {
+export function CreationPanelPreset({
+  id,
+  state = "default",
+  className = "h-[852px] w-[460px]",
+  files,
+}: {
+  id: string;
+  state?: State;
+  className?: string;
+  /** 全能参考的初始素材（示例「素材多时」用） */
+  files?: UploadFile[];
+}) {
   // 顶部功能菜单可以切换：选中另一个功能就换成那个功能的面板（菜单项 id 与 PANELS 的 id 一致）
   const [currentId, setCurrentId] = useState(id);
   const spec = PANELS.find((p) => p.id === currentId) ?? PANELS[0]!;
@@ -857,7 +969,7 @@ export function CreationPanelPreset({ id, state = "default", className = "h-[852
         </>
       }
     >
-      {spec.blocks.map((b, i) => renderBlock(b, filled ? "filled" : "default", i, openTutorial))}
+      {renderBlocks(spec.blocks, filled ? "filled" : "default", openTutorial, currentId === id ? files : undefined)}
       {guide && tutorial ? (
         <CreationTutorialPopover
           isOpen={tutorialOpen}
@@ -906,9 +1018,9 @@ function blockCode(b: Block): string {
       const footer = b.optimize
         ? '\n  footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}'
         : b.omni
-          ? '\n  footer={<>{/* @ 引用；有内容后再显示重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={hasText ? <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button> : null}'
+          ? '\n  footer={\n    <>\n      <Button variant="secondary" size="xs" isIconOnly aria-label="Mention" onPress={openMention}><AtLineIcon /></Button>\n      {/* 清空：有内容后才显示，清掉面板里的素材和文字 */}\n      {hasContent ? (\n        <Tooltip content="Clear all inputs">\n          <Button variant="secondary" size="xs" isIconOnly aria-label="Clear all inputs" onPress={clearAll}><ResetLineIcon /></Button>\n        </Tooltip>\n      ) : null}\n    </>\n  }\n  {/* 右下角放大 / 还原：有内容后才显示 */}\n  footerEnd={hasContent ? <CreationPanelExpandButton /> : null}'
           : "";
-      const ta = `<TextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
+      const ta = `<TextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"${b.omni ? "" : "\n  isResizable"}${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
       if (!b.templates) return ta;
       return `<CreationPanelGroup className="min-h-0 flex-1">\n${ind(ta, 2)}\n  <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />\n</CreationPanelGroup>`;
     }
@@ -997,8 +1109,25 @@ export function panelCode(id: string) {
     ${footer}
   }
 >
-${spec.blocks.map((b) => ind(blockCode(b), 2)).join("\n")}
+${blocksCode(spec.blocks)}
 </CreationPanel>`;
+}
+
+/** 与 renderBlocks 一致：上传区后面紧跟提示词时包进 CreationPanelSplit */
+function blocksCode(blocks: Block[]): string {
+  const out: string[] = [];
+  for (let i = 0; i < blocks.length; i++) {
+    const b = blocks[i]!;
+    const next = blocks[i + 1];
+    if (next?.kind === "prompt" && (b.kind === "upload" || b.kind === "uploadRow" || b.kind === "frames" || b.kind === "imageEdit")) {
+      const top = b.kind === "upload" && next.omni ? uploadCode(b.upload).replace(" />", " files={files} onFilesChange={setFiles} />") : blockCode(b);
+      out.push(ind(`<CreationPanelSplit\n  top={\n${ind(top, 4)}\n  }\n  bottom={\n${ind(blockCode(next), 4)}\n  }\n/>`, 2));
+      i++;
+      continue;
+    }
+    out.push(ind(blockCode(b), 2));
+  }
+  return out.join("\n");
 }
 
 /* ── docs ─────────────────────────────────────────────────────────────── */
@@ -1039,6 +1168,18 @@ export const creationPanelDocs: ComponentDocs = {
       code: panelCode(p.id),
       render: () => <CreationPanelPreset id={p.id} />,
     })),
+    {
+      id: "upload-overflow",
+      title: "素材多时：上传区内部滚动，分界线可拖",
+      description:
+        "上传区后面紧跟提示词时用 CreationPanelSplit：提示词占满剩余高度、最小 120；素材放不下时上传区在内部滚动（滚动条在面板右侧留白里），两者之间的间隙变成分界线——悬停显示 2px 的线、光标变成上下移动，往下拖露出更多素材，往上拖提示词变高。也可以 Tab 聚焦后用 ↑ / ↓ 调整。",
+      center: true,
+      code: `<CreationPanelSplit
+  top={<Upload media="r2v" maxFiles={20} files={files} onFilesChange={setFiles} />}
+  bottom={<TextArea title="Prompt" height="fill" footer={…} footerEnd={hasContent ? <CreationPanelExpandButton /> : null} />}
+/>`,
+      render: () => <CreationPanelPreset id="omni-reference" files={OVERFLOW_FILES} />,
+    },
     {
       id: "parts",
       title: "组成部分",

@@ -55,11 +55,13 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
   maxLength?: number;
   /** 自定义字数统计文案，默认 `${length}/${maxLength}`。 */
   counterFormatter?: (length: number, maxLength: number) => ReactNode;
-  /** 显示右下角缩放手柄（ResizerLine），拖动可调整高度。只在 default 变体生效。 */
+  /**
+   * 显示右下角缩放手柄（ResizerLine），拖动调整高度 120–400（初始高度更高时以初始值为上限）。只在 default 变体生效。
+   * 配合 height="fill" 时先占满剩余高度，拖动后改为拖到的高度（上限取 400 和拖动前高度中较大的）。
+   */
   isResizable?: boolean;
   /**
-   * 初始高度（px），默认 160（Figma）。传 "fill" 时占满父容器剩余高度（父容器需为纵向 flex，如 CreationPanel 内容区），
-   * 此时不支持拖动缩放。
+   * 初始高度（px），默认 160（Figma）。传 "fill" 时占满父容器剩余高度（父容器需为纵向 flex，如 CreationPanel 内容区）。
    */
   height?: number | "fill";
   /** 错误提示，配合 `isInvalid` 或表单校验使用（Figma 未设计，样式沿用 Input）。 */
@@ -102,10 +104,13 @@ export function TextArea({
 }: TextAreaProps) {
   const [innerLength, setInnerLength] = useState(() => (rest.defaultValue ?? "").length);
   const length = rest.value !== undefined ? rest.value.length : innerLength;
-  const fill = initialHeight === "fill";
-  const [height, setHeight] = useState(fill ? DEFAULT_HEIGHT : initialHeight);
+  const [height, setHeight] = useState(initialHeight === "fill" ? DEFAULT_HEIGHT : initialHeight);
+  // height="fill" 且拖动过：改用拖到的高度
+  const [resized, setResized] = useState(false);
+  const fill = initialHeight === "fill" && !resized;
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const drag = useRef<{ y: number; h: number } | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; h: number; max: number } | null>(null);
 
   const hasTitle = title != null || isRequired || tip != null;
   const hasHeader = headerStart != null || headerEnd != null || hasTitle;
@@ -122,12 +127,16 @@ export function TextArea({
   const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { y: e.clientY, h: height };
+    const h = fill ? Math.round(boxRef.current?.getBoundingClientRect().height ?? height) : height;
+    drag.current = { y: e.clientY, h, max: Math.max(MAX_HEIGHT, typeof initialHeight === "number" ? initialHeight : h) };
+    if (fill) {
+      setHeight(h);
+      setResized(true);
+    }
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
-    const max = Math.max(MAX_HEIGHT, typeof initialHeight === "number" ? initialHeight : 0);
-    setHeight(Math.min(max, Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y)));
+    setHeight(Math.min(drag.current.max, Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y)));
   };
   const onResizeEnd = () => {
     drag.current = null;
@@ -144,7 +153,7 @@ export function TextArea({
       }}
       className={cn("domo-textarea", fill && "domo-textarea--fill", className)}
     >
-      <div className={textAreaStyles({ variant, isFilled })} style={fill ? undefined : { height }} onMouseDown={focusOnBlank}>
+      <div ref={boxRef} className={textAreaStyles({ variant, isFilled })} style={fill ? undefined : { height }} onMouseDown={focusOnBlank}>
         {hasHeader ? (
           <div className="domo-textarea__header" onMouseDown={focusOnBlank}>
             {headerStart ??
@@ -177,7 +186,7 @@ export function TextArea({
               {maxLength != null ? (counterFormatter ? counterFormatter(length, maxLength) : `${length}/${maxLength}`) : null}
             </span>
             {footerEnd}
-            {isResizable && !fill ? (
+            {isResizable ? (
               <div
                 className="domo-textarea__resizer"
                 aria-hidden

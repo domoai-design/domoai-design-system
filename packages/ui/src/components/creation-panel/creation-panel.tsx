@@ -1,7 +1,7 @@
 "use client";
 
 import { DownSmallLineIcon, ResetLineIcon, RightSmallLineIcon, TipsFillIcon } from "@domoai/icons";
-import { createContext, Fragment, useRef, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
 
@@ -19,8 +19,8 @@ export const creationPanelStyles = tv({
     base: "domo-creation-panel flex min-h-0 flex-col gap-1",
     // 第 2 区：surface 底、1px border-secondary 内描边（不占布局，见 CSS）、radius 2xl、裁切
     card: "domo-creation-panel__card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-surface",
-    // Content：padding 8、gap 8，超出时滚动
-    content: "flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2",
+    // Content：padding 8、gap 8，超出时滚动；提示词放大时只显示提示词（见 creation-panel.css）
+    content: "domo-creation-panel__content flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2",
     // ButtonArea：上描边 border-secondary（不占布局）、padding 8、gap 4
     footer: "domo-creation-divider flex shrink-0 items-center gap-1 bg-surface p-2",
   },
@@ -33,6 +33,13 @@ export interface CreationPanelProps {
   children: ReactNode;
   /** 底部操作栏（Figma `ButtonArea` 插槽）：参数设置按钮、<CreationPanelParams>、Generate 按钮。 */
   footer?: ReactNode;
+  /**
+   * 提示词放大（受控）：放大时内容区只显示提示词（<CreationPanelPrompt> 或 <CreationPanelSplit> 的下方），
+   * 盖住模型行和上传区。通常不用传，用 <CreationPanelExpandButton> 切换即可。
+   */
+  isPromptExpanded?: boolean;
+  /** 提示词放大 / 还原时回调。 */
+  onPromptExpandedChange?: (expanded: boolean) => void;
   /** 仅用于布局（宽高、外边距）。Figma 尺寸 460 × 852。 */
   className?: string;
 }
@@ -59,18 +66,34 @@ export const CreationPanelContext = createContext<{
   footerRef: RefObject<HTMLDivElement | null>;
   /** 面板卡片（第 2 区）：教程浮窗以它为锚点放在面板右侧 */
   cardRef: RefObject<HTMLDivElement | null>;
+  /** 提示词是否放大（CreationPanelExpandButton 切换） */
+  promptExpanded?: boolean;
+  setPromptExpanded?: (expanded: boolean) => void;
 } | null>(null);
 
-export function CreationPanel({ header, children, footer, className }: CreationPanelProps) {
+export function CreationPanel({ header, children, footer, isPromptExpanded, onPromptExpandedChange, className }: CreationPanelProps) {
   const s = creationPanelStyles();
   const footerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const [innerExpanded, setInnerExpanded] = useState(false);
+  const promptExpanded = isPromptExpanded ?? innerExpanded;
+  const setPromptExpanded = (next: boolean) => {
+    if (isPromptExpanded === undefined) setInnerExpanded(next);
+    onPromptExpandedChange?.(next);
+  };
+  // 放大时内容区回到顶部（被隐藏的上传区可能让内容区滚过）
+  useEffect(() => {
+    if (promptExpanded && contentRef.current) contentRef.current.scrollTop = 0;
+  }, [promptExpanded]);
   return (
-    <CreationPanelContext.Provider value={{ footerRef, cardRef }}>
+    <CreationPanelContext.Provider value={{ footerRef, cardRef, promptExpanded, setPromptExpanded }}>
       <section className={s.base({ className })}>
         {header}
         <div ref={cardRef} className={s.card()}>
-          <div className={s.content()}>{children}</div>
+          <div ref={contentRef} className={s.content()} data-prompt-expanded={promptExpanded || undefined}>
+            {children}
+          </div>
           {footer != null ? (
             <div ref={footerRef} className={s.footer()}>
               {footer}
