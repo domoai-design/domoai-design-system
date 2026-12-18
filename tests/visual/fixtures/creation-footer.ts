@@ -43,7 +43,7 @@ export const fixtures: Fixture[] = [
     height: 700,
     background: "transparent",
     cells: [
-      { nodeId: "16028:9092", label: "Parameters（顶部 376）", x: 0, y: 324, w: 375, h: 376, state: "default", props: { part: "drawer", tab: "parameters", frame: FRAME }, selector: DIALOG },
+      { nodeId: "16028:9092", label: "Parameters（顶部 384）", x: 0, y: 316, w: 375, h: 384, state: "default", props: { part: "drawer", tab: "parameters", frame: FRAME }, selector: DIALOG },
     ],
   },
   {
@@ -55,7 +55,7 @@ export const fixtures: Fixture[] = [
     height: 700,
     background: "transparent",
     cells: [
-      { nodeId: "16028:9235", label: "Options", x: 0, y: 272, w: 375, h: 428, state: "default", props: { part: "drawer", tab: "options", frame: FRAME }, selector: DIALOG },
+      { nodeId: "16028:9235", label: "Options", x: 0, y: 264, w: 375, h: 436, state: "default", props: { part: "drawer", tab: "options", frame: FRAME }, selector: DIALOG },
     ],
   },
 ];

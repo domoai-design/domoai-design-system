@@ -4,7 +4,6 @@ import { AdjustLineIcon, MoreHorizontalLineIcon, VolumeLineIcon } from "@domoai/
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Button as AriaButton,
-  Tab as AriaTab,
   TabList as AriaTabList,
   TabPanel as AriaTabPanel,
   Tabs as AriaTabs,
@@ -13,6 +12,7 @@ import {
 } from "react-aria-components";
 import { cn } from "../../lib/cn.ts";
 import { Drawer } from "../drawer/drawer.tsx";
+import { Tab } from "../tabs/tabs.tsx";
 import { CreationPanelContext } from "./creation-panel.tsx";
 
 /**
@@ -235,17 +235,16 @@ export interface CreationParamsDrawerProps {
   portalContainer?: HTMLElement | null;
 }
 
-// Figma 参数抽屉的页签（MenuTabs 16028:9224）：surface/inverse 胶囊、padding 4、间距 4；两项平分宽度、高 32、全圆角，
-// 选中 default/hover 底 + foreground，未选中 foreground/tertiary，悬停文字变亮；文字都是 Body/14-500
+// 参数抽屉的页签：容器同 Figma MenuTabs 16028:9224（surface/inverse 胶囊、padding 4、间距 4，两项平分宽度）；
+// 单个页签按 DS 规则（2026-12-18 设计确认）用 .TabsElement secondary md：高 32、选中 default/hover 底 + foreground 500、未选中 foreground/secondary 400
 const TAB_LIST = "flex w-full shrink-0 items-center gap-1 rounded-full bg-surface-inverse p-1";
-const TAB =
-  "flex h-8 min-w-0 flex-1 basis-0 cursor-pointer items-center justify-center whitespace-nowrap rounded-full px-2 typo-body-14-500 text-foreground-tertiary outline-none transition-colors data-[hovered]:text-foreground data-[selected]:bg-default-hover data-[selected]:text-foreground data-[focus-visible]:focus-ring";
+const TAB = "min-w-0 flex-1 basis-0 cursor-pointer";
 // 两页叠在同一格里，抽屉高度取两页中较高的一页，切换页签时不跳；不在当前页的那一页隐藏且不可交互（inert）
 const PANEL = "col-start-1 row-start-1 flex min-w-0 flex-col outline-none data-[inert]:invisible";
 
 /**
  * 手机端参数抽屉（Figma 参数抽屉 · Parameters 16028:9090 / · Options 16028:9233）：点参数胶囊打开。
- * 底部 Drawer（拖拽条 + 内容区 padding 8 / 12 / 16 / 12）：顶部 Parameters / Options 两个页签，默认 Parameters；
+ * 底部 Drawer（拖拽条 + 内容区 padding 8 / 12 / 24 / 12（底部按 DS 规则 space/24））：顶部 Parameters / Options 两个页签，默认 Parameters；
  * Parameters 放比例、时长、分辨率等参数组（页签下 16），Options 放开关（页签下 4，同电脑端设置按钮的开关浮层）。
  * 两页高度一致，切换时抽屉不跳。
  *
@@ -275,7 +274,7 @@ export function CreationParamsDrawer({
   return (
     <Drawer isOpen={isOpen} onOpenChange={onOpenChange} defaultOpen={defaultOpen} aria-label={ariaLabel} portalContainer={portalContainer}>
       {/* data-slot="drawer-body"：在内容区拖动是滚动，不会触发下拉关闭（同 DrawerBody） */}
-      <div data-slot="drawer-body" className="flex min-h-0 flex-col overflow-y-auto px-3 pt-2 pb-4" style={{ touchAction: "pan-y" }}>
+      <div data-slot="drawer-body" className="flex min-h-0 flex-col overflow-y-auto px-3 pt-2 pb-6" style={{ touchAction: "pan-y" }}>
         <AriaTabs
           selectedKey={selectedTab}
           defaultSelectedKey={defaultSelectedTab}
@@ -283,12 +282,12 @@ export function CreationParamsDrawer({
           className="flex flex-col"
         >
           <AriaTabList aria-label={ariaLabel} className={TAB_LIST}>
-            <AriaTab id="parameters" className={TAB}>
+            <Tab id="parameters" variant="secondary" size="md" className={TAB}>
               {parametersLabel}
-            </AriaTab>
-            <AriaTab id="options" className={TAB}>
+            </Tab>
+            <Tab id="options" variant="secondary" size="md" className={TAB}>
               {optionsLabel}
-            </AriaTab>
+            </Tab>
           </AriaTabList>
           <div className="grid">
             <AriaTabPanel id="parameters" shouldForceMount className={`${PANEL} gap-4 pt-4`}>

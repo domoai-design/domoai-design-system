@@ -1920,7 +1920,7 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 | `ColorSwatchPicker` | `colors?, value, onChange, aria-label` | — | 颜色选择（24px 圆形、选中显示对勾），默认 KEYING_COLORS（Screen Keying 15 色） | — |
 | `CreationFooter.children` | `ReactNode` | — | 电脑端底部操作栏（单独展示时用，CreationPanel 的 footer 插槽已自带）：上描边 border-secondary、surface 底、padding 8、gap 4 | — |
 | `CreationFooterMobile` | `params, audio?, collapseOrder?, onParamsPress, generate` | — | 手机端底部操作区：参数胶囊（ParamsCapsule，值为 Auto 不显示）+ Generate；放不下时按 比例 → 分辨率 → 时长 收起，音频最后，全部收起显示「⋯」 | — |
-| `CreationParamsDrawer` | `isOpen, onOpenChange, parameters, options, selectedTab?, parametersLabel?, optionsLabel?` | — | 手机端参数抽屉：Drawer + Parameters / Options 页签（surface/inverse 胶囊、两项平分、选中 default/hover 底），内容区 padding 8 / 12 / 16 / 12，Parameters 组间距 16、Options 行间距 4；两页同高 | — |
+| `CreationParamsDrawer` | `isOpen, onOpenChange, parameters, options, selectedTab?, parametersLabel?, optionsLabel?` | — | 手机端参数抽屉：Drawer + Parameters / Options 页签（surface/inverse 胶囊、两项平分，页签用 .TabsElement secondary md：未选中 foreground/secondary），内容区 padding 8 / 12 / 24 / 12，Parameters 组间距 16、Options 行间距 4；两页同高 | — |
 
 **Image to Video**
 
