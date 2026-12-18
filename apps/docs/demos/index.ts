@@ -5,6 +5,7 @@ import { tagDocs } from "./tag";
 
 
 import { textareaDocs } from "./textarea";
+import { mentionTextAreaDocs } from "./mention-textarea";
 import { inputTagDocs } from "./input-tag";
 import { toastDocs } from "./toast";
 import { alertDocs } from "./alert";
@@ -56,6 +57,7 @@ export const componentDocs: Record<string, ComponentDocs> = {
   modal: modalDocs,
   "announcement-banner": announcementBannerDocs,
   textarea: textareaDocs,
+  "mention-textarea": mentionTextAreaDocs,
   "input-tag": inputTagDocs,
   toast: toastDocs,
   alert: alertDocs,

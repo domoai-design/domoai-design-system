@@ -24,6 +24,7 @@ export const catalog: CatalogCategory[] = [
     items: [
       item("input", "Input", "输入框"),
       item("textarea", "TextArea", "多行输入"),
+      item("mention-textarea", "MentionTextArea", "提示词 @ 引用", "CreationPanel"),
       item("checkbox", "Checkbox", "复选框", "Radio"),
       item("radio", "Radio", "单选框"),
       item("switch", "Switch", "开关"),

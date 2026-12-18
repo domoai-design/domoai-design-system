@@ -18,6 +18,7 @@
 | [Modal](#modal) | 居中弹出的对话框：遮罩 + surface 面板。4 种类型（default 确认 / secondary 欢迎插画 / tertiary 带分割线的业务面板 / tutorial 教程），内容用 ModalHeader、ModalBody、ModalFooter、ModalImage、ModalChecklist 组合。 | [Modal](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=692-2182) |
 | [AnnouncementBanner](#announcementbanner) | 页面顶部的全宽公告条：一句文案 + 一个行动按钮 + 关闭按钮。用于产品公告、营销活动。 | [AnnouncementBanner](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=14127-7953) |
 | [TextArea](#textarea) | 多行文本输入（如生成提示词）。带标题、必填星号、帮助图标、头部操作、底部插槽、字数统计与拖动缩放；speech 变体用于配音段落。 | [TextArea](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-1274) |
+| [MentionTextArea](#mentiontextarea) | 带 @ 素材引用的提示词输入框（全能参考 Omni Reference）。外观同 TextArea；输入 @ 或点底部 @ 按钮在光标下方弹出已上传素材菜单，选中后变成行内标签（Shot），标签整体删除、可拖动换位置，悬停显示图片 / 视频（循环播放 + 倒计时）/ 音频预览。值是纯文本，引用写成 `@Image1`。 | [（待补）A018 Omni Reference「未上线」提示词 @ 引用](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=12428-178137) |
 | [InputTag](#inputtag) | 标签输入框：输入文字后回车生成标签，空输入时 Backspace 删除最后一个，点击 × 删除。支持数量上限计数、右侧图标、辅助说明与错误提示。 | [InputTag](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1509-1654) |
 | [Toast](#toast) | 操作结果的即时反馈，自动消失。在应用根部渲染一次 `<ToastProvider />`，之后在任意位置调用 `toast.success / failed / tips(...)`。基于 HeroUI Toast 队列：最多同时显示 3 条，悬停暂停计时。 | [Toast](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=664-4866) |
 | [Alert](#alert) | 页面内的静态提示条：图标 + 一段说明文字。`warning` 用于限制 / 风险提醒，`tip` 用于中性补充说明。 | [Alert](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1954-8179) |
@@ -624,6 +625,69 @@ Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 
 ```tsx
 <TextArea variant="speech" aria-label="Speech" headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>} headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>} />
+```
+
+## MentionTextArea
+
+带 @ 素材引用的提示词输入框（全能参考 Omni Reference）。外观同 TextArea；输入 @ 或点底部 @ 按钮在光标下方弹出已上传素材菜单，选中后变成行内标签（Shot），标签整体删除、可拖动换位置，悬停显示图片 / 视频（循环播放 + 倒计时）/ 音频预览。值是纯文本，引用写成 `@Image1`。
+
+Figma：[（待补）A018 Omni Reference「未上线」提示词 @ 引用 / 12428:178137](https://www.figma.com/design/pOmJayvXkysQFVncy6xOfp/DomoAI-Web-UI-V3.0?node-id=12428-178137)
+
+**何时使用**
+
+- 需要在提示词里引用已上传素材时使用（Omni Reference）：`references` 传 Upload 的文件（id / type / label / thumbnail / src / duration）。
+- 底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。
+- 在 CreationPanel 里用 `height="fill"` 占满剩余高度，与 TextArea 相同。
+- 素材名称按 Image1 / Video1 / Audio1 命名（Figma 注释）；本地化名称（画像 1）也可以，名称就是值里的 `@<label>`。
+- 需要从外部按钮打开菜单时，用 `ref` 调 `openMention()` / `toggleMention()`。
+
+**不要**
+
+- 不需要引用素材时用 TextArea。
+- 不要自己解析 HTML：值永远是纯文本，引用是 `@<label>`；删除的素材对应的标签会变成灰色 `@Image1`（Shot disabled）。
+- 不要用 className 改底色、圆角或高度；初始高度用 `height`。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `references` | `{ id: string; type: "image" \| "video" \| "audio"; label: string; thumbnail?: string; src?: string; duration?: number; waveform?: number[] }[]` | — | 可引用的素材：菜单按顺序列出（38px 缩略图，音频为 TextToSpeech 图标方块）；值里 `@<label>` 与之匹配的显示为 Shot 标签。没有素材时输入 @ 不弹菜单，@ 按钮只聚焦 | — |
+| `value / defaultValue / onChange` | `string / (value: string) => void` | — | 纯文本值，引用写成 `@<label>`（最长名称优先匹配）。输入法组字中也会触发 onChange | hasValue |
+| `placeholder` | `string` | — | 占位文字（foreground/muted） | — |
+| `title / tip / isRequired` | `ReactNode / string / boolean` | — | 同 TextArea：标题、帮助图标、必填星号 | showTitle / showTip / showRequired |
+| `headerStart / headerEnd` | `ReactNode` | — | 同 TextArea：替换标题区 / 头部右侧（Tutorial） | showTutorial |
+| `footer / footerEnd` | `ReactNode` | — | 底部左侧（<MentionButton />、重置）/ 右侧（收起）插槽 | footerSlot / showFooter |
+| `maxLength / counterFormatter` | `number / (length, max) => ReactNode` | — | 最大字数（按值计，@Image1 算 7 个）与统计文案；超出的输入被拦下，粘贴截断 | — |
+| `height` | `number \| "fill"` | `160` | 初始高度；"fill" 占满父容器剩余高度 | — |
+| `isResizable / isFilled / isDisabled` | `boolean` | — | 同 TextArea：缩放手柄、default 底色、禁用 | — |
+| `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态：红色描边 + 下方提示 | — |
+| `menuLabel` | `string` | `"References"` | 素材菜单（listbox）的无障碍名称 | — |
+| `ref` | `Ref<MentionTextAreaHandle>` | — | focus() / openMention() / closeMention() / toggleMention() / clear() / element | — |
+| `MentionButton` | `Omit<ButtonProps, variant \| size \| children>` | — | 底部 @ 按钮（放在 footer 里），aria-label 默认 Mention | footerSlot AtLine |
+
+**全能参考提示词（底部 @ 按钮）**
+
+```tsx
+const files: MentionReference[] = [
+  { id: "i1", type: "image", label: "Image1", thumbnail: image1 },
+  { id: "v1", type: "video", label: "Video1", thumbnail: poster, src: videoUrl, duration: 5 },
+  { id: "a1", type: "audio", label: "Audio1", src: audioUrl, duration: 3 },
+];
+<MentionTextArea
+  title="Prompt"
+  height="fill"
+  references={files}
+  value={prompt}
+  onChange={setPrompt}
+  placeholder="Upload images, videos or audio… e.g. @Image1 as the starting frame"
+  footer={<><MentionButton />{prompt ? <Button variant="secondary" size="xs" isIconOnly aria-label="Reset" onPress={() => setPrompt("")}><ResetLineIcon /></Button> : null}</>}
+/>
+```
+
+**从外部按钮打开菜单**
+
+```tsx
+const ref = useRef<MentionTextAreaHandle>(null);
+<MentionTextArea ref={ref} aria-label="Prompt" references={files} />
+<Button onPress={() => ref.current?.openMention()}>Insert reference</Button>
 ```
 
 ## InputTag
@@ -1800,7 +1864,7 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 - 上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Web UI A018「拖拽交互」12428:178684）：提示词占满剩余高度、最小 120；素材放不下时上传区在内部滚动（4px 滚动条在面板右侧留白里），中间 8px 的间隙变成分界线，悬停显示 2px 的线、可上下拖，也可 Tab 聚焦后 ↑ / ↓ 调整。
 - 提示词区（Figma「提示词区」注释）：清空（↻，Button secondary xs，悬停 Tooltip「Clear all inputs」）清掉面板里的图片、视频、音频和文字；清空和右下角放大按钮 `<CreationPanelExpandButton>` 有内容后才显示。点放大按钮提示词占满内容区（盖住模型行和上传区），图标换成 SmallScreenLine，再点还原；放大状态由 CreationPanel 管理，按钮卸载（内容清空）时自动还原。不用 Split 时把提示词包进 `<CreationPanelPrompt>` 才能放大。
 - 底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className="flex-1"）；没有参数的功能只放 Generate。
-- 提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。
+- 全能参考（Omni Reference）的提示词框用 `<MentionTextArea height="fill">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。
 - 功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant="list"` + `<CreationFunctionSection>` 分组。
 - 浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。
 - 模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。

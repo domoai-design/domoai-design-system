@@ -15,7 +15,7 @@ export const creationPanelMeta: ComponentMeta = {
       "上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Web UI A018「拖拽交互」12428:178684）：提示词占满剩余高度、最小 120；素材放不下时上传区在内部滚动（4px 滚动条在面板右侧留白里），中间 8px 的间隙变成分界线，悬停显示 2px 的线、可上下拖，也可 Tab 聚焦后 ↑ / ↓ 调整。",
       "提示词区（Figma「提示词区」注释）：清空（↻，Button secondary xs，悬停 Tooltip「Clear all inputs」）清掉面板里的图片、视频、音频和文字；清空和右下角放大按钮 `<CreationPanelExpandButton>` 有内容后才显示。点放大按钮提示词占满内容区（盖住模型行和上传区），图标换成 SmallScreenLine，再点还原；放大状态由 CreationPanel 管理，按钮卸载（内容清空）时自动还原。不用 Split 时把提示词包进 `<CreationPanelPrompt>` 才能放大。",
       "底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className=\"flex-1\"）；没有参数的功能只放 Generate。",
-      "提示词里引用素材用 `<Shot>`（需要支持富文本的编辑器，作为行内元素）。",
+      "全能参考（Omni Reference）的提示词框用 `<MentionTextArea height=\"fill\">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。",
       "功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant=\"list\"` + `<CreationFunctionSection>` 分组。",
       "浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。",
       "模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。",

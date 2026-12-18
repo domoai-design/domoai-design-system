@@ -1,7 +1,7 @@
 /*
  * 动效预设覆盖 HeroUI 自带的浮层动画和过渡（时长、曲线都来自 @domoai/tokens 的动效预设）。
  * 关键帧沿用 HeroUI（淡入 + 轻微缩放 + 从触发方向位移 4px / 滑入），只换时长和曲线：
- * - 小浮层（Popover、Dropdown 菜单）：进场 normal + enter，退场 fast + exit；Tooltip 进场 fast
+ * - 小浮层（Popover、Dropdown 菜单、MentionTextArea 悬停预览）：进场 normal + enter，退场 fast + exit；Tooltip 进场 fast
  * - Modal：背景 normal 淡入；内容 slow + enter；退场 fast + exit
  * - Drawer：滑入 slow + enter，滑出 normal + exit
  * - Toast：进场 slow + enter，退场 normal + exit
@@ -13,15 +13,15 @@
 @layer components {
   @media (prefers-reduced-motion: no-preference) {
     /* ── 小浮层 ── */
-    :is(.popover, .dropdown__popover, .tooltip)[data-entering="true"] {
+    :is(.popover, .dropdown__popover, .tooltip, .domo-mention-preview)[data-entering="true"] {
       animation-duration: var(--duration-normal);
       animation-timing-function: var(--ease-enter);
     }
     .tooltip[data-entering="true"] {
       animation-duration: var(--duration-fast);
     }
-    :is(.popover, .dropdown__popover, .tooltip)[data-exiting="true"],
-    :is(.popover, .dropdown__popover, .tooltip)[data-exiting="true"][data-placement] {
+    :is(.popover, .dropdown__popover, .tooltip, .domo-mention-preview)[data-exiting="true"],
+    :is(.popover, .dropdown__popover, .tooltip, .domo-mention-preview)[data-exiting="true"][data-placement] {
       animation-duration: var(--duration-fast);
       animation-timing-function: var(--ease-exit);
     }
