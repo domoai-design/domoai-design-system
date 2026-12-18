@@ -2,7 +2,7 @@
 
 import { Dropdown as HeroDropdown } from "@heroui/react";
 import { CheckSmallLineIcon } from "@domoai/icons";
-import type { ComponentProps, ReactNode } from "react";
+import type { ComponentProps, ReactNode, RefObject } from "react";
 import { cn } from "../../lib/cn.ts";
 
 type HeroRootProps = ComponentProps<typeof HeroDropdown.Root>;
@@ -41,6 +41,11 @@ export interface DropdownMenuProps<T extends object> extends Omit<HeroMenuProps<
   maxHeight?: number;
   /** 宽度与触发元素相同（如生成面板里的模型选择行，444）。 */
   matchTriggerWidth?: boolean;
+  /**
+   * 浮层定位参照的元素，默认是触发器。用于在点击位置弹出菜单：触发器仍是整块区域（键盘、读屏、焦点都落在它上面），
+   * 菜单贴着放在点击点的定位元素弹出（如 Upload 上传入口菜单）。
+   */
+  triggerRef?: RefObject<Element | null>;
   /** 仅用于布局（如宽度 `w-[460px]` 以外请优先用 min-w 等语义化写法）。 */
   className?: string;
 }
@@ -52,6 +57,7 @@ export function DropdownMenu<T extends object>({
   crossOffset,
   maxHeight,
   matchTriggerWidth,
+  triggerRef,
   className,
   ...rest
 }: DropdownMenuProps<T>) {
@@ -61,6 +67,7 @@ export function DropdownMenu<T extends object>({
       offset={offset}
       crossOffset={crossOffset}
       maxHeight={maxHeight}
+      {...(triggerRef ? { triggerRef } : {})}
       className={cn("domo-dropdown__popover", matchTriggerWidth && "domo-dropdown__popover--trigger-width", className)}
     >
       <HeroDropdown.Menu {...rest} className="domo-dropdown__menu" />

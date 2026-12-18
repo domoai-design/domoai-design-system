@@ -20,6 +20,7 @@ export const dropdownMeta: ComponentMeta = {
     { name: "DropdownMenu.offset / crossOffset", type: "number", description: "与触发元素的距离 / 水平偏移（px）" },
     { name: "DropdownMenu.maxHeight", type: "number", description: "浮层最大高度（px），超出后在浮层内滚动；模型选择为 355" },
     { name: "DropdownMenu.matchTriggerWidth", type: "boolean", default: "false", description: "浮层宽度与触发元素相同（如生成面板的模型行）" },
+    { name: "DropdownMenu.triggerRef", type: "RefObject<Element>", description: "浮层定位参照的元素，默认是触发器；在点击位置弹出菜单时传放在点击点的定位元素（Upload 上传入口）" },
     { name: "DropdownItem.title", type: "ReactNode", description: "标题" },
     { name: "DropdownItem.description", type: "ReactNode", description: "描述", figmaProp: "showDescription" },
     { name: "DropdownItem.startContent", type: "ReactNode", description: "28px 图标", figmaProp: "media=icon" },

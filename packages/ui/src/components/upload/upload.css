@@ -18,8 +18,8 @@
     @apply typo-body-10-500;
   }
 
-  /* 图标按钮：Button secondary-black / sm / isIconOnly */
-  .domo-upload__action--media {
+  /* 素材上的图标按钮：Button secondary-black / xs、sm / isIconOnly（图片、视频、音频上都一样，blur/xs） */
+  .domo-upload__action {
     background:
       linear-gradient(var(--surface-tertiary), var(--surface-tertiary)), var(--extended-black);
     @apply backdrop-blur-xs;
@@ -34,29 +34,14 @@
         var(--extended-black-hover);
     }
   }
-  .domo-upload__action--plain {
-    background: var(--extended-black);
-    @apply backdrop-blur-md;
-    transition: background-color var(--duration-fast) var(--ease-standard);
 
-    &[data-hovered],
-    &[data-pressed] {
-      background: var(--extended-black-hover);
-    }
+  /* desktop 上传入口菜单（Figma UploadMenu）：宽 200，比通用下拉菜单（最小 280）窄 */
+  .dropdown__popover.domo-dropdown__popover.domo-upload__menu {
+    min-width: 200px;
   }
 
-  /* 空状态的 Assets 按钮：Figma 在所有变体（含悬停态）里把文字与图标设为 foreground/secondary，弱于普通 outline 按钮；
-     按钮自身悬停时恢复 foreground */
-  .button.domo-upload__assets {
-    --button-fg: var(--foreground-secondary);
-
-    &:hover,
-    &[data-hovered="true"] {
-      --button-fg: var(--foreground);
-    }
-  }
-
-  /* 上传中：32px 圆环，4px 粗，surface/tertiary 底环 + 白色弧段（Figma 弧段从 12 点到 3 点方向） */
+  /* 上传中：32px 圆环，4px 粗，surface/tertiary 底环 + 白色弧段（Figma 弧段从 12 点到 3 点方向）。
+     只在 upload.tsx 的 SpinnerBox 里用；换成 Spinner 组件后可删 */
   .domo-upload__spinner {
     width: 32px;
     height: 32px;
