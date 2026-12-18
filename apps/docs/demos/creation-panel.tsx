@@ -8,7 +8,6 @@
 
 import {
   AdjustLineIcon,
-  AtLineIcon,
   CharacterToVideoLineIcon,
   ClipboardLineIcon,
   CloseLineIcon,
@@ -67,6 +66,9 @@ import {
   type UploadFile,
   type UploadMediaKind,
   GenerateButton,
+  MentionButton,
+  MentionTextArea,
+  type MentionReference,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
@@ -181,7 +183,7 @@ type Block =
   | { kind: "uploadRow"; uploads: UploadSpec[] }
   /** 首尾帧 / 多帧：上传区 + Multi-Frame Mode 开关行拼成一张卡片 */
   | { kind: "frames"; uploads?: UploadSpec[]; multi?: boolean }
-  | { kind: "prompt"; title?: string; placeholder: string; required?: boolean; tutorial?: boolean; optimize?: boolean; maxLength?: number; templates?: boolean; omni?: boolean; filledValue?: string }
+  | { kind: "prompt"; title?: string; placeholder: string; required?: boolean; tutorial?: boolean; optimize?: boolean; maxLength?: number; templates?: boolean; omni?: boolean; filledValue?: string; references?: MentionReference[] }
   | { kind: "selection"; label: string; options: string[]; value: string }
   | { kind: "item"; icon: "style" | "voice"; title: string }
   | { kind: "tip"; text: string }
@@ -204,6 +206,12 @@ interface PanelSpec {
 const img = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: IMG, label: `Image ${n}` });
 // 全能参考已上传的 3 张图（与 Figma Upload r2v filled 同一组素材）
 const r2vImg = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: withBase(`/visual/upload-sample-r2v-${n}.jpg`), label: `Image ${n}` });
+// 全能参考提示词里可 @ 引用的素材（filled 状态，与上传区同一组；名称按 Figma 命名规则 Image1 / Video1 / Audio1）
+const OMNI_REFERENCES: MentionReference[] = [
+  ...[1, 2, 3].map((n): MentionReference => ({ id: `i${n}`, type: "image", label: `Image${n}`, thumbnail: withBase(`/visual/upload-sample-r2v-${n}.jpg`) })),
+  { id: "v1", type: "video", label: "Video1", thumbnail: POSTER, duration: 5 },
+  { id: "a1", type: "audio", label: "Audio1", duration: 5 },
+];
 const DESCRIBE_VIDEO = "Describe the video you want. Clear details make the result better.";
 const DESCRIBE_AVATAR = "Describe the avatar’s actions or expressions (not the spoken script), e.g., smile, wave, nod.";
 const ROBOT = "A robot dancing in neon lights.";
@@ -229,6 +237,7 @@ export const PANELS: PanelSpec[] = [
       {
         kind: "prompt",
         omni: true,
+        references: OMNI_REFERENCES,
         placeholder: "Upload images, videos or audio to freely combine characters, scenes, actions and music. e.g. @Image1 as the starting frame, @Video2 for motion, @Audio3 as the soundtrack",
         filledValue: `${ROBOT} @Image1 ${ROBOT} @Video1 ${ROBOT}`,
       },
@@ -633,6 +642,36 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
     }
     case "prompt": {
       const filled = state === "filled" && b.filledValue != null;
+      if (b.omni) {
+        // 全能参考：输入 @ 或点 @ 按钮引用已上传素材（MentionTextArea，外观同 TextArea）
+        return (
+          <MentionTextArea
+            key={key}
+            title={b.title ?? "Prompt"}
+            height="fill"
+            references={state === "filled" ? b.references : []}
+            placeholder={b.placeholder}
+            defaultValue={filled ? b.filledValue : undefined}
+            footer={
+              <>
+                <MentionButton />
+                {filled ? (
+                  <Button variant="secondary" size="xs" isIconOnly aria-label="Reset">
+                    <ResetLineIcon />
+                  </Button>
+                ) : null}
+              </>
+            }
+            footerEnd={
+              filled ? (
+                <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse">
+                  <SmallScreenLineIcon />
+                </Button>
+              ) : undefined
+            }
+          />
+        );
+      }
       const textarea = (
         <TextArea
           title={b.title ?? "Prompt"}
@@ -652,24 +691,6 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
             b.optimize ? (
               <Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>
                 AI optimize
-              </Button>
-            ) : b.omni ? (
-              <>
-                <Button variant="secondary" size="xs" isIconOnly aria-label="Mention">
-                  <AtLineIcon />
-                </Button>
-                {filled ? (
-                  <Button variant="secondary" size="xs" isIconOnly aria-label="Reset">
-                    <ResetLineIcon />
-                  </Button>
-                ) : null}
-              </>
-            ) : undefined
-          }
-          footerEnd={
-            b.omni && filled ? (
-              <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse">
-                <SmallScreenLineIcon />
               </Button>
             ) : undefined
           }
@@ -903,11 +924,11 @@ function blockCode(b: Block): string {
       return `<CreationPanelGroup>\n${ind(top, 2)}\n${ind(row, 2)}\n</CreationPanelGroup>`;
     }
     case "prompt": {
-      const footer = b.optimize
-        ? '\n  footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}'
-        : b.omni
-          ? '\n  footer={<>{/* @ 引用；有内容后再显示重置：Button secondary xs 纯图标 */}</>}\n  footerEnd={hasText ? <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button> : null}'
-          : "";
+      if (b.omni) {
+        // 全能参考：MentionTextArea（@ 引用已上传素材，引用写成 @Image1）
+        return `<MentionTextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"\n  references={references} // 已上传素材：{ id, type, label: "Image1", thumbnail, src, duration }\n  value={prompt}\n  onChange={setPrompt}\n  placeholder="${b.placeholder}"\n  footer={<><MentionButton />{prompt ? <Button variant="secondary" size="xs" isIconOnly aria-label="Reset" onPress={() => setPrompt("")}><ResetLineIcon /></Button> : null}</>}\n  footerEnd={prompt ? <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button> : null}\n/>`;
+      }
+      const footer = b.optimize ? '\n  footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}' : "";
       const ta = `<TextArea\n  title="${b.title ?? "Prompt"}"\n  height="fill"${b.required ? "\n  isRequired" : ""}${b.tutorial ? "\n  headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}" : ""}${b.maxLength ? `\n  maxLength={${b.maxLength}}` : ""}\n  placeholder="${b.placeholder}"${footer}\n/>`;
       if (!b.templates) return ta;
       return `<CreationPanelGroup className="min-h-0 flex-1">\n${ind(ta, 2)}\n  <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />\n</CreationPanelGroup>`;

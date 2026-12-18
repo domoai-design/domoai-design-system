@@ -12,6 +12,7 @@
 @import "./components/dropdown/dropdown.css";
 @import "./components/modal/modal.css";
 @import "./components/textarea/textarea.css";
+@import "./components/mention-textarea/mention-textarea.css";
 @import "./components/input-tag/input-tag.css";
 @import "./components/toast/toast.css";
 @import "./components/alert/alert.css";

@@ -11,6 +11,7 @@ import { accordionMeta } from "./components/accordion/accordion.meta.ts";
 import { modalMeta } from "./components/modal/modal.meta.ts";
 import { announcementBannerMeta } from "./components/announcement-banner/announcement-banner.meta.ts";
 import { textAreaMeta } from "./components/textarea/textarea.meta.ts";
+import { mentionTextAreaMeta } from "./components/mention-textarea/mention-textarea.meta.ts";
 import { inputTagMeta } from "./components/input-tag/input-tag.meta.ts";
 import { toastMeta } from "./components/toast/toast.meta.ts";
 import { alertMeta } from "./components/alert/alert.meta.ts";
@@ -40,4 +41,4 @@ import type { ComponentMeta } from "./meta.ts";
 export { FIGMA_FILE, figmaUrl, type ComponentMeta } from "./meta.ts";
 
 /** 全部组件元数据（文档站与 COMPONENTS.md 的数据源）。新增组件时在这里登记。 */
-export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta, tabsMeta, badgeMeta, linkMeta, breadcrumbsMeta, separatorMeta, indicatorMeta, drawerMeta, popoverMeta, tooltipMeta, uploadMeta, uploadMediaMeta, uploadPreviewMeta, audioPlayerMeta, formMeta, navigationMeta, creationPanelMeta, spinnerMeta, generateButtonMeta, waveformPlayerMeta];
+export const componentMetas: ComponentMeta[] = [buttonMeta, inputMeta, dropdownMeta, tagMeta, switchMeta, sliderMeta, stepperMeta, pricingButtonMeta, selectionGroupMeta, accordionMeta, modalMeta, announcementBannerMeta, textAreaMeta, mentionTextAreaMeta, inputTagMeta, toastMeta, alertMeta, skeletonMeta, checkboxMeta, radioMeta, tabsMeta, badgeMeta, linkMeta, breadcrumbsMeta, separatorMeta, indicatorMeta, drawerMeta, popoverMeta, tooltipMeta, uploadMeta, uploadMediaMeta, uploadPreviewMeta, audioPlayerMeta, formMeta, navigationMeta, creationPanelMeta, spinnerMeta, generateButtonMeta, waveformPlayerMeta];

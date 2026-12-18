@@ -1,0 +1,191 @@
+/*
+ * MentionTextArea — 外框、标题、底部栏沿用 textarea.css（.domo-textarea__*）；这里只写输入区、素材菜单、悬停预览。
+ * Figma：Web UI A018 Omni Reference「未上线」#12428:178137（Group 11 菜单、Group 8 / 12 标签与悬停、Hover浮窗预览组件 #12428:178302）；
+ * 标签 = DS Shot #9772:44299，菜单 = DS Dropdown / DropdownItem。
+ */
+@layer components {
+  /* ── 输入区 ── */
+  .domo-mention-textarea__field {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .domo-mention-textarea__input,
+  .domo-mention-textarea__placeholder {
+    color: var(--foreground);
+    @apply typo-body-14-400;
+    /* Figma 全能参考提示词行高 24（Body/14-400 字号 + 24 行高），24 高的 Shot 标签放进行内不撑开行距 */
+    line-height: calc(var(--spacing) * 6);
+  }
+  .domo-mention-textarea__input {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    outline: none;
+    cursor: text;
+    caret-color: var(--foreground);
+    &[aria-disabled="true"] {
+      cursor: var(--cursor-disabled);
+    }
+  }
+  /* 占位文字 foreground/muted，与 TextArea 一致 */
+  .domo-mention-textarea__placeholder {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    color: var(--foreground-muted);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* 拖动标签时的插入线（Figma 未设计：2px 宽、正文行高 20、foreground，与文字光标同色） */
+  .domo-mention-textarea__drop-caret {
+    position: absolute;
+    width: 2px;
+    margin-left: -1px;
+    border-radius: var(--radius-full);
+    background-color: var(--foreground);
+    pointer-events: none;
+  }
+
+  /* ── 素材菜单（DS Dropdown：surface、radius 16、padding 8、项间距 4）── */
+  /* Figma Group 11：菜单 200 宽（内容更长时自动加宽，不超出视口），菜单项内边距 8、缩略图 38 → 项高 54 */
+  .dropdown__popover.domo-dropdown__popover.domo-mention-textarea__menu {
+    width: max-content;
+    min-width: calc(var(--spacing) * 50);
+    max-width: calc(100vw - var(--spacing) * 6);
+  }
+  .menu-item.domo-dropdown__item.domo-mention-textarea__option {
+    padding: 8px; /* space/8 */
+  }
+  .domo-mention-textarea__option .domo-dropdown__thumbnail--logo > svg {
+    color: var(--foreground);
+  }
+
+  /* ── 悬停预览（Hover浮窗预览组件）── */
+  .domo-mention-preview {
+    outline: none;
+    transform-origin: var(--trigger-anchor-point);
+    /* 进出场沿用 HeroUI 浮层关键帧（淡入 + 轻微缩放 + 从标签方向位移），时长和曲线在 motion.css */
+    &[data-entering="true"] {
+      animation-name: heroui-overlay-enter-90;
+      &[data-placement="top"] {
+        animation-name: heroui-overlay-enter-90-y;
+      }
+      &[data-placement="bottom"] {
+        animation-name: heroui-overlay-enter-90-ny;
+      }
+    }
+    &[data-exiting="true"],
+    &[data-exiting="true"][data-placement] {
+      animation-name: heroui-overlay-exit;
+      pointer-events: none;
+    }
+  }
+  /* 图片 / 视频：160 × 160、radius 12，铺满裁切 */
+  .domo-mention-preview__media {
+    position: relative;
+    width: calc(var(--spacing) * 40);
+    height: calc(var(--spacing) * 40);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--surface);
+    & > img,
+    & > video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  /* 视频时长：Tag soft / black / xs / radius sm（extended/black/hover + blur/lg），右下角内边距 4，倒计时 */
+  .domo-mention-preview__time {
+    position: absolute;
+    right: 4px; /* space/4 */
+    bottom: 4px;
+    display: inline-flex;
+    height: 18px;
+    align-items: center;
+    padding-inline: 4px; /* space/4 */
+    border-radius: var(--radius-sm);
+    background-color: var(--extended-black-hover);
+    color: var(--extended-black-foreground);
+    white-space: nowrap;
+    pointer-events: none;
+    @apply backdrop-blur-lg typo-body-10-500;
+  }
+  /* 音频：272 × 52，padding 12、gap 8、radius 16、1px border/secondary 内描边 */
+  .domo-mention-preview__audio {
+    display: flex;
+    width: calc(var(--spacing) * 68);
+    align-items: center;
+    gap: 8px; /* space/8 */
+    padding: 12px; /* space/12 */
+    border-radius: var(--radius-xl);
+    background-color: var(--surface);
+    box-shadow: inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary);
+    @apply backdrop-blur-3xl;
+  }
+  .domo-mention-preview__audio-body {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 0;
+    align-items: center;
+    gap: 8px; /* space/8 */
+  }
+  /* 34 根 2px 波形、间距 2、高 28；已播放 foreground，未播放 surface/tertiary；播放线 1px foreground */
+  .domo-mention-preview__wave {
+    display: flex;
+    height: 28px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px; /* space/2 */
+  }
+  .domo-mention-preview__bar {
+    width: 2px;
+    flex-shrink: 0;
+    border-radius: var(--radius-full);
+    background-color: var(--surface-tertiary);
+    &[data-played] {
+      background-color: var(--foreground);
+    }
+  }
+  .domo-mention-preview__head {
+    width: 1px;
+    height: 100%;
+    flex-shrink: 0;
+    background-color: var(--foreground);
+  }
+  .domo-mention-preview__clock {
+    flex-shrink: 0;
+    white-space: nowrap;
+    @apply typo-code-10-400;
+  }
+}
+
+/*
+ * 标签（Shot）在行内：顶端对齐，24 高正好占满一行（Shot 自带 align-middle 会让行高多出 1–2px）；
+ * Figma Group 8 悬停标签时是手型光标；选中（拖选 / 点选）时用 hover 底色表示。
+ * 写在 layer 之外：Shot 的底色、对齐来自 Tailwind 工具类（utilities 层），layer 内的规则无法覆盖。
+ */
+.domo-mention-textarea__token {
+  cursor: pointer;
+}
+.domo-mention-textarea__chip {
+  vertical-align: top;
+}
+/* 缩略图不单独拖动（否则浏览器拖的是图片而不是整个标签） */
+.domo-mention-textarea__chip img {
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.domo-mention-textarea__token[data-selected] > .domo-mention-textarea__chip {
+  background-color: var(--default-hover);
+}
+.domo-mention-textarea__input[aria-disabled="true"] .domo-mention-textarea__token {
+  cursor: inherit;
+}
