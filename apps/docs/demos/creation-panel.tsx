@@ -509,10 +509,9 @@ function renderUpload(u: UploadSpec, state: State, index = 1, onTutorial?: (e: {
       aspectRatio={u.aspectRatio}
       index={index}
       defaultFiles={state === "filled" ? u.filled : undefined}
-      onAssetsPress={u.assets ? noop : undefined}
+      onChooseFromAssets={u.assets ? noop : undefined}
       onTutorialPress={u.tutorial ? (onTutorial ?? noop) : undefined}
       onEdit={state === "filled" ? noop : undefined}
-      onAddToAssets={state === "filled" ? noop : undefined}
     />
   );
 }
@@ -872,7 +871,7 @@ const ind = (s: string, n: number) => s.replace(/^/gm, " ".repeat(n));
 const attr = (name: string, v: unknown) => (v == null || v === false ? "" : v === true ? ` ${name}` : typeof v === "number" ? ` ${name}={${v}}` : ` ${name}="${v}"`);
 
 function uploadCode(u: UploadSpec, index?: number) {
-  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${index && index > 1 ? ` index={${index}}` : ""}${u.assets ? " onAssetsPress={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
+  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${index && index > 1 ? ` index={${index}}` : ""}${u.assets ? " onChooseFromAssets={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
 }
 
 function blockCode(b: Block): string {
@@ -939,7 +938,7 @@ function blockCode(b: Block): string {
     case "imageEdit":
       return `<div className="flex h-[143px] w-full gap-2">
   <div className="w-[143px] shrink-0">
-    <Upload media="image" title="Add Images" height={143} onAssetsPress={openAssets} />
+    <Upload media="image" title="Add Images" height={143} onChooseFromAssets={openAssets} />
   </div>
   {/* 教程视频封面 */}
   <img src={tutorialCoverUrl} alt="How to Use Image Editing" className="h-full min-w-0 flex-1 rounded-xl object-cover" />

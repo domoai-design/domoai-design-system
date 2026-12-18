@@ -9,6 +9,7 @@ import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
 import { FileTrigger } from "react-aria-components";
 import { AudioPlayer } from "../audio-player/audio-player.tsx";
 import { Button } from "../button/button.tsx";
+import { WaveformPlayer } from "../waveform-player/waveform-player.tsx";
 import { ACCEPT_BY_TYPE, createUploadFile, type UploadFile } from "../upload/upload.tsx";
 import { formatUploadTime } from "../upload/upload-media.tsx";
 
@@ -18,7 +19,7 @@ import { formatUploadTime } from "../upload/upload-media.tsx";
  * - 右上角浮着 ×（无顶栏），点 × 或下滑关闭；Esc 也能关闭。
  * - 图片、视频在四周留 12 的区域里按原比例完整显示（radius lg）。图片可双指缩放、双击放大（最大 3 倍），再双击还原；
  *   放大后单指拖动查看，放大时下滑不关闭。视频和音频不缩放。
- * - 视频下方是播放条（AudioPlayer 带音量、全屏按钮）。音频中间是文件名和时长，下方是播放条插槽 `audioPlayer`（WaveformPlayer）。
+ * - 视频下方是播放条（AudioPlayer 带音量、全屏按钮）。音频中间是文件名和时长，下方默认是 WaveformPlayer（播放 file.url），可用 `audioPlayer` 替换。
  * - 底部操作栏：Replace（打开系统文件选择，换好后关闭预览）、Edit 等宽，Delete 在最右（危险色纯图标，删除后关闭预览）；音频没有 Edit。
  *
  * 包装 HeroUI `Modal`（全屏 Container）：焦点锁定、Esc、进出场 CSS 动画（motion.css 的 Modal 规则）都沿用 HeroUI / React Aria。
@@ -48,7 +49,7 @@ export interface UploadPreviewProps {
   onEdit?: (file: UploadFile) => void;
   /** 点 Delete 删除素材，随后关闭预览。传入才显示。 */
   onDelete?: (file: UploadFile) => void;
-  /** 音频的播放条插槽（Figma WaveformPlayer，351×44），放在中间信息下方。不传不显示。 */
+  /** 音频的播放条（Figma WaveformPlayer，351×44），放在中间信息下方。不传时默认用 `<WaveformPlayer src={file.url} duration={file.duration} />`。 */
   audioPlayer?: ReactNode;
   /** Replace 按钮文字，默认 "Replace"。 */
   replaceLabel?: string;
@@ -193,7 +194,7 @@ function AudioPreview({ file, stage, player }: { file: UploadFile; stage: StageP
           </div>
         </div>
       </div>
-      {player}
+      {player ?? <WaveformPlayer src={file.url} duration={file.duration} />}
     </div>
   );
 }

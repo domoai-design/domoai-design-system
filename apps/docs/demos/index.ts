@@ -34,6 +34,7 @@ import { tooltipDocs } from "./tooltip";
 import { stepperDocs, pricingButtonDocs } from "./controls";
 import { sliderDocs } from "./slider";
 import { uploadDocs } from "./upload";
+import { uploadPreviewDocs } from "./upload-preview";
 import { audioPlayerDocs } from "./audio-player";
 import { formDocs } from "./form";
 import { navigationDocs } from "./navigation";
@@ -71,6 +72,7 @@ export const componentDocs: Record<string, ComponentDocs> = {
   popover: popoverDocs,
   tooltip: tooltipDocs,
   upload: uploadDocs,
+  "upload-preview": uploadPreviewDocs,
   "audio-player": audioPlayerDocs,
   form: formDocs,
   navigation: navigationDocs,

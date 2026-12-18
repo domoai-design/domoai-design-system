@@ -10,7 +10,7 @@ export const uploadPreviewMeta: ComponentMeta = {
       "手机端点素材格（× 以外的位置）时打开：Upload / UploadMedia 传 `onPreview`，在回调里把文件交给 `file` 并打开。",
       "替换、编辑、删除放在预览里（手机端素材格只常显 ×）：传 `onReplace` / `onEdit` / `onDelete` 才显示对应按钮；Replace、Delete 完成后自动关闭预览，Edit 不关闭。",
       "`onReplace(next, prev)` 收到的 `next` 已是带 blob 预览地址的 UploadFile，直接按 `prev.id` 替换进文件列表；新 blob URL 由使用方负责释放。",
-      "音频的播放条放在 `audioPlayer` 插槽（Figma WaveformPlayer）。",
+      "音频下方默认是 WaveformPlayer（播放 `file.url`）；要自定义播放条时传 `audioPlayer` 替换。",
       "关闭时可以把 `file` 清空，退场动画期间仍显示上一个素材。",
     ],
     dont: [
@@ -26,7 +26,7 @@ export const uploadPreviewMeta: ComponentMeta = {
     { name: "accept", type: "string[]", description: "Replace 允许的文件类型，默认按素材类型（image/* 等）" },
     { name: "onEdit", type: "(file: UploadFile) => void", description: "Edit（图片 / 视频，传入才显示；音频没有）" },
     { name: "onDelete", type: "(file: UploadFile) => void", description: "Delete：最右的危险色纯图标按钮，删除后关闭预览（传入才显示）" },
-    { name: "audioPlayer", type: "ReactNode", description: "音频播放条插槽（Figma WaveformPlayer 351×44），放在文件名、时长下方" },
+    { name: "audioPlayer", type: "ReactNode", default: "<WaveformPlayer src={file.url} duration={file.duration} />", description: "音频播放条（Figma WaveformPlayer 351×44），放在文件名、时长下方；传入时替换默认播放条" },
     { name: "replaceLabel / editLabel / deleteLabel / closeLabel", type: "string", default: '"Replace" / "Edit" / "Delete" / "Close"', description: "按钮文字 / 读屏文字" },
     { name: "portalContainer", type: "HTMLElement", description: "浮层渲染容器，默认 document.body" },
   ],
@@ -45,8 +45,8 @@ export const uploadPreviewMeta: ComponentMeta = {
 />`,
     },
     {
-      title: "音频（播放条插槽）",
-      code: '<UploadPreview file={audioFile} isOpen={open} onOpenChange={setOpen} audioPlayer={<WaveformPlayer src={audioFile.url} />} onReplace={replace} onDelete={remove} />',
+      title: "音频（默认 WaveformPlayer）",
+      code: '<UploadPreview file={audioFile} isOpen={open} onOpenChange={setOpen} onReplace={replace} onDelete={remove} />',
     },
   ],
 };

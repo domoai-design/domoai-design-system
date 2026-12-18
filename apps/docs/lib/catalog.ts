@@ -30,6 +30,7 @@ export const catalog: CatalogCategory[] = [
       item("selection-group", "SelectionGroup", "选择组（分段 / 卡片）"),
       item("input-tag", "InputTag", "标签输入"),
       item("upload", "Upload", "上传"),
+      item("upload-preview", "UploadPreview", "素材预览（手机）", "Upload"),
       item("form", "Form", "表单"),
     ],
   },

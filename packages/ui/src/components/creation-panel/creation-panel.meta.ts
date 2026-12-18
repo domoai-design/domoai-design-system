@@ -75,7 +75,7 @@ export const creationPanelMeta: ComponentMeta = {
   }
 >
   <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" onPress={openModels} />
-  <Upload media="image" height={250} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+  <Upload media="image" height={250} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} />
   <CreationPanelGroup className="min-h-0 flex-1">
     <TextArea title="Prompt" height="fill" placeholder="Describe the video you want. Clear details make the result better." />
     <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />

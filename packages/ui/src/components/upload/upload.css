@@ -39,31 +39,4 @@
   .dropdown__popover.domo-dropdown__popover.domo-upload__menu {
     min-width: 200px;
   }
-
-  /* 上传中：32px 圆环，4px 粗，surface/tertiary 底环 + 白色弧段（Figma 弧段从 12 点到 3 点方向）。
-     只在 upload.tsx 的 SpinnerBox 里用；换成 Spinner 组件后可删 */
-  .domo-upload__spinner {
-    width: 32px;
-    height: 32px;
-    border-radius: var(--radius-full);
-    border: 4px solid var(--surface-tertiary);
-    border-top-color: var(--foreground);
-    rotate: 45deg;
-    animation: domo-upload-spin 800ms linear infinite;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .domo-upload__spinner {
-      animation-duration: 2400ms;
-    }
-  }
-}
-
-@keyframes domo-upload-spin {
-  from {
-    rotate: 45deg;
-  }
-  to {
-    rotate: 405deg;
-  }
 }

@@ -37,6 +37,7 @@ import { motionSpring, motionTween } from "@domoai/tokens";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { tv } from "../../lib/cn.ts";
 import { Dropdown, DropdownItem, DropdownMenu } from "../dropdown/dropdown.tsx";
+import { Spinner } from "../spinner/spinner.tsx";
 import { AudioWave, MediaTile, UploadAction, UploadReplaceAction } from "./upload-media.tsx";
 
 export { SAMPLE_WAVEFORM } from "./upload-media.tsx";
@@ -325,14 +326,11 @@ export function createUploadFile(file: File): UploadFile | null {
 
 /* ── 小部件 ─────────────────────────────────────────────────────────────── */
 
-/**
- * 上传中的转圈：40×40 的 SpinnerBox 里一个 32px 圆环（Figma SpinnerBox → Spinner size=lg #15871:563）。
- * 只有这一处画转圈：Spinner 组件完成后把里面的 span 换成 `<Spinner size="lg" />` 即可，其余不用动。
- */
+/** 上传中的转圈：40×40 的 SpinnerBox 里一个 Spinner lg（Figma SpinnerBox → Spinner size=lg）。 */
 function SpinnerBox() {
   return (
     <span className={uploadStyles().spinnerBox()}>
-      <span className="domo-upload__spinner" />
+      <Spinner size="lg" aria-label="Uploading" />
     </span>
   );
 }

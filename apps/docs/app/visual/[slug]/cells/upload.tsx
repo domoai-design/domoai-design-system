@@ -53,9 +53,8 @@ export function Render({ cell }: { cell: Cell }) {
         onFilesChange={() => {}}
         showIndex={p.showIndex}
         onTutorialPress={() => {}}
-        onAssetsPress={() => {}}
+        onChooseFromAssets={() => {}}
         onEdit={() => {}}
-        onAddToAssets={() => {}}
       />
       {p.hoverAt ? (
         <span

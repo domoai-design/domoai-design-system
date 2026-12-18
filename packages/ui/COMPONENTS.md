@@ -35,10 +35,14 @@
 | [Tooltip](#tooltip) | 悬停或键盘聚焦时显示的简短文字提示，可在文字右侧带一个 16px 图标。无箭头。 | [Tooltip](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=744-4723) |
 | [Upload](#upload) | 素材上传区：拖拽 / 粘贴直接上传，点击时 desktop 在点击位置弹出上传菜单（Upload files / Choose from assets，音频另有 Record audio / Text to speech），mobile 交给使用方打开资产面板。显示上传中与已上传预览，可删除、替换。maxFiles > 1（如 r2v，最多 50）时为 3 列多素材网格。只负责选文件与预览，不做网络上传。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447) |
 | [UploadMedia](#uploadmedia) | 已上传素材的格子（图片 / 视频 / 音频）：左上角序号角标，视频左下角总时长。web 悬停显示右上角 ×、右下角替换 / 编辑；mobile 只常显 ×，点格子打开预览。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
+| [UploadPreview](#uploadpreview) | 手机端已上传素材的全屏预览（图片 / 视频 / 音频）：右上角浮着 ×，点 × 或下滑关闭；图片可双指 / 双击缩放（最大 3 倍）；底部 Replace、Edit、Delete。由 Upload / UploadMedia 的 onPreview 打开。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16005-40373) |
 | [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
 | [Form](#form) | 表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。 | [Form](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934) |
 | [Navigation](#navigation) | 导航基础件：Web 侧栏 SidebarNavigation（NavigationItem、SidebarNavigationIcon、SidebarLogo、SidebarAvatar）、移动端顶栏 TopBarMobile、移动端底部标签栏 Tabber / TabberItem，以及头像 Avatar。 | [Navigation](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=954-8526) |
-| [CreationPanel](#creationpanel) | 生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。 | [BusinessComponents](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142) |
+| [CreationPanel](#creationpanel) | 生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。 | [CreationPanel](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142) |
+| [Spinner](#spinner) | 标准加载动画：surface/tertiary 底环 + 前景色四分之一弧，顺时针匀速旋转（一圈 800ms，减少动态效果时 2400ms）。弧线颜色跟随父元素文字色。 | [Spinner](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=15871-68) |
+| [GenerateButton](#generatebutton) | 创作面板的生成按钮：「Generate ⓓ 价格」一起居中、按文字基线对齐，价格字号小一档、颜色弱一档（accent/foreground-secondary），千位加逗号。基于 Button primary / lg，可点时带顶部 1px 高光。 | [CreationPanel](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16051-8624) |
+| [WaveformPlayer](#waveformplayer) | 波形音频播放条：播放 / 暂停按钮 + 波形进度（点按或拖动定位，已播放亮色、未播放暗色）+ 当前 / 总时长。用于手机端音频全屏预览（UploadPreview、Agent 素材预览）。基于原生 audio。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16069-93653) |
 
 ## Button
 
@@ -1486,6 +1490,59 @@ Figma：[Upload / 12906:88969](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw
 <UploadMedia platform="mobile" type="video" src={videoUrl} poster={poster} label="Video 1" onRemove={remove} onPreview={openPreview} />
 ```
 
+## UploadPreview
+
+手机端已上传素材的全屏预览（图片 / 视频 / 音频）：右上角浮着 ×，点 × 或下滑关闭；图片可双指 / 双击缩放（最大 3 倍）；底部 Replace、Edit、Delete。由 Upload / UploadMedia 的 onPreview 打开。
+
+Figma：[Upload / 16005:40373](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16005-40373)
+
+**何时使用**
+
+- 手机端点素材格（× 以外的位置）时打开：Upload / UploadMedia 传 `onPreview`，在回调里把文件交给 `file` 并打开。
+- 替换、编辑、删除放在预览里（手机端素材格只常显 ×）：传 `onReplace` / `onEdit` / `onDelete` 才显示对应按钮；Replace、Delete 完成后自动关闭预览，Edit 不关闭。
+- `onReplace(next, prev)` 收到的 `next` 已是带 blob 预览地址的 UploadFile，直接按 `prev.id` 替换进文件列表；新 blob URL 由使用方负责释放。
+- 音频下方默认是 WaveformPlayer（播放 `file.url`）；要自定义播放条时传 `audioPlayer` 替换。
+- 关闭时可以把 `file` 清空，退场动画期间仍显示上一个素材。
+
+**不要**
+
+- 不要用在 desktop：desktop 的替换 / 编辑在素材格悬停按钮上，不打开预览。
+- 不要给视频、音频做缩放；只有图片可以缩放（组件已处理）。
+- 音频没有 Edit（传了 onEdit 也不显示）。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `isOpen / onOpenChange` | `boolean / (open: boolean) => void` | — | 受控打开状态（×、下滑、Esc、替换、删除后触发 false）；也支持 defaultOpen | — |
+| `file` | `UploadFile \| null` | — | 预览的素材；type 决定样式（image / video / audio），视频可带 poster，音频显示 name 与 duration | media |
+| `onReplace` | `(next: UploadFile, prev: UploadFile) => void` | — | Replace：打开系统文件选择，选好后回调并关闭预览（传入才显示） | — |
+| `accept` | `string[]` | — | Replace 允许的文件类型，默认按素材类型（image/* 等） | — |
+| `onEdit` | `(file: UploadFile) => void` | — | Edit（图片 / 视频，传入才显示；音频没有） | — |
+| `onDelete` | `(file: UploadFile) => void` | — | Delete：最右的危险色纯图标按钮，删除后关闭预览（传入才显示） | — |
+| `audioPlayer` | `ReactNode` | `<WaveformPlayer src={file.url} duration={file.duration} />` | 音频播放条（Figma WaveformPlayer 351×44），放在文件名、时长下方；传入时替换默认播放条 | — |
+| `replaceLabel / editLabel / deleteLabel / closeLabel` | `string` | `"Replace" / "Edit" / "Delete" / "Close"` | 按钮文字 / 读屏文字 | — |
+| `portalContainer` | `HTMLElement` | — | 浮层渲染容器，默认 document.body | — |
+
+**配合手机端 Upload**
+
+```tsx
+const [preview, setPreview] = useState<UploadFile | null>(null);
+<Upload size="mobile" files={files} onFilesChange={setFiles} onPreview={setPreview} />
+<UploadPreview
+  file={preview}
+  isOpen={preview != null}
+  onOpenChange={(open) => !open && setPreview(null)}
+  onReplace={(next, prev) => setFiles((fs) => fs.map((f) => (f.id === prev.id ? next : f)))}
+  onEdit={edit}
+  onDelete={(f) => setFiles((fs) => fs.filter((x) => x.id !== f.id))}
+/>
+```
+
+**音频（默认 WaveformPlayer）**
+
+```tsx
+<UploadPreview file={audioFile} isOpen={open} onOpenChange={setOpen} onReplace={replace} onDelete={remove} />
+```
+
 ## AudioPlayer
 
 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。
@@ -1730,7 +1787,7 @@ Figma：[Navigation / 954:8526](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQ
 
 生成页左侧的创作面板：顶部功能切换 + 内容卡片（模型选择、上传、提示词、参数）+ 底部操作栏（参数摘要、Generate）。15 种生成功能共用这个外壳，内容区用现有组件组合。
 
-Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142)
+Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1919-3142)
 
 **何时使用**
 
@@ -1803,7 +1860,7 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
   }
 >
   <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" onPress={openModels} />
-  <Upload media="image" height={250} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+  <Upload media="image" height={250} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} />
   <CreationPanelGroup className="min-h-0 flex-1">
     <TextArea title="Prompt" height="fill" placeholder="Describe the video you want. Clear details make the result better." />
     <CreationPanelItem appearance="footer" icon={<StyleFillIcon />} title="Templates" onPress={openTemplates} />
@@ -1860,4 +1917,152 @@ Figma：[BusinessComponents / 1919:3142](https://www.figma.com/design/72yiL7Snlb
 ```tsx
 <p>A robot dancing in neon lights. <Shot thumbnail={img}>Image1</Shot> …</p>
 <Shot isDisabled>Image1</Shot>
+```
+
+## Spinner
+
+标准加载动画：surface/tertiary 底环 + 前景色四分之一弧，顺时针匀速旋转（一圈 800ms，减少动态效果时 2400ms）。弧线颜色跟随父元素文字色。
+
+Figma：[Spinner / 15871:68](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=15871-68)
+
+**何时使用**
+
+- 等待时间不确定、又不知道最终布局时用（上传中、Agent 运行中、会话加载中）；知道布局时优先用 Skeleton。
+- 按所在位置选尺寸：和 16px 图标、正文同行用 sm；独立的小区块用 md；卡片 / 上传框中央用 lg。
+- 弧线默认跟随父元素文字色（页面里就是 foreground）；次要位置（如列表行状态）在父元素上加 `text-foreground-tertiary` 弱化。
+- 用 `aria-label` 说明在加载什么（默认 "Loading"）。
+
+**不要**
+
+- 不要再用 LoaderLine / LoadingLine 图标或自己画圆环表示加载中，统一用 Spinner。
+- 不要用 className 改尺寸或颜色；尺寸用 `size`，颜色在父元素上设。
+- 不要在按钮里自己塞 Spinner 做提交中状态。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | 外框 16 / 24 / 32；圆环外径 14 / 21 / 28，线宽 1.5 / 2 / 2.5 | size |
+| `aria-label` | `string` | `"Loading"` | 读屏文字（根节点 role=status） | — |
+| `className` | `string` | — | 仅用于布局（margin、flex） | — |
+
+**尺寸**
+
+```tsx
+<Spinner size="sm" />
+<Spinner size="md" />
+<Spinner size="lg" />
+```
+
+**弱化弧线**
+
+```tsx
+<span className="text-foreground-tertiary">
+  <Spinner />
+</span>
+```
+
+**读屏文字**
+
+```tsx
+<Spinner size="lg" aria-label="Uploading" />
+```
+
+## GenerateButton
+
+创作面板的生成按钮：「Generate ⓓ 价格」一起居中、按文字基线对齐，价格字号小一档、颜色弱一档（accent/foreground-secondary），千位加逗号。基于 Button primary / lg，可点时带顶部 1px 高光。
+
+Figma：[CreationPanel / 16051:8624](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16051-8624)
+
+**何时使用**
+
+- 表单填好、能算出价格时传 `cost`，显示「Generate ⓓ 150」。
+- 表单未填写时不传 `cost` 并加 `isDisabled`：只显示「Generate」，不可点。
+- 开启 Relax（不扣积分）时不传 `cost`、保持可点：只显示「Generate」。
+- 数字直接传 number，组件自动加千位分隔（9999 → 9,999）。
+- 放在底部操作区时可以用 className 给 `flex-1` 撑满剩余宽度；最小宽度固定为内容宽度，不会被压缩，空间不够时先收起旁边的参数。
+
+**不要**
+
+- 不要用普通 Button 拼「Generate (150 credits)」，统一用这个组件。
+- 不要做加载 / 提交中状态：价格由前端即时算，点击后短暂不可点即可（用 `isDisabled`）。
+- 不要用 className 改颜色、高度、圆角。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `label` | `ReactNode` | `"Generate"` | 按钮文字 | label |
+| `cost` | `number \| string` | — | 积分价格；传了显示积分图标 + 数值（with-cost），不传只显示 label（label-only） | cost / content |
+| `isDisabled` | `boolean` | `false` | 不可点：opacity = disabled-opacity，去掉顶部高光 | state=disabled |
+| `onPress` | `(e: PressEvent) => void` | — | 点击生成 | — |
+| `className` | `string` | — | 仅用于布局（margin、flex、宽度） | — |
+
+**带价格**
+
+```tsx
+<GenerateButton cost={150} onPress={generate} />
+```
+
+**未填写**
+
+```tsx
+<GenerateButton isDisabled />
+```
+
+**Relax（不扣积分）**
+
+```tsx
+<GenerateButton onPress={generate} />
+```
+
+**四位数**
+
+```tsx
+<GenerateButton cost={9999} onPress={generate} />
+```
+
+## WaveformPlayer
+
+波形音频播放条：播放 / 暂停按钮 + 波形进度（点按或拖动定位，已播放亮色、未播放暗色）+ 当前 / 总时长。用于手机端音频全屏预览（UploadPreview、Agent 素材预览）。基于原生 audio。
+
+Figma：[AudioPlayer / 16069:93653](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=16069-93653)
+
+**何时使用**
+
+- 全屏预览单个音频素材时使用；传 `src` 即可，播放状态默认由组件自己管理。
+- 有真实波形数据时传 `peaks`（任意长度的振幅数组，自动归一化并压缩成 `barCount` 根）；没有时显示固定的占位波形。
+- 需要和外部同步（例如同一时间只播一个）时用受控的 `isPlaying` + `onPlayingChange`。
+- 宽度跟随父容器，波形填满中间剩余宽度。
+
+**不要**
+
+- 不要在需要音量、全屏的场景用它；那类场景用 AudioPlayer。
+- 不要用它播放视频；视频用视频播放条。
+- 不要用 className 改背景色、高度。
+
+| Prop | 类型 | 默认 | 说明 | Figma 属性 |
+|---|---|---|---|---|
+| `src` | `string` | — | 音频地址；不传时只做展示（配合 duration / currentTime） | — |
+| `peaks` | `number[]` | — | 真实波形振幅（任意长度、按最大值归一化）；不传时用占位波形 | — |
+| `barCount` | `number` | `40` | 波形条数，在可用宽度内均匀分布 | — |
+| `isPlaying / defaultPlaying` | `boolean` | `false` | 是否播放（受控 / 非受控） | state=playing |
+| `onPlayingChange` | `(isPlaying: boolean) => void` | — | 播放 / 暂停切换（含播放结束） | — |
+| `currentTime / defaultCurrentTime` | `number（秒）` | `0` | 播放位置 | currentTime |
+| `onTimeChange` | `(seconds: number) => void` | — | 播放推进，或在波形上点按 / 拖动 / 方向键定位 | — |
+| `duration` | `number（秒）` | — | 总时长；不传时读取音频元数据 | totalTime |
+| `aria-label` | `string` | `"Audio player"` | 无障碍名称 | — |
+
+**基础**
+
+```tsx
+<WaveformPlayer src="/voice.mp3" />
+```
+
+**真实波形**
+
+```tsx
+<WaveformPlayer src="/voice.mp3" peaks={peaks} />
+```
+
+**受控播放**
+
+```tsx
+<WaveformPlayer src={url} isPlaying={playing} onPlayingChange={setPlaying} />
 ```
