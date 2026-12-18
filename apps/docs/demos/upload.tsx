@@ -14,7 +14,7 @@ import { Playground } from "../site/playground";
 import { withBase } from "../lib/base-path";
 import type { ComponentDocs } from "./types";
 
-const IMG = withBase("/visual/thumbnail-placeholder.png");
+const IMG = withBase("/visual/upload-sample-image.jpg");
 const IMG_LANDSCAPE = withBase("/visual/upload-sample-video-poster.jpg");
 const IMG_PORTRAIT = withBase("/visual/upload-sample-image-portrait.jpg");
 const MEDIA_KINDS: UploadMediaKind[] = ["image", "video", "audio", "r2v"];
@@ -30,50 +30,52 @@ function ControlledUpload(props: Omit<UploadProps, "files" | "onFilesChange">) {
 
 /**
  * 调参面板（与 HeroUI 文档一致）：参数名即 prop 名，代码随选择实时更新。
- * state（default / uploading / filled）不是 prop：在预览里选一个文件即可看到已上传状态（showIndex 只在已上传时可见）。
+ * state（default / menu-open / uploading / filled）不是 prop：desktop 点上传区弹出上传菜单，选一个文件即可看到已上传状态。
  */
 function UploadPlayground() {
   return (
     <Playground
-      defaults={{ media: "image" as UploadMediaKind, size: "desktop" as UploadSize, fit: "cover" as UploadFit, showTutorial: false, showAssets: false, showIndex: true, isDisabled: false }}
+      defaults={{ media: "image" as UploadMediaKind, size: "desktop" as UploadSize, fit: "cover" as UploadFit, showTutorial: false, description: false, isDisabled: false }}
       controls={[
         { prop: "media", type: "segmented", options: MEDIA_KINDS },
         { prop: "size", type: "segmented", options: UPLOAD_SIZES },
         { prop: "fit", type: "segmented", options: UPLOAD_FITS },
         { prop: "showTutorial", type: "switch" },
-        { prop: "showAssets", type: "switch" },
-        { prop: "showIndex", type: "switch" },
+        { prop: "description", type: "switch" },
         { prop: "isDisabled", type: "switch" },
       ]}
       code={(v) => {
+        const desktop = v.size === "desktop";
         const attrs = [
           v.media !== "image" ? `media="${v.media}"` : "",
           v.size !== "desktop" ? `size="${v.size}"` : "",
           v.fit !== "cover" ? `fit="${v.fit}"` : "",
+          v.description ? 'description="(3–30s)"' : "",
           "files={files}",
           "onFilesChange={setFiles}",
-          v.showTutorial ? "showTutorial" : "",
+          desktop ? "onChooseFromAssets={openAssets}" : "onMobileAddPress={openAssetsPanel}",
+          desktop && v.media === "audio" ? "onRecordAudio={record}" : "",
+          desktop && v.media === "audio" ? "onTextToSpeech={openTts}" : "",
+          desktop ? "" : "onPreview={openPreview}",
           v.showTutorial ? "onTutorialPress={openTutorial}" : "",
-          v.showAssets ? "showAssets" : "",
-          v.showAssets ? "onAssetsPress={openAssets}" : "",
-          v.showIndex ? "" : "showIndex={false}",
           v.isDisabled ? "isDisabled" : "",
         ].filter(Boolean);
         return `import { Upload, type UploadFile } from "@domoai/ui";\nimport { useState } from "react";\n\nconst [files, setFiles] = useState<UploadFile[]>([]);\n\n<Upload\n${attrs.map((a) => `  ${a}`).join("\n")}\n/>`;
       }}
     >
       {(v) => (
-        <div className={v.size === "desktop" || v.fit === "contain" ? (v.size === "mobile" ? "w-[351px] max-w-full" : v.media === "video" || v.media === "r2v" || v.fit === "contain" ? "w-[444px] max-w-full" : "w-[420px] max-w-full") : undefined}>
+        <div className={v.size === "desktop" || v.fit === "contain" ? (v.size === "mobile" ? "w-[351px] max-w-full" : "w-[444px] max-w-full") : undefined}>
           <ControlledUpload
             key={v.media}
             media={v.media}
             size={v.size}
             fit={v.fit}
+            description={v.description ? "(3–30s)" : undefined}
             showTutorial={v.showTutorial}
             onTutorialPress={noop}
-            showAssets={v.showAssets}
-            onAssetsPress={noop}
-            showIndex={v.showIndex}
+            onChooseFromAssets={noop}
+            onRecordAudio={v.media === "audio" ? noop : undefined}
+            onTextToSpeech={v.media === "audio" ? noop : undefined}
             isDisabled={v.isDisabled}
           />
         </div>
@@ -110,28 +112,27 @@ function useFakeUpload(initial: UploadFile[] = []) {
 function Demo({
   media,
   size = "desktop",
+  description,
 }: {
   media: UploadMediaKind;
   size?: "desktop" | "mobile";
+  description?: string;
 }) {
   const state = useFakeUpload();
   return (
     <div
-      className={
-        size === "desktop"
-          ? media === "r2v" || media === "video"
-            ? "w-[444px] max-w-full"
-            : "w-[420px] max-w-full"
-          : undefined
-      }
+      className={size === "desktop" ? "w-[444px] max-w-full" : undefined}
     >
       <Upload
         media={media}
         size={size}
+        description={description}
         {...state}
-        onAssetsPress={() => {}}
-        onTutorialPress={() => {}}
-        onEdit={() => {}}
+        onChooseFromAssets={noop}
+        onRecordAudio={media === "audio" ? noop : undefined}
+        onTextToSpeech={media === "audio" ? noop : undefined}
+        onTutorialPress={noop}
+        onEdit={noop}
       />
     </div>
   );
@@ -142,12 +143,18 @@ const SAMPLE: Record<string, UploadFile[]> = {
   image: [{ id: "i", type: "image", url: IMG }],
   landscape: [{ id: "l", type: "image", url: IMG_LANDSCAPE }],
   portrait: [{ id: "p", type: "image", url: IMG_PORTRAIT }],
+  video: [{ id: "v", type: "video", poster: IMG_LANDSCAPE, duration: 5 }],
   audio: [{ id: "a", type: "audio", duration: 3 }],
   r2v: [
     { id: "1", type: "image", url: IMG },
     { id: "2", type: "image", url: IMG },
-    { id: "3", type: "video", poster: IMG },
-    { id: "4", type: "audio", duration: 5 },
+    { id: "3", type: "image", url: IMG_PORTRAIT },
+    { id: "4", type: "video", poster: IMG_LANDSCAPE, duration: 5 },
+    { id: "5", type: "audio", duration: 5 },
+  ],
+  r2vUploading: [
+    { id: "1", type: "image", url: IMG },
+    { id: "2", type: "image", status: "uploading", progress: 60 },
   ],
 };
 
@@ -171,10 +178,10 @@ function Filled({
             ? "w-[444px] max-w-full" // Figma CreationPanel 里的上传区 444
             : "w-[351px] max-w-full" // Figma 手机 375 − 两侧 12
           : size === "desktop"
-            ? media === "r2v"
-              ? "w-[444px] max-w-full"
-              : "w-[420px] max-w-full"
-            : undefined
+            ? "w-[444px] max-w-full"
+            : media === "r2v"
+              ? "w-[351px] max-w-full" // Figma 手机多素材网格 351（3 × 113 + 2 × 6）
+              : undefined
       }
     >
       <Upload
@@ -183,9 +190,9 @@ function Filled({
         fit={fit}
         files={files}
         onFilesChange={setFiles}
-        onAssetsPress={() => {}}
-        onEdit={() => {}}
-        onAddToAssets={() => {}}
+        onChooseFromAssets={noop}
+        onEdit={noop}
+        onPreview={noop}
       />
     </div>
   );
@@ -194,20 +201,20 @@ function Filled({
 export const uploadDocs: ComponentDocs = {
   compare: ["upload", "upload-media"],
   // 总览卡片的预览区只有 160px 高，用 mobile 尺寸（136×136）
-  preview: () => <Upload media="image" size="mobile" onAssetsPress={() => {}} />,
+  preview: () => <Upload media="image" size="mobile" />,
   playground: UploadPlayground,
   examples: [
     {
       id: "basic",
-      title: "图片 / 视频 / 音频",
+      title: "图片 / 视频 / 音频（desktop 上传菜单）",
       description:
-        "点击、拖入或粘贴文件。新文件交给 onFilesChange，这里模拟了上传进度（uploading → filled）。Assets / Tutorial 按钮传了回调才显示。",
-      code: `const [files, setFiles] = useState<UploadFile[]>([]);\n<Upload media="image" files={files} onFilesChange={setFiles}\n  onAssetsPress={openAssets} onTutorialPress={openTutorial} onEdit={edit} />`,
+        "点上传区在点击位置弹出菜单：Upload files 打开系统文件选择，Choose from assets 打开资产弹窗；音频另有 Record audio、Text to speech。拖入、粘贴直接上传，点 Tutorial 不出菜单。上传区不放 Assets 按钮。标题下的限制说明用 description。这里模拟了上传进度（uploading → filled）。",
+      code: `const [files, setFiles] = useState<UploadFile[]>([]);\n<Upload media="image" files={files} onFilesChange={setFiles}\n  onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />\n<Upload media="audio" description="(3–30s)" files={files} onFilesChange={setFiles}\n  onChooseFromAssets={openAssets} onRecordAudio={record} onTextToSpeech={openTts} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Demo media="image" />
-          <Demo media="video" />
-          <Demo media="audio" />
+          <Demo media="video" description="(3–30s)" />
+          <Demo media="audio" description="(3–30s)" />
         </div>
       ),
     },
@@ -215,12 +222,13 @@ export const uploadDocs: ComponentDocs = {
       id: "states",
       title: "上传中 / 已上传",
       description:
-        'state 由文件决定：status="uploading" 显示转圈与进度；完成后显示预览，图片悬停出现删除 / 编辑；音频显示波形（点击定位播放）与替换 / 加入素材库 / 删除。',
-      code: `<Upload files={[{ id: "u", type: "image", status: "uploading", progress: 45 }]} />\n<Upload files={[{ id: "i", type: "image", url }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="audio" files={[{ id: "a", type: "audio", url, duration: 3 }]} onFilesChange={setFiles} onAddToAssets={save} />`,
+        'state 由文件决定：status="uploading" 显示转圈与进度；完成后显示 202 正方形预览，悬停整块才出现 × 和编辑；视频左下角显示时长。音频与图片 / 视频一致：悬停出现 × 和替换，波形下显示「当前 / 总时长」，点击 / 拖动波形播放。只能传 1 个的上传区不显示序号。',
+      code: `<Upload files={[{ id: "u", type: "image", status: "uploading", progress: 45 }]} />\n<Upload files={[{ id: "i", type: "image", url }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="video" files={[{ id: "v", type: "video", url, poster, duration: 5 }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="audio" files={[{ id: "a", type: "audio", url, duration: 3 }]} onFilesChange={setFiles} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Filled media="image" files={SAMPLE.uploading!} />
           <Filled media="image" files={SAMPLE.image!} />
+          <Filled media="video" files={SAMPLE.video!} />
           <Filled media="audio" files={SAMPLE.audio!} />
         </div>
       ),
@@ -228,13 +236,15 @@ export const uploadDocs: ComponentDocs = {
     {
       id: "mobile",
       title: "移动端",
-      description: 'size="mobile"：136×136，Tutorial 只显示图标，已上传素材的按钮常显。',
-      code: `<Upload media="image" size="mobile" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} onTutorialPress={openTutorial} />`,
+      description:
+        'size="mobile"：136×136，Tutorial 只显示图标。点上传区调 onMobileAddPress（打开资产面板，或调用参数里的 openFilePicker() 打开系统文件选择）；已上传只常显 ×，点素材调 onPreview 打开 UploadPreview（替换、编辑、删除在预览里）。',
+      code: `<Upload media="image" size="mobile" files={files} onFilesChange={setFiles}\n  onMobileAddPress={({ openFilePicker }) => (hasAssets ? openAssetsPanel(openFilePicker) : openFilePicker())}\n  onPreview={setPreview} onTutorialPress={openTutorial} />`,
       render: () => (
         <div className="flex flex-wrap gap-4">
           <Demo media="image" size="mobile" />
           <Filled media="image" size="mobile" files={SAMPLE.uploading!} />
           <Filled media="image" size="mobile" files={SAMPLE.image!} />
+          <Filled media="video" size="mobile" files={SAMPLE.video!} />
           <Filled media="audio" size="mobile" files={SAMPLE.audio!} />
         </div>
       ),
@@ -243,8 +253,8 @@ export const uploadDocs: ComponentDocs = {
       id: "contain",
       title: "单图按原比例完整显示",
       description:
-        'fit="contain"：已上传的图片 / 视频按原比例完整显示，不裁切（如图生视频）。上传区撑满宽度（mobile 也是），默认高 250；图片在内边距以内尽量放大（最高 234，宽超出时按宽等比缩小），角标、删除、编辑叠在图上。比例读自图片元数据，已知时可在文件上带 width / height。',
-      code: `<Upload media="image" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="image" size="mobile" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />`,
+        'fit="contain"：已上传的图片 / 视频按原比例完整显示，不裁切（如图生视频首帧）。desktop 444×218，mobile 撑满宽度、高 218；预览在内边距以内尽量放大（最高 202），按钮叠在图上。比例读自图片元数据，已知时可在文件上带 width / height。',
+      code: `<Upload media="image" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="image" size="mobile" fit="contain" files={files} onFilesChange={setFiles} onPreview={setPreview} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Filled media="image" fit="contain" files={SAMPLE.landscape!} />
@@ -260,39 +270,35 @@ export const uploadDocs: ComponentDocs = {
       id: "r2v",
       title: "参考生视频（多素材）",
       description:
-        'media="r2v"：图片、视频、音频混合，最多 maxFiles（默认 50）个；有文件后变为 3 列网格，最后一格继续添加。',
-      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} onTutorialPress={openTutorial} />`,
+        'media="r2v"（或任意 media 加 maxFiles > 1）：有文件后固定 3 列，按上传顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字）。web 悬停格子出现 ×、替换、编辑；mobile 只常显 ×，点格子预览。',
+      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />\n<Upload media="r2v" size="mobile" files={files} onFilesChange={setFiles} onMobileAddPress={openAssetsPanel} onPreview={setPreview} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Demo media="r2v" />
           <Filled media="r2v" files={SAMPLE.r2v!} />
+          <Filled media="r2v" files={SAMPLE.r2vUploading!} />
+          <Filled media="r2v" size="mobile" files={SAMPLE.r2v!} />
         </div>
       ),
     },
     {
       id: "upload-media",
-      title: "UploadMedia 缩略图",
+      title: "UploadMedia 格子",
       description:
-        "platform web（144px，悬停显示删除 / 编辑）/ mobile（113px，按钮常显）；type image / video。",
-      code: `<UploadMedia src={url} label="Image 1" onRemove={remove} onEdit={edit} />\n<UploadMedia type="video" src={videoUrl} poster={poster} label="Video 1" onRemove={remove} onEdit={edit} />\n<UploadMedia platform="mobile" src={url} label="Image 1" onRemove={remove} onEdit={edit} />`,
+        "web 144px：悬停显示 ×、替换、编辑（xs 28）；视频左下角时长；音频波形下显示「当前 / 总时长」。mobile 113px：只常显序号和 ×（sm 32），点格子调 onPreview；音频左下角显示总时长。",
+      code: `<UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} />\n<UploadMedia type="video" src={videoUrl} poster={poster} duration={5} label="Video 1" onRemove={remove} onReplace={replace} onEdit={edit} />\n<UploadMedia type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onReplace={replace} />\n<UploadMedia platform="mobile" type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onPreview={openPreview} />`,
       render: () => (
-        <div className="flex flex-wrap items-start gap-4">
-          <UploadMedia src={IMG} label="Image 1" onRemove={() => {}} onEdit={() => {}} />
-          <UploadMedia
-            type="video"
-            src=""
-            poster={IMG}
-            label="Video 1"
-            onRemove={() => {}}
-            onEdit={() => {}}
-          />
-          <UploadMedia
-            platform="mobile"
-            src={IMG}
-            label="Image 1"
-            onRemove={() => {}}
-            onEdit={() => {}}
-          />
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-start gap-4">
+            <UploadMedia src={IMG} label="Image 1" onRemove={noop} onReplace={noop} onEdit={noop} />
+            <UploadMedia type="video" poster={IMG_LANDSCAPE} duration={5} label="Video 1" onRemove={noop} onReplace={noop} onEdit={noop} />
+            <UploadMedia type="audio" duration={5} label="Audio 1" onRemove={noop} onReplace={noop} />
+          </div>
+          <div className="flex flex-wrap items-start gap-4">
+            <UploadMedia platform="mobile" src={IMG} label="Image 1" onRemove={noop} onPreview={noop} />
+            <UploadMedia platform="mobile" type="video" poster={IMG_LANDSCAPE} duration={5} label="Video 1" onRemove={noop} onPreview={noop} />
+            <UploadMedia platform="mobile" type="audio" duration={5} label="Audio 1" onRemove={noop} onPreview={noop} />
+          </div>
         </div>
       ),
     },

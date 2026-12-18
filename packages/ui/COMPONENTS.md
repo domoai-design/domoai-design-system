@@ -33,8 +33,8 @@
 | [Drawer](#drawer) | 移动端底部抽屉：遮罩 + 顶部圆角 surface 面板，带拖拽条，可下拉关闭。内容用 DrawerHeader、DrawerBody、DrawerFooter 组合。 | [Drawer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1782-3130) |
 | [Popover](#popover) | 新手引导气泡：带箭头指向触发元素，可含标题、正文、配图、步骤进度和上一步 / 下一步按钮。12 个方向。 | [Popover](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=745-9897) |
 | [Tooltip](#tooltip) | 悬停或键盘聚焦时显示的简短文字提示，可在文字右侧带一个 16px 图标。无箭头。 | [Tooltip](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=744-4723) |
-| [Upload](#upload) | 素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。r2v 模式支持多素材网格（最多 50 个）。只负责选文件与预览，不做网络上传。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447) |
-| [UploadMedia](#uploadmedia) | 已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
+| [Upload](#upload) | 素材上传区：拖拽 / 粘贴直接上传，点击时 desktop 在点击位置弹出上传菜单（Upload files / Choose from assets，音频另有 Record audio / Text to speech），mobile 交给使用方打开资产面板。显示上传中与已上传预览，可删除、替换。maxFiles > 1（如 r2v，最多 50）时为 3 列多素材网格。只负责选文件与预览，不做网络上传。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447) |
+| [UploadMedia](#uploadmedia) | 已上传素材的格子（图片 / 视频 / 音频）：左上角序号角标，视频左下角总时长。web 悬停显示右上角 ×、右下角替换 / 编辑；mobile 只常显 ×，点格子打开预览。 | [Upload](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969) |
 | [AudioPlayer](#audioplayer) | 胶囊形音频播放条：播放 / 暂停、时间、可拖动进度条（悬停预览），可选音量与全屏按钮。基于原生 audio + React Aria Slider。 | [AudioPlayer](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=726-8112) |
 | [Form](#form) | 表单项 FormField：标签 + 控件 + 说明 / 错误的布局，控件复用 Input / TextArea / RadioGroup / SelectionGroup / CheckboxGroup（对应 Figma `type`）；vertical 标签在上、horizontal 标签在左。标签自动关联控件（aria-labelledby / htmlFor），必填、出错状态自动传给控件。外层用 Form（原生 form + React Aria 校验）。 | [Form](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=7663-49934) |
 | [Navigation](#navigation) | 导航基础件：Web 侧栏 SidebarNavigation（NavigationItem、SidebarNavigationIcon、SidebarLogo、SidebarAvatar）、移动端顶栏 TopBarMobile、移动端底部标签栏 Tabber / TabberItem，以及头像 Avatar。 | [Navigation](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=954-8526) |
@@ -161,6 +161,7 @@ Figma：[Dropdown / 1347:3225](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw
 | `DropdownMenu.offset / crossOffset` | `number` | — | 与触发元素的距离 / 水平偏移（px） | — |
 | `DropdownMenu.maxHeight` | `number` | — | 浮层最大高度（px），超出后在浮层内滚动；模型选择为 355 | — |
 | `DropdownMenu.matchTriggerWidth` | `boolean` | `false` | 浮层宽度与触发元素相同（如生成面板的模型行） | — |
+| `DropdownMenu.triggerRef` | `RefObject<Element>` | — | 浮层定位参照的元素，默认是触发器；在点击位置弹出菜单时传放在点击点的定位元素（Upload 上传入口） | — |
 | `DropdownItem.title` | `ReactNode` | — | 标题 | — |
 | `DropdownItem.description` | `ReactNode` | — | 描述 | showDescription |
 | `DropdownItem.startContent` | `ReactNode` | — | 28px 图标 | media=icon |
@@ -1356,7 +1357,7 @@ Figma：[Tooltip / 744:4723](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 
 ## Upload
 
-素材上传区：拖拽 / 点击 / 粘贴选择图片、视频、音频，显示上传中与已上传预览，可删除、替换。r2v 模式支持多素材网格（最多 50 个）。只负责选文件与预览，不做网络上传。
+素材上传区：拖拽 / 粘贴直接上传，点击时 desktop 在点击位置弹出上传菜单（Upload files / Choose from assets，音频另有 Record audio / Text to speech），mobile 交给使用方打开资产面板。显示上传中与已上传预览，可删除、替换。maxFiles > 1（如 r2v，最多 50）时为 3 列多素材网格。只负责选文件与预览，不做网络上传。
 
 Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=1545-2447)
 
@@ -1364,81 +1365,125 @@ Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 
 - 用受控的 `files` + `onFilesChange` 管理文件；新选的文件带 `file`（原始 File）和 `url`（blob 预览地址）。
 - 自己上传时，把对应文件的 `status` 设为 "uploading" 并更新 `progress`（0–100），完成后改回 "done" 并可把 `url` 换成远程地址。
-- 生成页侧栏用 `size="desktop"`（撑满父容器宽度）；移动端紧凑布局用 `size="mobile"`（136×136）。
-- 参考生视频（多图 / 视频 / 音频混合）用 `media="r2v"`。
-- Assets、Tutorial 按钮传了 `onAssetsPress` / `onTutorialPress` 才显示；额外按钮放 `actionSlot`。
+- desktop 上传入口：传 `onChooseFromAssets` 打开资产弹窗；音频上传区再传 `onRecordAudio` / `onTextToSpeech`。点上传区或添加格时在点击位置下方弹出菜单，「Upload files」打开系统文件选择；拖入、粘贴直接上传，点 Tutorial 不出菜单。
+- mobile 上传入口：传 `onMobileAddPress`，点上传区或添加格时打开资产面板（默认 Uploads 页签）；用户还没有任何素材、或点资产面板底部 Upload 时，调用回调参数里的 `openFilePicker()` 打开系统文件选择。
+- mobile 已上传：素材只常显 ×；传 `onPreview` 打开 UploadPreview，替换、编辑、删除都在预览里。
+- 文案按 Figma「上传区文案」：Web "Click / Paste / Drop + 素材名"、手机 "Add + 素材名"，用 `title` 覆盖（如 "Click / Paste / Drop Reference Video"）；时长、张数、Max N 等跟模型走的限制用 `description` 显示在标题下。
+- desktop 默认 444×218（撑满父容器宽度、高 218，单张预览 202 正方形）；两张并排时各传 `aspectRatio="1 / 1"`（218×218）。
+- 单张图片要按原比例完整显示（不裁切，如图生视频首帧）时用 `fit="contain"`：预览在内边距以内尽量放大，按钮叠在图上；mobile 也撑满宽度、高 218。已知宽高时在文件上带 `width` / `height`，避免读到元数据前先按 1:1 显示。
+- 多素材（`maxFiles` > 1，r2v 默认 50）：有文件后固定 3 列，按上传顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字，r2v 默认 Add Files，图片 Add Images，可用 `addLabel` 改）。
+- Tutorial 按钮传了 `onTutorialPress` 才显示；额外内容放 `actionSlot`。
 
 **不要**
 
+- 不要在上传区放 Assets 按钮（两端都不放）；`showAssets` / `onAssetsPress` / `assetsLabel` 已弃用，传了也不显示。
 - 不要用 className 改背景、圆角、高度。
-- state（default / hover / uploading / filled）不是 prop：由文件列表与鼠标交互决定。
+- state（default / hover / menu-open / uploading / filled / filled-hover）不是 prop：由文件列表与鼠标交互决定。
+- 只能传 1 个素材的上传区不显示序号；音频不提供「加入资产」（`onAddToAssets` 已弃用）。
 - r2v（desktop）空状态的三张图标卡：悬停哪张，哪张放大 1.15 倍并弹跳（Figma 弹簧 Bouncy），另外两张让位；移开后 250ms 缓出复原。悬停空白处图标不动（Web UI 原型 12428:177864）。
 - 不要在组件外再包一层 input[type=file]，点击、拖入、粘贴都已处理。
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
 | `media` | `"image" \| "video" \| "audio" \| "r2v"` | `"image"` | 素材类型（Figma 的 Video 统一为小写 video） | media |
-| `size` | `"desktop" \| "mobile"` | `"desktop"` | desktop 撑满宽度，高 212（video 272 / r2v 220）；mobile 136×136 | size |
-| `files / defaultFiles` | `UploadFile[]` | — | 已选文件（受控 / 非受控） | — |
+| `size` | `"desktop" \| "mobile"` | `"desktop"` | desktop 撑满宽度、高 218（Figma 444×218）；mobile 136×136 | size |
+| `fit` | `"cover" \| "contain"` | `"cover"` | 单张图片 / 视频的预览：cover 1:1 裁切铺满（desktop 202 正方形）；contain 按原比例完整显示（mobile 也撑满宽度，高 218）。多素材网格不受影响 | state=filled / filled-landscape / filled-portrait |
+| `files / defaultFiles` | `UploadFile[]` | — | 已选文件（受控 / 非受控）。图片 / 视频可带 width / height（原始像素）；视频 / 音频可带 duration（秒） | — |
 | `onFilesChange` | `(files: UploadFile[]) => void` | — | 选择、拖入、粘贴、替换、删除时触发 | — |
 | `accept` | `string[]` | — | 允许的 MIME / 扩展名，默认按 media 推断（image/* 等） | — |
-| `maxFiles` | `number` | `r2v 50，其余 1` | 最多文件数；单文件时新文件替换旧文件 | — |
-| `showTutorial / onTutorialPress` | `boolean / () => void` | — | 右上角 Tutorial 按钮 | showTutorial |
-| `showAssets / onAssetsPress` | `boolean / () => void` | — | Assets（素材库）按钮 | showAssets |
-| `actionSlot` | `ReactNode` | — | 空状态按钮区的额外内容 | actionSlot |
-| `showIndex / index` | `boolean / number` | `true / 1` | 角标序号（Image 1）与音频左上角序号 | showIndex |
-| `title / icon` | `ReactNode` | — | 覆盖空状态的默认文字与图标 | — |
-| `onEdit` | `(file) => void` | — | 图片 / 视频编辑按钮（传入才显示） | — |
-| `onAddToAssets` | `(file) => void` | — | 音频「加入素材库」按钮（传入才显示） | — |
+| `maxFiles` | `number` | `r2v 50，其余 1` | 最多文件数；1 时新文件替换旧文件，大于 1 时为 3 列多素材网格 | — |
+| `onChooseFromAssets` | `() => void` | — | desktop 上传菜单「Choose from assets」（传入才有）；菜单只剩 Upload files 时点击直接打开系统文件选择 | state=menu-open |
+| `onRecordAudio / onTextToSpeech` | `() => void` | — | desktop 上传菜单「Record audio」/「Text to speech」（音频上传区，传入才有） | media=audio, state=menu-open |
+| `menuLabels` | `{ upload?, assets?, record?, tts? }` | — | 上传菜单文字，默认 "Upload files" / "Choose from assets" / "Record audio" / "Text to speech" | — |
+| `onMobileAddPress` | `({ openFilePicker }) => void` | — | mobile 点上传区或添加格：打开资产面板，或同步调用 openFilePicker() 打开系统文件选择。不传时直接打开系统文件选择 | — |
+| `onPreview` | `(file: UploadFile) => void` | — | mobile 点已上传的素材（× 以外）：通常打开 UploadPreview | — |
+| `showTutorial / onTutorialPress` | `boolean / (e) => void` | — | 右上角 Tutorial 按钮（点击不弹上传菜单） | showTutorial |
+| `title / description` | `ReactNode` | — | 空状态标题（覆盖默认文案）/ 标题下的限制说明（如 (3–30s)、Max 9，传入才显示） | showDescription / description |
+| `actionSlot` | `ReactNode` | — | 空状态内容下方的额外内容 | actionSlot |
+| `showIndex / index` | `boolean / number` | `maxFiles > 1 / 1` | 序号角标（Image 1 / Video 1 / Audio 1），默认只在多素材时显示 | — |
+| `icon` | `ReactNode` | — | 覆盖空状态的默认图标 | — |
+| `addLabel` | `ReactNode` | — | 多素材添加格文字，默认 r2v Add Files / image Add Images / video Add Videos / audio Add Audio | — |
+| `onEdit` | `(file) => void` | — | desktop 悬停时图片 / 视频的编辑按钮（传入才显示）；mobile 的编辑在 UploadPreview | — |
 | `isDisabled` | `boolean` | `false` | 禁用 | — |
-| `height` | `number` | — | desktop 自定义高度（px），覆盖默认 212 / 272 / 220；已上传缩略图随之占满（如生成面板 250 → 234） | — |
-| `aspectRatio` | `string` | — | desktop 按宽高比撑开（如 "1 / 1"），用于并排的方形上传区；与 height 二选一 | — |
+| `height` | `number` | — | desktop 自定义高度（px），覆盖默认 218；已上传缩略图随之占满。fit="contain" 时 mobile 也生效（默认 218） | — |
+| `aspectRatio` | `string` | — | desktop 按宽高比撑开（如 "1 / 1"），用于并排的方形上传区（各 218×218）；与 height 二选一。fit="contain" 时 mobile 也生效 | — |
+| `showAssets / onAssetsPress / assetsLabel` | `—` | — | 已弃用：上传区不再放 Assets 按钮，传了也不显示（desktop 用 onChooseFromAssets，mobile 用 onMobileAddPress） | showAssets（已不用） |
+| `onAddToAssets` | `—` | — | 已弃用：音频不再提供「加入资产」，传了也不显示 | — |
 
-**图片上传**
+**图片上传（desktop 上传菜单）**
 
 ```tsx
-<Upload media="image" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} onTutorialPress={openTutorial} />
+<Upload media="image" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />
+```
+
+**音频上传（菜单多录音、文字转语音）**
+
+```tsx
+<Upload media="audio" description="(3–30s)" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onRecordAudio={record} onTextToSpeech={openTts} />
 ```
 
 **移动端**
 
 ```tsx
-<Upload media="image" size="mobile" files={files} onFilesChange={setFiles} />
+<Upload media="image" size="mobile" files={files} onFilesChange={setFiles}
+  onMobileAddPress={({ openFilePicker }) => (hasAssets ? openAssetsPanel(openFilePicker) : openFilePicker())}
+  onPreview={setPreview} />
+```
+
+**单图按原比例完整显示**
+
+```tsx
+<Upload media="image" fit="contain" files={files} onFilesChange={setFiles} onEdit={edit} />
 ```
 
 **参考生视频（多素材）**
 
 ```tsx
-<Upload media="r2v" files={files} onFilesChange={setFiles} onAssetsPress={openAssets} />
+<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} />
 ```
 
 ## UploadMedia
 
-已上传图片 / 视频的缩略图：左上角名称角标，右上角删除、右下角编辑。web 悬停显示按钮，mobile 常显。
+已上传素材的格子（图片 / 视频 / 音频）：左上角序号角标，视频左下角总时长。web 悬停显示右上角 ×、右下角替换 / 编辑；mobile 只常显 ×，点格子打开预览。
 
 Figma：[Upload / 12906:88969](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v/DomoAI-Design-System-V3.0?node-id=12906-88969)
 
 **何时使用**
 
-- 在素材列表、参考图网格中展示已上传的素材。
-- 需要删除 / 编辑时传 `onRemove` / `onEdit`，按钮才会出现。
+- 在素材列表、参考图网格中展示已上传的素材。序号（Image 1 / Video 1 / Audio 1）只在能传多个素材的地方显示。
+- web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮。
+- mobile：传 `onRemove`（常显 ×）和 `onPreview`（点格子打开 UploadPreview，替换、编辑、删除都在预览里）。
+- 音频：web 在波形下显示「当前 / 总时长」，点击 / 拖动波形播放；mobile 在左下角显示总时长。
 
 **不要**
 
 - 不要用它做上传入口；上传入口用 Upload。
+- mobile 不要放替换 / 编辑按钮（传了也不显示）。
 
 | Prop | 类型 | 默认 | 说明 | Figma 属性 |
 |---|---|---|---|---|
-| `type` | `"image" \| "video"` | `"image"` | 素材类型 | type |
+| `type` | `"image" \| "video" \| "audio"` | `"image"` | 素材类型 | type |
 | `src / poster / alt` | `string` | — | 素材地址 / 视频封面 / 替代文本 | — |
-| `label` | `ReactNode` | — | 左上角角标，如 Image 1 | — |
-| `platform` | `"web" \| "mobile"` | `"web"` | web 144px 悬停显示按钮；mobile 113px 按钮常显 | platform |
-| `onRemove / onEdit` | `() => void` | — | 删除 / 编辑（传入才显示按钮） | State=hover |
+| `label` | `ReactNode` | — | 左上角序号角标，如 Image 1 | — |
+| `duration` | `number` | — | 视频 / 音频总时长（秒）；视频不传时读取元数据 | DurationBadge |
+| `waveform` | `number[]` | — | 音频波形峰值（0–1），不传时用示意波形 | — |
+| `platform` | `"web" \| "mobile"` | `"web"` | web 144px 悬停显示按钮（xs 28）；mobile 113px 只常显 ×（sm 32） | platform |
+| `onRemove` | `() => void` | — | 删除（传入才显示右上角 ×） | State=hover |
+| `onReplace / accept` | `(file: File) => void / string[]` | — | web 替换：打开系统文件选择，选中后回调（传入才显示） | State=hover |
+| `onEdit` | `() => void` | — | web 编辑（图片 / 视频，传入才显示） | State=hover |
+| `onPreview` | `() => void` | — | mobile 点格子（× 以外）时调用，通常打开 UploadPreview | — |
 
-**图片**
+**web**
 
 ```tsx
-<UploadMedia src={url} label="Image 1" onRemove={remove} onEdit={edit} />
+<UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} />
+<UploadMedia type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onReplace={replace} />
+```
+
+**mobile**
+
+```tsx
+<UploadMedia platform="mobile" type="video" src={videoUrl} poster={poster} label="Video 1" onRemove={remove} onPreview={openPreview} />
 ```
 
 ## AudioPlayer
