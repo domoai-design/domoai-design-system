@@ -2,7 +2,7 @@
 
 import { Dropdown as HeroDropdown } from "@heroui/react";
 import { CheckSmallLineIcon } from "@domoai/icons";
-import type { ComponentProps, ReactNode, RefObject } from "react";
+import type { ComponentProps, ReactNode, Ref, RefObject } from "react";
 import { cn } from "../../lib/cn.ts";
 
 type HeroRootProps = ComponentProps<typeof HeroDropdown.Root>;
@@ -46,6 +46,8 @@ export interface DropdownMenuProps<T extends object> extends Omit<HeroMenuProps<
    * 菜单贴着放在点击点的定位元素弹出（如 Upload 上传入口菜单）。
    */
   triggerRef?: RefObject<Element | null>;
+  /** 浮层元素（滚动容器）的 ref，如打开后调整滚动位置。 */
+  popoverRef?: Ref<HTMLElement>;
   /** 仅用于布局（如宽度 `w-[460px]` 以外请优先用 min-w 等语义化写法）。 */
   className?: string;
 }
@@ -58,11 +60,13 @@ export function DropdownMenu<T extends object>({
   maxHeight,
   matchTriggerWidth,
   triggerRef,
+  popoverRef,
   className,
   ...rest
 }: DropdownMenuProps<T>) {
   return (
     <HeroDropdown.Popover
+      {...(popoverRef ? { ref: popoverRef as Ref<HTMLDivElement> } : {})}
       placement={placement}
       offset={offset}
       crossOffset={crossOffset}

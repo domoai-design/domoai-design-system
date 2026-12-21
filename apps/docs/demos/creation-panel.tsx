@@ -36,7 +36,6 @@ import {
   VideoToVideoLineIcon,
   VolumeLineIcon,
 } from "@domoai/icons";
-import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
 import {
   Button,
   CreationPanel,
@@ -51,7 +50,8 @@ import {
   CreationFunctionItem,
   CreationFunctionMenu,
   CreationModelMenu,
-  DropdownItem,
+  CreationModelRow,
+  ModelMenuItem,
   CreationSettingsPopover,
   CreationSettingsSection,
   CreationTutorialPopover,
@@ -76,16 +76,17 @@ import { useState, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
+import { MODEL_MENUS, modelDataCode, modelProps, type ModelMenuKey } from "./creation-model-data";
 import { IMAGE_FUNCTIONS, partsExamples, RATIOS, TogglesContent, VIDEO_FUNCTIONS } from "./creation-panel-parts";
 import type { ComponentDocs } from "./types";
 
 const IMG = withBase("/visual/upload-sample-image.jpg");
 const POSTER = withBase("/visual/upload-sample-video-poster.jpg");
+const POSTER_2 = withBase("/visual/upload-sample-video-poster-2.jpg");
 const STYLE_THUMB = withBase("/visual/creation-panel/style-anime.jpg");
-const OPENAI_LOGO = withBase("/visual/creation-panel/openai.svg");
 const TUTORIAL_IMAGE = withBase("/visual/creation-panel/tutorial-image-editing.jpg");
 
-/* ── 模型（CreationPanelItem 第一行） ─────────────────────────────────── */
+/* ── 风格行（视频转视频、文生图的 Style Model 行，CreationPanelItem） ───────────── */
 
 interface Model {
   title: string;
@@ -100,54 +101,10 @@ interface Model {
 }
 
 const MODELS = {
-  domo25: { title: "DomoAI 2.5", description: "Audio, cinematic shots & lifelike physics", isNew: true, thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
-  domo241: { title: "DomoAI 2.4.1", description: "Lifelike motion and flawless visual consistency", thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
-  upscaleV2: { title: "DomoAI Upscale V2", description: "High-fidelity AI upscaling", isNew: true, thumb: <DomoAILogo variant="icon" height={28} />, thumbCode: '<DomoAILogo variant="icon" height={28} />' },
-  seedance25: { title: "Seedance 2.5", description: "Native 30s video generation with up to 50 references", isNew: true, thumb: <BytedanceIcon size={24} />, thumbCode: "<BytedanceIcon size={24} />" },
-  seedance20fast: { title: "Seedance 2.0 Fast", description: "Quicker generation with audio & cinematic shots", isNew: true, thumb: <BytedanceIcon size={24} />, thumbCode: "<BytedanceIcon size={24} />" },
   japaneseAnime: { title: "Japanese anime", description: "V6 Model", isNew: true, thumb: STYLE_THUMB, thumbCode: "styleThumbnailUrl", styleModel: true },
   animeS1: { title: "Anime S1", description: "V2 Model", thumb: STYLE_THUMB, thumbCode: "styleThumbnailUrl", styleModel: true },
-  gptImage2: {
-    title: "GPT Image 2",
-    description: "Sharper, faster, next level text rendering",
-    isNew: true,
-    thumb: <img src={OPENAI_LOGO} alt="" width={22} height={22} />,
-    thumbCode: '<img src={openaiLogoUrl} alt="" width={22} height={22} />',
-  },
 } satisfies Record<string, Model>;
 type ModelKey = keyof typeof MODELS;
-
-/** 模型行点开后的模型列表（Figma Web UI A018 / A047；最大高度 355，超出滚动） */
-const SEEDANCE = <BytedanceIcon size={22} />;
-const DOMO = <DomoAILogo variant="icon" height={28} alt="" />;
-interface ModelOption {
-  title: string;
-  description: string;
-  isNew?: boolean;
-  thumb: ReactNode;
-}
-const MODEL_LISTS: Record<"video" | "upscale", ModelOption[]> = {
-  video: [
-    { title: "Seedance 2.0 Fast", description: "Quicker generation with audio & cinematic shots", isNew: true, thumb: SEEDANCE },
-    { title: "Seedance 2.0", description: "1080p cinematic video with audio & multi-shot support", isNew: true, thumb: SEEDANCE },
-    { title: "DomoAI 2.5", description: "Audio, cinematic shots & lifelike physics", isNew: true, thumb: DOMO },
-    { title: "DomoAI 2.4.1 Fast", description: "Blazing fast. Fluid results with zero fuss", thumb: DOMO },
-    { title: "DomoAI 2.4.1 Advanced", description: "Lifelike motion and flawless visual consistency", thumb: DOMO },
-    { title: "DomoAI 2.4 Fast", description: "Faster speed with better results", thumb: DOMO },
-    { title: "DomoAI 2.4 Advanced", description: "Enhanced precision and consistency", thumb: DOMO },
-  ],
-  upscale: [
-    { title: "DomoAI Upscale V2", description: "High-fidelity AI upscaling", isNew: true, thumb: DOMO },
-    { title: "DomoAI Upscale V1", description: "Classic upscaling model", thumb: DOMO },
-  ],
-};
-const MODEL_LIST_OF: Partial<Record<ModelKey, keyof typeof MODEL_LISTS>> = {
-  domo25: "video",
-  domo241: "video",
-  seedance25: "video",
-  seedance20fast: "video",
-  upscaleV2: "upscale",
-};
 
 /* ── 参数摘要 ─────────────────────────────────────────────────────────── */
 
@@ -179,7 +136,10 @@ interface UploadSpec {
 }
 
 type Block =
+  /** 风格行（不是模型菜单） */
   | { kind: "model"; model: ModelKey }
+  /** 模型行 + 模型菜单（CreationModelRow + CreationModelMenu） */
+  | { kind: "modelMenu"; menu: ModelMenuKey; selected: string }
   | { kind: "upload"; upload: UploadSpec }
   /** 并排的独立上传区（各自圆角，间距 8） */
   | { kind: "uploadRow"; uploads: UploadSpec[] }
@@ -225,7 +185,7 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <ReferenceToVideoLineIcon />, iconCode: "<ReferenceToVideoLineIcon />", title: "Omni Reference" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "seedance25" },
+      { kind: "modelMenu", menu: "omni", selected: "Seedance 2.5 Flash" },
       {
         kind: "upload",
         upload: {
@@ -252,8 +212,8 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <ImageToVideoLineIcon />, iconCode: "<ImageToVideoLineIcon />", title: "Image to Video" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "domo25" },
-      { kind: "upload", upload: { media: "image", height: 250, assets: true, tutorial: true, filled: [img(1)] } },
+      { kind: "modelMenu", menu: "i2v", selected: "DomoAI 2.6" },
+      { kind: "upload", upload: { media: "image", assets: true, tutorial: true, filled: [img(1)] } },
       { kind: "prompt", placeholder: DESCRIBE_VIDEO, templates: true, filledValue: ROBOT },
     ],
     params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
@@ -263,8 +223,8 @@ export const PANELS: PanelSpec[] = [
     label: "Image to Video（Seedance）",
     header: { icon: <ImageToVideoLineIcon />, iconCode: "<ImageToVideoLineIcon />", title: "Image to Video" },
     blocks: [
-      { kind: "model", model: "seedance20fast" },
-      { kind: "upload", upload: { media: "image", title: "Click / Paste / Drop Image (Max 9)", height: 250, assets: true, tutorial: true } },
+      { kind: "modelMenu", menu: "i2v", selected: "Seedance 2.0 Fast" },
+      { kind: "upload", upload: { media: "image", title: "Click / Paste / Drop Image (Max 9)", assets: true, tutorial: true } },
       { kind: "prompt", placeholder: DESCRIBE_VIDEO },
     ],
     params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
@@ -275,12 +235,12 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <CharacterToVideoLineIcon />, iconCode: "<CharacterToVideoLineIcon />", title: "Character to Video" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "seedance20fast" },
+      { kind: "modelMenu", menu: "character", selected: "Kling 4.0" },
       {
         kind: "uploadRow",
         uploads: [
-          { media: "video", title: "Click / Paste / Drop Reference Video", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [img(1)] },
-          { media: "image", title: "Click / Paste / Drop Character Image", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [img(1)] },
+          { media: "video", title: "Click / Paste / Drop Reference Video", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [{ id: "v", type: "video", poster: POSTER_2, duration: 5 }] },
+          { media: "image", title: "Click / Paste / Drop Character Image", aspectRatio: "1 / 1", assets: true, tutorial: true, filled: [{ id: "i", type: "image", url: IMG }] },
         ],
       },
       { kind: "prompt", placeholder: DESCRIBE_VIDEO, filledValue: ROBOT },
@@ -294,12 +254,12 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <FramesToVideoLineIcon />, iconCode: "<FramesToVideoLineIcon />", title: "Frames to Video" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "seedance20fast" },
+      { kind: "modelMenu", menu: "frames", selected: "Seedance 2.5 Flash" },
       {
         kind: "frames",
         uploads: [
-          { media: "image", title: "Start Frame", height: 221, assets: true, tutorial: true, filled: [img(1)] },
-          { media: "image", title: "End Frame", height: 221, assets: true, tutorial: true, filled: [img(1)] },
+          { media: "image", title: "Start Frame", assets: true, tutorial: true, filled: [{ id: "s", type: "image", url: IMG }] },
+          { media: "image", title: "End Frame", assets: true, tutorial: true, filled: [{ id: "e", type: "image", url: withBase("/visual/upload-sample-r2v-2.jpg") }] },
         ],
       },
       { kind: "prompt", placeholder: "Describe the action or smooth transition between these two frames.", filledValue: ROBOT },
@@ -312,8 +272,8 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <FramesToVideoLineIcon />, iconCode: "<FramesToVideoLineIcon />", title: "Frames to Video" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "domo241" },
-      { kind: "frames", multi: true, uploads: [{ media: "image", title: "Add Multiple Frames (Max 8)", height: 221 }] },
+      { kind: "modelMenu", menu: "frames", selected: "DomoAI 2.4.1" },
+      { kind: "frames", multi: true, uploads: [{ media: "image", title: "Add Multiple Frames (Max 8)" }] },
     ],
     params: [["auto", "Auto"], ["duration", "5s"], ["p720", "720P"]],
   },
@@ -323,7 +283,7 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <VideoToVideoLineIcon />, iconCode: "<VideoToVideoLineIcon />", title: "Video to Video" },
     blocks: [
       { kind: "model", model: "japaneseAnime" },
-      { kind: "upload", upload: { media: "video", height: 250, assets: true, tutorial: true } },
+      { kind: "upload", upload: { media: "video", assets: true, tutorial: true } },
       { kind: "prompt", placeholder: DESCRIBE_VIDEO },
     ],
     params: [["auto", "Auto"], ["duration", "3s"]],
@@ -333,7 +293,7 @@ export const PANELS: PanelSpec[] = [
     label: "Text to Video",
     header: { icon: <TextToVideoFillIcon />, iconCode: "<TextToVideoFillIcon />", title: "Text to Video" },
     blocks: [
-      { kind: "model", model: "seedance20fast" },
+      { kind: "modelMenu", menu: "t2v", selected: "Seedance 2.0 Fast" },
       { kind: "prompt", placeholder: DESCRIBE_VIDEO, required: true, tutorial: true, optimize: true },
       { kind: "item", icon: "style", title: "Style Model" },
     ],
@@ -379,14 +339,13 @@ export const PANELS: PanelSpec[] = [
     header: { icon: <UpscaleLineIcon />, iconCode: "<UpscaleLineIcon />", title: "Video Upscale" },
     hasFilled: true,
     blocks: [
-      { kind: "model", model: "upscaleV2" },
-      { kind: "upload", upload: { media: "video", height: 250, filledHeight: 272, assets: true, filled: [{ id: "v", type: "video", poster: POSTER, label: "Video1" }] } },
+      { kind: "modelMenu", menu: "videoUpscale", selected: "DomoAI Upscaler V2" },
+      { kind: "upload", upload: { media: "video", assets: true, filled: [{ id: "v", type: "video", poster: POSTER_2, duration: 5 }] } },
       { kind: "selection", label: "Duration", options: ["3s", "5s", "10s", "20s", "30s", "60s"], value: "60s" },
       { kind: "selection", label: "Resolution", options: ["1080P", "2K", "4K"], value: "1080P" },
       { kind: "tip", text: "Video Upscale V2 limited to 30fps." },
       { kind: "tip", text: "Upscaler V1 has been upgraded to V2 for better quality." },
     ],
-    filledGenerateDisabled: true,
   },
   {
     id: "text-to-image",
@@ -403,7 +362,7 @@ export const PANELS: PanelSpec[] = [
     label: "Image Editing",
     header: { icon: <ImageEditingLineIcon />, iconCode: "<ImageEditingLineIcon />", title: "Image Editing" },
     blocks: [
-      { kind: "model", model: "gptImage2" },
+      { kind: "modelMenu", menu: "imageEdit", selected: "GPT Image 2.6 Sunburst" },
       { kind: "imageEdit" },
       { kind: "prompt", required: true, placeholder: "Tell me how to edit or what to create. I can precisely modify details or generate a brand-new image based on your prompt." },
     ],
@@ -414,7 +373,8 @@ export const PANELS: PanelSpec[] = [
     label: "Image Upscale",
     header: { icon: <UpscaleLineIcon />, iconCode: "<UpscaleLineIcon />", title: "Image Upscale" },
     blocks: [
-      { kind: "upload", upload: { media: "image", height: 250, assets: true } },
+      { kind: "modelMenu", menu: "imageUpscale", selected: "DomoAI Upscaler V2" },
+      { kind: "upload", upload: { media: "image", assets: true } },
       { kind: "selection", label: "Resolution", options: ["2K", "4K", "6K"], value: "2K" },
       { kind: "tip", text: "Upscaler V1 has been upgraded to V2 for better quality." },
     ],
@@ -559,16 +519,14 @@ function MultiFrameRow({ on, onHelp }: { on: boolean; onHelp?: (e: { target: Ele
   );
 }
 
-/** 模型行 + 模型列表：选中的模型同步到行上（标题、描述、Logo、NEW） */
-function ModelSelect({ initial, list }: { initial: Model; list: ModelOption[] }) {
-  const items = list.some((x) => x.title === initial.title) ? list : [{ title: initial.title, description: initial.description, isNew: initial.isNew, thumb: initial.thumb as ReactNode }, ...list];
-  const [selected, setSelected] = useState(initial.title);
-  const current = items.find((x) => x.title === selected) ?? items[0]!;
-  // 行上的 Logo 比列表里大一号（Seedance 24 / 列表 22），与 MODELS 里同名模型保持一致
-  const rowThumb = Object.values(MODELS as Record<string, Model>).find((x) => x.title === current.title)?.thumb ?? (current.thumb === SEEDANCE ? <BytedanceIcon size={24} /> : current.thumb);
+/** 模型行 + 模型菜单：选中的模型同步到行上（Figma 1.1.2，规则见 CreationModelMenu） */
+function ModelSelect({ menu, initial }: { menu: ModelMenuKey; initial: string }) {
+  const list = MODEL_MENUS[menu];
+  const [selected, setSelected] = useState(initial);
+  const current = list.find((x) => x.name === selected) ?? list[0]!;
   return (
     <Dropdown>
-      <CreationPanelItem thumbnail={rowThumb} title={current.title} tag={current.isNew ? <NewTag /> : undefined} description={current.description} onPress={noop} />
+      <CreationModelRow {...modelProps(current)} />
       <CreationModelMenu
         aria-label="Model"
         selectionMode="single"
@@ -579,8 +537,8 @@ function ModelSelect({ initial, list }: { initial: Model; list: ModelOption[] })
           if (next != null) setSelected(String(next));
         }}
       >
-        {items.map((x) => (
-          <DropdownItem key={x.title} id={x.title} thumbnail={x.thumb} title={x.title} tag={x.isNew ? <NewTag /> : undefined} description={x.description} />
+        {list.map((x) => (
+          <ModelMenuItem key={x.name} id={x.name} {...modelProps(x)} />
         ))}
       </CreationModelMenu>
     </Dropdown>
@@ -591,7 +549,7 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
   switch (b.kind) {
     case "model": {
       const m: Model = MODELS[b.model];
-      const row = (
+      return (
         <CreationPanelItem
           key={key}
           thumbnail={m.thumb}
@@ -602,10 +560,9 @@ function renderBlock(b: Block, state: State, key: number, tutorial?: TutorialOpe
           onPress={noop}
         />
       );
-      const listKey = MODEL_LIST_OF[b.model];
-      if (!listKey) return row;
-      return <ModelSelect key={key} initial={m} list={MODEL_LISTS[listKey]} />;
     }
+    case "modelMenu":
+      return <ModelSelect key={key} menu={b.menu} initial={b.selected} />;
     case "upload":
       return <div key={key}>{renderUpload(b.upload, state, undefined, tutorial?.("upload"))}</div>;
     case "uploadRow":
@@ -1015,10 +972,12 @@ function blockCode(b: Block): string {
   switch (b.kind) {
     case "model": {
       const m: Model = MODELS[b.model];
-      const item = `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={() => {}}\n/>`;
-      if (!MODEL_LIST_OF[b.model]) return item.replace("onPress={() => {}}", "onPress={openStyles}");
-      const row = `{/* 行上显示当前选中的模型：current = models.find((m) => m.id === model) */}\n<CreationPanelItem\n  thumbnail={current.logo}\n  title={current.name}\n  tag={current.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined}\n  description={current.description}\n  onPress={() => {}}\n/>`;
-      return `{/* 点模型行：列表在行下方 4px 弹出、与行同宽、最大高度 355 */}\n<Dropdown>\n${ind(row, 2)}\n  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(k) => setModel([...k][0])}>\n    {models.map((m) => (\n      <DropdownItem key={m.id} id={m.id} thumbnail={m.logo} title={m.name} tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined} description={m.description} />\n    ))}\n  </CreationModelMenu>\n</Dropdown>`;
+      return `<CreationPanelItem\n  thumbnail={${m.thumbCode}}\n  title="${m.title}"${m.isNew ? '\n  tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>}' : ""}\n  description="${m.description}"${m.styleModel ? "\n  descriptionIcon={<StyleFillIcon />}" : ""}\n  onPress={openStyles}\n/>`;
+    }
+    case "modelMenu": {
+      const list = MODEL_MENUS[b.menu];
+      const data = `const models = [\n${list.slice(0, 3).map((m) => "  " + modelDataCode(m) + ",").join("\n")}\n  // …\n];`;
+      return `{/*\n${data}\nconst [model, setModel] = useState("${b.selected}");\nconst current = models.find((m) => m.id === model)!;\n*/}\n{/* 点模型行：菜单在行下方 4px 弹出、与行同宽，最多露出 5 个半，超出滚动 */}\n<Dropdown>\n  <CreationModelRow {...current} />\n  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(k) => setModel(String([...k][0]))}>\n    {models.map((m) => <ModelMenuItem key={m.id} {...m} />)}\n  </CreationModelMenu>\n</Dropdown>`;
     }
     case "upload":
       return uploadCode(b.upload);

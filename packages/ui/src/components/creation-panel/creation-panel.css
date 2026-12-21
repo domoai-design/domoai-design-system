@@ -319,6 +319,146 @@
     user-select: none;
   }
 
+  /*
+   * 模型选择：面板里的模型行（CreationModelRow）和菜单项（ModelMenuItem）共用一行的内容。
+   * Figma ModelMenuItem 16198:94384：Logo 方块 42（radius 8、surface/tertiary）、模型名 Body/14-500 单行省略、
+   * 名字后标签完整显示；第二行参数标签 18 高、左右 6、radius sm、Body/10-500，间距 4，放不下时右端 24 渐隐。
+   */
+  .domo-model__left {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: 12px; /* space/12 */
+  }
+  .domo-model__logo {
+    display: flex;
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-tertiary);
+  }
+  .domo-model__content {
+    display: flex;
+    min-width: 0;
+    flex: 1 1 auto;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px; /* space/4 */
+  }
+  .domo-model__title-row {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px; /* space/4 */
+  }
+  .domo-model__name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--foreground);
+    @apply typo-body-14-500;
+  }
+  .domo-model__badges {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 4px; /* space/4 */
+  }
+  .domo-model__tags {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 4px; /* space/4 */
+    overflow: hidden;
+  }
+  /* 放不下时右端 24px 渐隐（Figma FadeMask：透明度遮罩），不用省略号、不硬切 */
+  .domo-model__tags[data-overflow] {
+    mask-image: linear-gradient(to right, var(--foreground) calc(100% - 24px), transparent);
+  }
+  .domo-model__tag {
+    display: inline-flex;
+    height: 18px;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 2px; /* space/2：价格数字和积分单位 */
+    padding-inline: 6px; /* space/6 */
+    border-radius: var(--radius-sm);
+    background-color: var(--surface-muted);
+    color: var(--foreground-tertiary);
+    white-space: nowrap;
+    @apply typo-body-10-500;
+    transition: background-color var(--duration-fast) var(--ease-standard);
+  }
+  /* 只有 Relax Mode 高亮 */
+  .domo-model__tag.domo-model__tag--highlight {
+    background-color: var(--surface-secondary);
+    color: var(--foreground);
+  }
+  /* 积分图标和「/s」编成一组，间距 0 */
+  .domo-model__unit {
+    display: inline-flex;
+    align-items: center;
+    & > svg {
+      width: 10px;
+      height: 10px;
+    }
+  }
+  .domo-model__end {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    color: var(--foreground);
+    & > svg {
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  /* 菜单项：padding 12、gap 8、radius 12；悬停、键盘聚焦、选中 = default（白 10%） */
+  .menu-item.domo-model--item {
+    min-height: 0;
+    gap: 8px; /* space/8 */
+    padding: 12px; /* space/12 */
+    border-radius: var(--radius-lg);
+    color: var(--foreground);
+    transition: background-color var(--duration-fast) var(--ease-standard);
+    @media (hover: hover) {
+      &:hover:not([data-disabled="true"]),
+      &[data-hovered="true"] {
+        background-color: var(--default);
+      }
+    }
+    &[data-focused="true"],
+    &[data-selected="true"] {
+      background-color: var(--default);
+    }
+    &[data-pressed="true"] {
+      transform: none;
+    }
+    /* 不可用：模型下线或维护，整行置灰、不能选 */
+    &[data-disabled="true"],
+    &[aria-disabled="true"] {
+      opacity: var(--disabled-opacity);
+    }
+  }
+  /* 底色加深时，价格和普通参数标签同步加深一档（surface/muted → default） */
+  .menu-item.domo-model--item:is([data-hovered="true"], [data-focused="true"], [data-selected="true"]):not([data-disabled="true"]),
+  .domo-model--row:is([data-hovered], [data-pressed]) {
+    .domo-model__tag:not(.domo-model__tag--highlight) {
+      background-color: var(--default);
+    }
+  }
+  @media (hover: hover) {
+    .menu-item.domo-model--item:hover:not([data-disabled="true"]) .domo-model__tag:not(.domo-model__tag--highlight) {
+      background-color: var(--default);
+    }
+  }
+
   /* 提示词放大（CreationPanelExpandButton）：内容区只保留提示词区，盖住模型行和上传区 */
   .domo-creation-panel__content[data-prompt-expanded] {
     > :not(.domo-creation-panel__prompt):not(:has(.domo-creation-panel__prompt)) {

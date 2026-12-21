@@ -63,16 +63,17 @@ fixtures.push(
   part("creation-chatbox", "CreationChatBox", "6138:202020", 375, 56, {}),
 );
 
-// 模型选择下拉（4507:69435）：最大高度 355、超出滚动；Figma 截图带阴影区（左右 32、上 16），所在区块底色 rgb(26 26 26)
+// 模型菜单（Figma CreationPanel「Web」区块的视频模型菜单 16346:17429，同 1.0.0 的 1.1.2）：最多露出 5 个半 = 391、超出滚动。
+// Figma 截图带 shadow/200 的阴影区（左右 32、上 16、下 48）。
 fixtures.push({
-  slug: "dropdown-model",
-  title: "Dropdown / 模型选择（maxHeight 355）",
-  figmaNode: "4507:69435",
-  baseline: "dropdown-model.png",
+  slug: "creation-model-menu",
+  title: "CreationModelMenu / 图生视频（最多露出 5 个半）",
+  figmaNode: "16346:17429",
+  baseline: "creation-model-menu.png",
   width: 508,
-  height: 419,
-  background: "rgb(26 26 26)",
-  cells: [{ nodeId: "4507:69435", label: "model / DomoAI 2.5 selected", x: 32, y: 16, w: 444, h: 355, state: "default", props: { part: "dropdown-model" }, selector: ".domo-dropdown__popover" }],
+  height: 455,
+  background: "transparent",
+  cells: [{ nodeId: "16346:17429", label: "model / DomoAI 2.6 selected", x: 32, y: 16, w: 444, h: 391, state: "default", props: { part: "creation-model-menu" }, selector: ".domo-dropdown__popover" }],
 });
 
 // 多帧模式：MoreFramesUpload（2888:38026，web 128 / mobile 67×90）与 MoreFramesPrompt（2888:38113，360 宽）

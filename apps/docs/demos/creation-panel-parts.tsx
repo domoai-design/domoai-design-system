@@ -32,7 +32,7 @@ import {
   UpscaleLineIcon,
   VideoToVideoLineIcon,
 } from "@domoai/icons";
-import { BytedanceIcon, DomoAILogo } from "@domoai/icons/brand";
+import { DomoAILogo } from "@domoai/icons/brand";
 import {
   Button,
   ColorSwatchPicker,
@@ -48,10 +48,11 @@ import {
   CreationPanelGroup,
   CreationPanelItem,
   CreationModelMenu,
+  CreationModelRow,
+  ModelMenuItem,
   DropdownItem,
   DropdownMenu,
   Switch,
-  Tag,
   Upload,
   CreationFunctionItem,
   CreationFunctionMenu,
@@ -73,6 +74,7 @@ import {
   ParamsCapsule,
   type CreationParamValue,
 } from "@domoai/ui";
+import { MODEL_MENUS, modelProps } from "./creation-model-data";
 import { useState, type ReactNode } from "react";
 import { withBase } from "../lib/base-path";
 import type { Example } from "./types";
@@ -400,32 +402,15 @@ function MultiFrameDemo() {
 
 /* ── 视觉比对用的静态渲染 ──────────────────────────────────────────────── */
 
-const MODEL_ITEMS: { title: string; desc: string; seedance?: boolean; isNew?: boolean }[] = [
-  { title: "Seedance 2.0 Fast", desc: "Quicker generation with audio & cinematic shots", seedance: true, isNew: true },
-  { title: "Seedance 2.0", desc: "1080p cinematic video with audio & multi-shot support", seedance: true, isNew: true },
-  { title: "DomoAI 2.5", desc: "Audio, cinematic shots & lifelike physics", isNew: true },
-  { title: "DomoAI 2.4.1 Fast", desc: "Blazing fast. Fluid results with zero fuss" },
-  { title: "DomoAI 2.4.1 Advanced", desc: "Lifelike motion and flawless visual consistency" },
-  { title: "DomoAI 2.4 Fast", desc: "Faster speed with better results" },
-  { title: "DomoAI 2.4 Advanced", desc: "Enhanced precision and consistency" },
-];
-
-/** 模型选择下拉常开（4507:69435）：触发器 444 宽、透明 */
+/** 模型菜单常开（Figma CreationPanel「Web」区块的视频模型菜单 16346:17429 = 1.1.2）：触发器 444 宽、透明 */
 export function ModelMenuStatic() {
   return (
     <div className="w-[444px]">
       <Dropdown isOpen>
-        <CreationPanelItem title="Trigger" onPress={noop} className="opacity-0" />
-        <CreationModelMenu aria-label="Model" selectionMode="single" selectedKeys={["DomoAI 2.5"]}>
-          {MODEL_ITEMS.map((m) => (
-            <DropdownItem
-              key={m.title}
-              id={m.title}
-              thumbnail={m.seedance ? <BytedanceIcon size={22} /> : <DomoAILogo variant="icon" height={28} alt="" />}
-              title={m.title}
-              tag={m.isNew ? <Tag size="xs" variant="soft" color="accent">NEW</Tag> : undefined}
-              description={m.desc}
-            />
+        <CreationModelRow {...modelProps(MODEL_MENUS.i2v[0]!)} className="opacity-0" />
+        <CreationModelMenu aria-label="Model" selectionMode="single" selectedKeys={["DomoAI 2.6"]}>
+          {MODEL_MENUS.i2v.map((m) => (
+            <ModelMenuItem key={m.name} id={m.name} {...modelProps(m)} />
           ))}
         </CreationModelMenu>
       </Dropdown>

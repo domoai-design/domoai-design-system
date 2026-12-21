@@ -9,7 +9,7 @@ export const creationPanelMeta: ComponentMeta = {
     do: [
       "外壳用 `<CreationPanel header footer>`，宽高由父容器决定（Figma 460 × 852）；内容区超出时自动滚动。",
       "顶部放 `<CreationPanelHeader icon>`，放进 `<Dropdown>` 作为功能切换菜单的触发器。",
-      "模型、音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`；Templates 放在提示词框下方用 `appearance=\"footer\"`。",
+      "音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`（模型行用 `<CreationModelRow>`，见下方「模型选择」）；Templates 放在提示词框下方用 `appearance=\"footer\"`。",
       "上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance=\"attached\"`，并排的上传区放进 `<CreationPanelGroup.Row>`。",
       "提示词框用 `<TextArea height=\"fill\" isResizable>` 占满剩余高度，右下角手柄拖动调整高度 120–400（全能参考没有手柄，右下角是放大按钮）；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。",
       "上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Web UI A018「拖拽交互」12428:178684）：提示词占满剩余高度、最小 120；素材放不下时上传区在内部滚动（4px 滚动条在面板右侧留白里），中间 8px 的间隙变成分界线，悬停显示 2px 的线、可上下拖，也可 Tab 聚焦后 ↑ / ↓ 调整。",
@@ -18,7 +18,7 @@ export const creationPanelMeta: ComponentMeta = {
       "全能参考（Omni Reference）的提示词框用 `<MentionTextArea height=\"fill\">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。",
       "功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant=\"list\"` + `<CreationFunctionSection>` 分组。",
       "浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。",
-      "模型选择：`<Dropdown>` 里放模型行 `<CreationPanelItem onPress>` + `<CreationModelMenu>`（菜单项用 `<DropdownItem thumbnail title tag description>`）：在模型行下方 4px 弹出、与模型行同宽，最大高度 355，超出后在浮层内滚动（Figma 4507:69435）。",
+      "模型选择（Figma CreationPanel 页「1.0.0 模型选择器改版」16214:5985，组件集 ModelMenuItem 16198:94384）：`<Dropdown>` 里放模型行 `<CreationModelRow>` + `<CreationModelMenu>`，菜单项用 `<ModelMenuItem>`。一行 = Logo（DomoAI 28 / 其他品牌 24，放在 42 的方块里）+ 模型名（单行，放不下末尾省略）+ 名字后标签 `<ModelBadge kind=\"popular\" | \"new\" | \"retiring\">`（完整显示）+ 第二行参数标签：`price` 固定第一个（视频 `perSecond` 带 /s，图片按张），`tags` 依次放最长时长 → 最高清晰度 → Relax Mode（图片：最高清晰度 → 参考图数量 → Relax Mode），只有 Relax Mode 传 `highlight`；放不下时右端 24 渐隐。菜单在模型行下方 4px、与行同宽，最多露出 5 个半（391，超出滚动，底边直接切），打开时已选模型完整出现在可视区并带对勾；悬停、键盘聚焦、选中时底色加深、灰色标签同步加深；模型下线或维护时传 `isDisabled`（整行 50% 置灰、不能选）。POPULAR / NEW 挂哪些、默认模型和排序由产品文档指定，组件不自己判断。",
       "多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement=\"right\" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size=\"mobile\"`（67 × 90）。",
       "教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction` 的 `onPress`）、Multi-Frame Mode 的帮助图标都打开 `<CreationTutorialPopover>`：浮窗放在面板右侧 8px、顶部与被点的按钮对齐（把事件的 `e.target` 传给 `anchor`），没有遮罩，点别处或 Esc 关闭。外观同 Modal tutorial（标题 + 演示图 + 要点，不支持的写进 `excludedItems`）；每种功能的文案见 Figma 生成页教程物料（8478:38031）。",
       "参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type=\"selectableCard\">`（选项多时传 `columns`）；开关面板用 `size=\"sm\"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。",
@@ -58,7 +58,13 @@ export const creationPanelMeta: ComponentMeta = {
     { name: "CreationSettingsPopover.size", type: '"md" | "sm"', default: '"md"', description: "md 参数面板（padding 16、组间距 16）；sm 开关面板（padding 8、行间距 4）。需传 aria-label；静态展示 / 抽屉里用 CreationSettingsPanel" },
     { name: "CreationSettingsSection.label", type: "ReactNode", description: "参数组标题（Body/14-500 tertiary），下面放 SelectionGroup" },
     { name: "CreationSettingsToggle", type: "title, info?, isSelected, onChange …", description: "开关行：名称 + 可选说明（InfoCircleLine 悬停提示）+ Switch sm" },
-    { name: "CreationModelMenu", type: "同 DropdownMenu", description: "面板里的模型选择菜单：bottom start、offset 4、与触发行同宽、maxHeight 355（都可覆盖）" },
+    { name: "CreationModelMenu", type: "同 DropdownMenu", description: "面板里的模型菜单：bottom start、offset 4、与模型行同宽、maxHeight = CREATION_MODEL_MENU_MAX_HEIGHT（391，最多露出 5 个半）；打开时已选项完整可见" },
+    { name: "CreationModelRow / ModelMenuItem.logo / name / badges", type: "ReactNode", description: "Logo（DomoAI 28 / 其他 24）、模型名（单行省略）、名字后标签（ModelBadge，完整显示）", figmaProp: "startSlot / title / showTag" },
+    { name: "CreationModelRow / ModelMenuItem.price", type: "{ label: ReactNode; perSecond?: boolean }", description: "起价标签（第一个）：label 如「From 2.5」，后面跟积分图标；perSecond 再加 /s（视频），图片按张不加" },
+    { name: "CreationModelRow / ModelMenuItem.tags", type: "{ label: ReactNode; highlight?: boolean }[]", description: "其余参数标签，按顺序传；highlight 只给 Relax Mode。放不下时右端 24 渐隐" },
+    { name: "CreationModelRow", type: "同 Button（onPress、isDisabled…）", description: "面板里的模型行（surface/inverse 底、radius xl、右侧 RightSmallLine，菜单打开时转 90°），作 CreationModelMenu 的触发器", figmaProp: "ModelMenuItem showChevron" },
+    { name: "ModelMenuItem.id / isDisabled", type: "Key / boolean", description: "菜单项：选中显示对勾；isDisabled = 模型下线或维护（50% 置灰、不能选）", figmaProp: "state / selected" },
+    { name: "ModelBadge.kind / children", type: '"popular" | "new" | "retiring" / ReactNode', description: "POPULAR（橙 + HotFill）/ NEW（accent）/ 下架预告（black，文字必传）" },
     { name: "CreationFramesRail.children", type: "ReactNode", description: "多帧轨道（160 宽、surface 底、radius 2xl、padding 8、shadow/200），内容超出时滚动；高度由父容器决定" },
     { name: "CreationFrameImage.src / label / onRemove / onEdit", type: "string / ReactNode / () => void", description: "图片帧：左上角标签（如 Image 1）；Web 悬停显示右上角删除、右下角编辑，移动端删除在右上角外侧、编辑常显", figmaProp: "type=image" },
     { name: "CreationFrameTransition.prompt / duration", type: "string / ReactNode", description: "两帧之间的过渡卡片：没有提示词时显示 PromptLine + 时长，有提示词时显示提示词（按卡片高度省略）+ 时长；放进 Popover 作为触发器", figmaProp: "type=prompt" },
@@ -105,12 +111,18 @@ export const creationPanelMeta: ComponentMeta = {
 </CreationPanelGroup>`,
     },
     {
-      title: "模型选择（最大高度 355）",
-      code: `<Dropdown>
-  <CreationPanelItem thumbnail={<DomoAILogo variant="icon" height={28} />} title="DomoAI 2.5" description="Audio, cinematic shots & lifelike physics" onPress={() => {}} />
-  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(keys) => setModel([...keys][0])}>
-    <DropdownItem id="domoai-2.5" thumbnail={<DomoAILogo variant="icon" height={22} />} title="DomoAI 2.5" tag={<Tag size="xs" variant="soft" color="accent">NEW</Tag>} description="Audio, cinematic shots & lifelike physics" />
-    {/* … */}
+      title: "模型选择（最多露出 5 个半）",
+      code: `const models = [
+  { id: "DomoAI 2.6", logo: <DomoAILogo variant="icon" height={28} alt="" />, name: "DomoAI 2.6", badges: <ModelBadge kind="popular" />, price: { label: "From 2.5", perSecond: true }, tags: [{ label: "Up to 15s" }, { label: "768p" }, { label: "Relax Mode", highlight: true }] },
+  { id: "Seedance 2.5 Flash", logo: <BytedanceIcon size={24} />, name: "Seedance 2.5 Flash", badges: <ModelBadge kind="popular" />, price: { label: "From 5", perSecond: true }, tags: [{ label: "Up to 30s" }, { label: "720p" }] },
+  // …
+];
+const current = models.find((m) => m.id === model)!;
+
+<Dropdown>
+  <CreationModelRow {...current} />
+  <CreationModelMenu aria-label="Model" selectionMode="single" disallowEmptySelection selectedKeys={[model]} onSelectionChange={(keys) => setModel(String([...keys][0]))}>
+    {models.map((m) => <ModelMenuItem key={m.id} {...m} />)}
   </CreationModelMenu>
 </Dropdown>`,
     },

@@ -25,7 +25,6 @@ export {
   CreationFunctionItem,
   CreationFunctionMenu,
   CreationFunctionSection,
-  CreationModelMenu,
   type CreationChatBoxProps,
   type CreationFunctionItemProps,
   type CreationFunctionMenuProps,
@@ -83,4 +82,16 @@ export {
   type CreationPanelPromptProps,
   type CreationPanelSplitProps,
 } from "./creation-split.tsx";
+export {
+  CREATION_MODEL_MENU_MAX_HEIGHT,
+  CreationModelMenu,
+  CreationModelRow,
+  ModelBadge,
+  ModelMenuItem,
+  type CreationModelRowProps,
+  type ModelBadgeProps,
+  type ModelInfoProps,
+  type ModelMenuItemProps,
+  type ModelParamTag,
+} from "./creation-model.tsx";
 export { creationPanelMeta } from "./creation-panel.meta.ts";
