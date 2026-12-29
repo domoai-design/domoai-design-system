@@ -145,11 +145,27 @@
   .domo-textarea__footer.domo-textarea__footer--compact {
     height: 8px;
   }
+  /* 字数：靠右，放在放大按钮左边；超出上限变红 */
   .domo-textarea__counter {
     flex: 1 1 0;
     min-width: 0;
-    color: var(--foreground-tertiary);
-    @apply typo-code-12-400;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--foreground-muted);
+    @apply typo-body-12-400;
+    &[data-over-limit] {
+      color: var(--danger-soft-foreground);
+    }
+  }
+  /* 提示词框底部的图标按钮（@、清空、放大）：图标默认 foreground/secondary，悬停、按下变 foreground/default */
+  .button.domo-button.domo-prompt-action {
+    color: var(--foreground-secondary);
+    &:hover,
+    &[data-hovered="true"],
+    &[data-pressed="true"] {
+      color: var(--foreground);
+    }
   }
   .domo-textarea__resizer {
     display: flex;

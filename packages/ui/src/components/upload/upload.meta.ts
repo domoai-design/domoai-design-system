@@ -126,8 +126,8 @@ export const uploadMeta: ComponentMeta = {
     { name: "addLabel", type: "ReactNode", description: "多素材添加格文字，默认 r2v Add Files / image Add Images / video Add Videos / audio Add Audio" },
     { name: "onEdit", type: "(file) => void", description: "desktop 悬停时图片 / 视频的编辑按钮（传入才显示）；mobile 的编辑在 UploadPreview" },
     { name: "isDisabled", type: "boolean", default: "false", description: "禁用" },
-    { name: "height", type: "number", description: "desktop 自定义高度（px），覆盖默认 218；已上传缩略图随之占满。fit=\"contain\" 时 mobile 也生效（默认 218）" },
-    { name: "aspectRatio", type: "string", description: "desktop 按宽高比撑开（如 \"1 / 1\"），用于并排的方形上传区（各 218×218）；与 height 二选一。fit=\"contain\" 时 mobile 也生效" },
+    { name: "height", type: "number", description: "desktop 自定义高度（px），覆盖默认 218；已上传缩略图随之占满。mobile 传了会撑满父容器宽度（创作面板 351×172）；fit=\"contain\" 时 mobile 默认 218" },
+    { name: "aspectRatio", type: "string", description: "desktop 按宽高比撑开（如 \"1 / 1\"），用于并排的方形上传区（各 218×218）；与 height 二选一。mobile 传了也生效" },
     {
       name: "showAssets / onAssetsPress / assetsLabel",
       type: "—",

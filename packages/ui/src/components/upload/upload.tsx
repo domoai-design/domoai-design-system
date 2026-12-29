@@ -201,10 +201,10 @@ export interface UploadProps {
   "aria-label"?: string;
   /**
    * desktop 的高度（px），覆盖默认的 218。生成面板里按布局使用（如 Frames 的 221）。与 aspectRatio 二选一。
-   * `fit="contain"` 时 mobile 也生效（默认 218）。
+   * mobile 传了也生效，同时撑满父容器宽度（创作面板 351×172）；`fit="contain"` 时 mobile 默认 218。
    */
   height?: number;
-  /** desktop 按宽高比撑开高度（CSS aspect-ratio，如 "1 / 1"），用于并排的方形上传区（两张并排各 218×218）。与 height 二选一。`fit="contain"` 时 mobile 也生效。 */
+  /** desktop 按宽高比撑开高度（CSS aspect-ratio，如 "1 / 1"），用于并排的方形上传区（两张并排各 218×218）。与 height 二选一。mobile 传了也生效。 */
   aspectRatio?: string;
   /** 仅用于布局（宽度、外边距）。 */
   className?: string;
@@ -639,7 +639,9 @@ export function Upload({
   const multi = max > 1;
   // 网格始终 1:1；音频没有画面，fit 只影响图片 / 视频预览（上传区尺寸对所有状态生效，避免传图前后跳动）
   const contain = fit === "contain" && !multi;
-  const s = uploadStyles({ size, fit: contain ? "contain" : "cover" });
+  // mobile 默认 136×136；传了 height / aspectRatio（创作面板里 351×172、并排 1:1）时撑满父容器宽度
+  const wide = contain || (size === "mobile" && (height != null || aspectRatio != null));
+  const s = uploadStyles({ size, fit: wide ? "contain" : "cover" });
   const pickerControl = useRef<PickerControl>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const desktop = size === "desktop";
@@ -809,6 +811,8 @@ export function Upload({
         onDrop={onDrop}
         getDropOperation={() => (files.length < max ? "copy" : "cancel")}
         className={`group/upload ${s.grid()} ${className ?? ""}`}
+        // CreationPanelSplit 按这个网格的行数决定露出几行
+        data-upload-grid=""
       >
         {/* DropZone 本身不接受 onPaste；用 display: contents 的容器接住从内部按钮冒泡上来的粘贴事件 */}
         <div className="contents" onPaste={onPaste}>
@@ -876,7 +880,7 @@ export function Upload({
 
   // Figma：desktop 444×218（两张并排各 218×218，用 aspectRatio="1 / 1"）；fit="contain" 的 mobile 撑满宽度、高 218
   const customHeight = height ?? (contain && !desktop && aspectRatio == null ? CARD_HEIGHT : undefined);
-  const hasCustomSize = (desktop || contain) && (customHeight != null || aspectRatio != null);
+  const hasCustomSize = (desktop || wide) && (customHeight != null || aspectRatio != null);
   const sizeStyle = hasCustomSize ? { height: customHeight, aspectRatio } : undefined;
   const layout = desktop
     ? `${hasCustomSize ? "" : "h-[218px]"} ${state === "filled" ? (item?.type === "audio" ? "gap-2 px-10" : "p-2") : media === "r2v" && state === "default" ? "gap-2 p-2" : state === "uploading" ? "gap-1 px-8" : "gap-3 px-8"}`
@@ -901,7 +905,7 @@ export function Upload({
           <>
             {picker(ariaLabel, true)}
             <div className={s.content()}>
-              {media === "r2v" && desktop ? (
+              {media === "r2v" && (desktop || wide) ? (
                 <R2vIcons
                   onPress={(e) => pickerControl.current?.openAt(e.clientX, e.clientY)}
                   isDisabled={isDisabled}

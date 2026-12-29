@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseLineIcon, DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
-import { Button, TextArea, TextAreaAction, type TextAreaVariant } from "@domoai/ui";
+import { Button, CreationPanelExpandButton, PromptModal, TextArea, TextAreaAction, type TextAreaVariant } from "@domoai/ui";
 import { useState } from "react";
 import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
@@ -130,27 +130,35 @@ function TextAreaPlayground() {
   );
 }
 
-function PromptDemo() {
-  const [value, setValue] = useState("");
+function PromptDemo({ initial = "" }: { initial?: string }) {
+  const [value, setValue] = useState(initial);
+  const [isOpen, setOpen] = useState(false);
   return (
-    <TextArea
-      title="Prompt"
-      isRequired
-      tip="Describe subject, action and scene"
-      headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
-      footer={
-        <Button variant="outline" size="xs" isDisabled={!value} startIcon={<OptimizeLineIcon />}>
-          AI optimize
-        </Button>
-      }
-      maxLength={1000}
-      isResizable
-      placeholder={PLACEHOLDER}
-      value={value}
-      onChange={setValue}
-    />
+    <>
+      <TextArea
+        title="Prompt"
+        isRequired
+        tip="Describe subject, action and scene"
+        headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
+        footer={
+          <Button variant="outline" size="xs" isDisabled={!value} startIcon={<OptimizeLineIcon />}>
+            AI optimize
+          </Button>
+        }
+        footerEnd={value ? <CreationPanelExpandButton onPress={() => setOpen(true)} /> : undefined}
+        maxLength={1000}
+        placeholder={PLACEHOLDER}
+        value={value}
+        onChange={setValue}
+      />
+      <PromptModal isOpen={isOpen} onOpenChange={setOpen} value={value} onChange={setValue} maxLength={1000} placeholder={PLACEHOLDER} />
+    </>
   );
 }
+
+/** 重复到指定字数的示例提示词 */
+const SENTENCE = "A robot dancing in neon lights. ";
+const promptOf = (length: number) => SENTENCE.repeat(Math.ceil(length / SENTENCE.length)).slice(0, length);
 
 function SpeechDemo() {
   const [items, setItems] = useState(["A", "B"]);
@@ -190,22 +198,36 @@ export const textareaDocs: ComponentDocs = {
     {
       id: "prompt",
       title: "提示词（default）",
-      description: "标题 + 必填星号 + 帮助图标；头部右侧 Tutorial；底部 AI optimize、字数统计与拖动缩放手柄。聚焦时显示 1.5px 描边。",
+      description: "标题 + 必填星号 + 帮助图标；头部右侧 Tutorial；底部 AI optimize，写了内容后右下角出现放大按钮（打开提示词弹窗）。聚焦时显示 1.5px 描边。",
       code: `<TextArea
   title="Prompt"
   isRequired
   tip="Describe subject, action and scene"
   headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
   footer={<Button variant="outline" size="xs" isDisabled={!value} startIcon={<OptimizeLineIcon />}>AI optimize</Button>}
+  footerEnd={value ? <CreationPanelExpandButton onPress={() => setPromptOpen(true)} /> : null}
   maxLength={1000}
-  isResizable
   placeholder="Describe your video…"
   value={value}
   onChange={setValue}
-/>`,
+/>
+<PromptModal isOpen={isPromptOpen} onOpenChange={setPromptOpen} value={value} onChange={setValue} maxLength={1000} />`,
       render: () => (
         <div className="w-full max-w-md">
           <PromptDemo />
+        </div>
+      ),
+    },
+    {
+      id: "limit",
+      title: "字数上限（maxLength）",
+      description: "写到上限的 90% 才显示字数；超出后字数变红、不截断文字，由页面把 Generate 设为不可点。超了多少一眼能看到，用户自己决定删哪一段。",
+      code: `<TextArea title="Prompt" maxLength={1000} value={prompt} onChange={setPrompt} />
+<GenerateButton isDisabled={!prompt || prompt.length > 1000} />`,
+      render: () => (
+        <div className="flex w-full max-w-md flex-col gap-4">
+          <PromptDemo initial={promptOf(920)} />
+          <PromptDemo initial={promptOf(1050)} />
         </div>
       ),
     },

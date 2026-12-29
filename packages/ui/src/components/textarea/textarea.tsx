@@ -49,14 +49,17 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
   isFilled?: boolean;
   /** 底部左侧插槽（Figma `footerSlot`），如「AI optimize」按钮。只在 default 变体渲染。 */
   footer?: ReactNode;
-  /** 底部右侧插槽（字数统计之后），如生成面板提示词框的「收起」按钮。只在 default 变体渲染。 */
+  /** 底部右侧插槽（字数之后），如生成面板提示词框的放大按钮 <CreationPanelExpandButton>。只在 default 变体渲染。 */
   footerEnd?: ReactNode;
-  /** 最大字数。传入后底部显示字数统计「当前/最大」（Code/12-400）。 */
+  /**
+   * 字数上限（Figma「字数上限」注释）：写到上限的 90% 才在底部右侧显示「当前/上限」，不到时只保留底栏高度。
+   * 超出后仍可继续输入和粘贴、不截断，字数变红；提交按钮由使用方按 `value.length > maxLength` 禁用。
+   */
   maxLength?: number;
-  /** 自定义字数统计文案，默认 `${length}/${maxLength}`。 */
+  /** 自定义字数文案，默认「13,640/15,000」（千位用逗号）。 */
   counterFormatter?: (length: number, maxLength: number) => ReactNode;
   /**
-   * 显示右下角缩放手柄（ResizerLine），拖动调整高度 120–400（初始高度更高时以初始值为上限）。只在 default 变体生效。
+   * 显示右下角缩放手柄（ResizerLine），用于表单里的多行输入（创作面板的提示词框用放大按钮，不用手柄），拖动调整高度 120–400（初始高度更高时以初始值为上限）。只在 default 变体生效。
    * 配合 height="fill" 时先占满剩余高度，拖动后改为拖到的高度（上限取 400 和拖动前高度中较大的）。
    */
   isResizable?: boolean;
@@ -70,6 +73,20 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
   className?: string;
 }
 
+/** 写到上限的多少才显示字数 */
+const COUNTER_THRESHOLD = 0.9;
+const formatCount = (n: number) => n.toLocaleString("en-US");
+
+/** 底栏右侧的字数（TextArea、MentionTextArea 共用）：不到 90% 只占位，超出变红。 */
+export function TextAreaCounter({ length, maxLength, formatter }: { length: number; maxLength?: number; formatter?: (length: number, maxLength: number) => ReactNode }) {
+  const isShown = maxLength != null && length >= maxLength * COUNTER_THRESHOLD;
+  return (
+    <span className="domo-textarea__counter" data-over-limit={(maxLength != null && length > maxLength) || undefined}>
+      {isShown ? (formatter ? formatter(length, maxLength) : `${formatCount(length)}/${formatCount(maxLength)}`) : null}
+    </span>
+  );
+}
+
 /**
  * DomoAI TextArea（多行输入框，如生成提示词）。
  * 底部栏（Figma `showFooter`）在 default 变体且传了 footer / maxLength / isResizable 任一项时显示。
@@ -79,7 +96,7 @@ export interface TextAreaProps extends Omit<TextFieldProps, "children" | "classN
  *   title="Prompt" isRequired tip="Describe what you want to see"
  *   headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
  *   footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>}
- *   maxLength={1000} isResizable placeholder="Describe your video…"
+ *   maxLength={1000} placeholder="Describe your video…"
  * />
  */
 export function TextArea({
@@ -146,7 +163,6 @@ export function TextArea({
     <TextField
       {...rest}
       isRequired={isRequired}
-      maxLength={maxLength}
       onChange={(v) => {
         setInnerLength(v.length);
         onChange?.(v);
@@ -178,13 +194,11 @@ export function TextArea({
         <HeroTextArea ref={textareaRef} className="domo-textarea__input" placeholder={placeholder} />
         {hasFooter ? (
           <div
-            className={`domo-textarea__footer${footer == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
+            className={`domo-textarea__footer${footer == null && footerEnd == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
             onMouseDown={focusOnBlank}
           >
             {footer}
-            <span className="domo-textarea__counter">
-              {maxLength != null ? (counterFormatter ? counterFormatter(length, maxLength) : `${length}/${maxLength}`) : null}
-            </span>
+            <TextAreaCounter length={length} maxLength={maxLength} formatter={counterFormatter} />
             {footerEnd}
             {isResizable ? (
               <div

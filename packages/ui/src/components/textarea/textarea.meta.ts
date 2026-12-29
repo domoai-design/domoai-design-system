@@ -21,10 +21,10 @@ export const textAreaMeta: ComponentMeta = {
     { name: "headerStart", type: "ReactNode", description: "替换标题区（speech 的说话人选择）" },
     { name: "headerEnd", type: "ReactNode", description: "头部右侧操作（Tutorial / 关闭）", figmaProp: "showTutorial" },
     { name: "footer", type: "ReactNode", description: "底部左侧插槽（AI optimize 等），仅 default", figmaProp: "footerSlot / showFooter" },
-    { name: "footerEnd", type: "ReactNode", description: "底部右侧插槽（字数统计之后，如生成面板的收起按钮），仅 default" },
-    { name: "maxLength", type: "number", description: "最大字数；传入后显示「当前/最大」统计" },
-    { name: "counterFormatter", type: "(length, maxLength) => ReactNode", description: "自定义字数统计文案" },
-    { name: "isResizable", type: "boolean", description: "右下角缩放手柄，拖动调整高度（120–400；初始 height 更高时以初始值为上限）" },
+    { name: "footerEnd", type: "ReactNode", description: "底部右侧插槽（字数之后，如生成面板的放大按钮 CreationPanelExpandButton），仅 default" },
+    { name: "maxLength", type: "number", description: "字数上限：写到 90% 才在底部右侧显示「13,640/15,000」；超出不截断、数字变红，提交按钮由使用方禁用" },
+    { name: "counterFormatter", type: "(length, maxLength) => ReactNode", description: "自定义字数文案" },
+    { name: "isResizable", type: "boolean", description: "右下角缩放手柄，用于表单里的多行输入（创作面板的提示词框用放大按钮），拖动调整高度（120–400；初始 height 更高时以初始值为上限）" },
     { name: "height", type: 'number | "fill"', default: "160", description: "初始高度（px）；\"fill\" 占满父容器（纵向 flex）剩余高度，如 CreationPanel 里的提示词框" },
     { name: "placeholder", type: "string", description: "占位文字" },
     { name: "isInvalid / errorMessage", type: "boolean / ReactNode", description: "错误态（Figma 未设计，沿用 Input：红色描边 + 提示）" },
@@ -34,7 +34,7 @@ export const textAreaMeta: ComponentMeta = {
   examples: [
     {
       title: "提示词",
-      code: '<TextArea title="Prompt" isRequired tip="Describe your video" headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>} footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>} maxLength={1000} isResizable placeholder="Describe your video…" />',
+      code: '<TextArea title="Prompt" isRequired tip="Describe your video" headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>} footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>} maxLength={1000} placeholder="Describe your video…" />',
     },
     {
       title: "配音段落",

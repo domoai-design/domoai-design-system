@@ -1,76 +1,126 @@
 "use client";
 
-import { FillScreenLineIcon, SmallScreenLineIcon } from "@domoai/icons";
-import { useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
+import { motionSpring } from "@domoai/tokens";
+import { FillScreenLineIcon, ResetLineIcon } from "@domoai/icons";
+import { animate, useReducedMotion } from "motion/react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type PointerEvent,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { cn } from "../../lib/cn.ts";
-import { Button } from "../button/button.tsx";
-import { CreationPanelContext } from "./creation-panel.tsx";
+import { useMediaQuery } from "../../lib/use-media-query.ts";
+import { Button, type ButtonProps } from "../button/button.tsx";
+import { Tooltip } from "../tooltip/tooltip.tsx";
 
 /**
- * 上传区 + 提示词（Web UI A018「拖拽交互」#12428:178684）：
- * - 提示词占满剩余高度，最小 120（TextArea 最小高度）；上传区按内容撑高，放不下时在内部滚动（滚动条在面板右侧留白里）。
- * - 上传区出现滚动后，两者之间 8px 的间隙可以上下拖：悬停 / 拖动时显示 2px 的线（foreground/muted）和上下移动光标；
- *   往下拖露出更多素材、提示词变矮（不小于 120），往上拖提示词变高（上传区不小于 120 或内容高度）。
- * - 键盘：Tab 聚焦分界线后 ↑ / ↓ 每次 16px，Home / End 到最小 / 最大。
+ * 上传区 + 提示词（Figma CreationPanel 页「提示词区」「手机端把手」注释，示例稿 2.0.0 区块 16617:1497）：
+ * - 上传区最多露出 3 行，超出的在内部滚动；底边直接切、不加渐隐，还有素材没露出来时右侧滚动条一直显示。
+ * - 面板太矮放不下时，提示词至少留 120。
+ * - 上传区有内容、且超过 1 行时才能拖：最少 1 行、最多 3 行。为空或只有 1 行时不能拖，也不显示分界线和把手。
+ * - 电脑端拖两块之间的间隙，悬停显示 2px 的线；手机端和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
  */
 
 /** 两块之间的间隙 = 内容区 gap space/8 */
 const GAP = 8;
 const KEY_STEP = 16;
+/** 移动超过这么多才算拖动，否则算点击 */
+const DRAG_THRESHOLD = 4;
+const SNAP = motionSpring("snappy");
+
+/** 主要靠手指操作的设备（手机、触屏平板） */
+const COARSE = "(pointer: coarse)";
+
+/** 素材网格每一行的底边（相对上传区顶部）；没有网格（空状态、单个素材）时返回空数组。 */
+function measureRows(inner: HTMLElement): number[] {
+  const grid = inner.querySelector<HTMLElement>("[data-upload-grid]");
+  if (!grid) return [];
+  const style = getComputedStyle(grid);
+  const rowGap = Number.parseFloat(style.rowGap) || 0;
+  const heights = style.gridTemplateRows.split(" ").map(Number.parseFloat).filter((n) => n > 0);
+  let y = grid.getBoundingClientRect().top - inner.getBoundingClientRect().top;
+  return heights.map((h, i) => {
+    y += h + (i > 0 ? rowGap : 0);
+    return Math.round(y);
+  });
+}
+
+interface Metrics {
+  /** 每行底边 */
+  rows: number[];
+  /** 容器放得下的上限：容器高 − 间隙 − 提示词最小高度 */
+  available: number;
+}
 
 export interface CreationPanelSplitProps {
-  /** 上方区域（上传区）。内容超出时在内部滚动。 */
+  /** 上方区域（上传区）。素材网格超过 `maxRows` 行时在内部滚动。 */
   top: ReactNode;
-  /** 下方区域（提示词，<TextArea height="fill"> 或 MentionTextArea）。放大提示词时只显示这一块。 */
+  /** 下方区域（提示词，<TextArea height="fill"> 或 <MentionTextArea height="fill">）。 */
   bottom: ReactNode;
-  /** 下方最小高度，默认 120（TextArea 最小高度）。 */
+  /** 上传区最多露出几行，默认 3。 */
+  maxRows?: number;
+  /** 提示词最小高度，默认 120。 */
   minBottomHeight?: number;
-  /** 上方最小高度（内容更矮时取内容高度），默认 120。 */
-  minTopHeight?: number;
-  /** 分界线的读屏名称，默认 "Resize upload area"。 */
+  /**
+   * 拖动方式：line 电脑端的分界线；grip 手机端和触屏平板的把手（提示词卡片顶部）；
+   * auto（默认）按设备自动选，主要靠手指操作的设备用 grip。
+   */
+  resizeHandle?: "auto" | "line" | "grip";
+  /** 分界线 / 把手的读屏名称，默认 "Resize upload area"。 */
   handleLabel?: string;
   className?: string;
 }
 
 /**
- * 面板里的上传区 + 提示词组合，替代直接并排放 Upload 和 TextArea：素材多时上传区内部滚动、提示词不被挤压，分界线可拖。
+ * 面板里的上传区 + 提示词组合，替代直接并排放 Upload 和 TextArea：素材多时上传区内部滚动、提示词不被挤压，两者高度可拖。
  *
  * @example
  * <CreationPanel …>
- *   <CreationPanelItem … />
+ *   <CreationModelRow … />
  *   <CreationPanelSplit
  *     top={<Upload media="r2v" files={files} onFilesChange={setFiles} />}
- *     bottom={<TextArea title="Prompt" height="fill" />}
+ *     bottom={<MentionTextArea title="Prompt" height="fill" footerEnd={prompt ? <CreationPanelExpandButton onPress={openPromptModal} /> : null} />}
  *   />
  * </CreationPanel>
  */
-export function CreationPanelSplit({ top, bottom, minBottomHeight = 120, minTopHeight = 120, handleLabel = "Resize upload area", className }: CreationPanelSplitProps) {
+export function CreationPanelSplit({
+  top,
+  bottom,
+  maxRows = 3,
+  minBottomHeight = 120,
+  resizeHandle = "auto",
+  handleLabel = "Resize upload area",
+  className,
+}: CreationPanelSplitProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const topRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
-  /** 拖动后的上方高度；null = 按内容（放不下时被提示词最小高度压缩） */
+  const coarse = useMediaQuery(COARSE);
+  const isGrip = resizeHandle === "grip" || (resizeHandle === "auto" && coarse);
+  const reduceMotion = useReducedMotion() ?? false;
+
+  const [{ rows, available }, setMetrics] = useState<Metrics>({ rows: [], available: Number.POSITIVE_INFINITY });
+  /** 拖动后的上方高度；null = 没拖过，露出最多能露出的行数 */
   const [topHeight, setTopHeight] = useState<number | null>(null);
-  const [overflowing, setOverflowing] = useState(false);
   const [dragging, setDragging] = useState(false);
-  const drag = useRef<{ y: number; h: number } | null>(null);
+  const drag = useRef<{ id: number; y: number; h: number; onGrip: boolean; moved: boolean } | null>(null);
+  /** 松手 / 点把手后从哪个高度弹到新高度 */
+  const snapFrom = useRef<number | null>(null);
+  const snapAnimation = useRef<{ stop: () => void } | null>(null);
 
-  /** 上方可取的高度范围：最小 min(内容, minTop)，最大 min(内容, 容器 − 间隙 − 提示词最小高度) */
-  const bounds = useCallback(() => {
-    const natural = innerRef.current?.offsetHeight ?? 0;
-    const container = containerRef.current?.clientHeight ?? 0;
-    const max = Math.max(0, Math.min(natural, container - GAP - minBottomHeight));
-    const min = Math.min(max, natural, minTopHeight);
-    return { min, max, natural };
-  }, [minBottomHeight, minTopHeight]);
-
-  // 内容或容器尺寸变化：判断是否溢出；拖动过的高度夹回范围（素材删光后自动回到按内容）
   useLayoutEffect(() => {
     const update = () => {
-      const el = topRef.current;
-      if (!el) return;
-      const { min, max, natural } = bounds();
-      setOverflowing(natural > el.clientHeight + 1);
-      setTopHeight((h) => (h == null ? h : natural <= max && h >= natural ? null : Math.min(max, Math.max(min, h))));
+      const container = containerRef.current;
+      const inner = innerRef.current;
+      if (!container || !inner) return;
+      const next: Metrics = { rows: measureRows(inner), available: Math.max(0, container.clientHeight - GAP - minBottomHeight) };
+      setMetrics((m) => (m.available === next.available && m.rows.length === next.rows.length && m.rows.every((r, i) => r === next.rows[i]) ? m : next));
     };
     update();
     if (typeof ResizeObserver === "undefined") return;
@@ -78,121 +128,247 @@ export function CreationPanelSplit({ top, bottom, minBottomHeight = 120, minTopH
     if (containerRef.current) ro.observe(containerRef.current);
     if (innerRef.current) ro.observe(innerRef.current);
     return () => ro.disconnect();
-  }, [bounds]);
+  }, [minBottomHeight]);
 
-  const resizable = overflowing || topHeight != null;
+  /* 高度范围：最少 1 行，最多 maxRows 行，且不超过容器放得下的上限 */
+  const limit = rows[Math.min(maxRows, rows.length) - 1] ?? 0;
+  const max = Math.min(limit, available);
+  const min = Math.min(max, rows[0] ?? 0);
+  const resizable = rows.length > 1 && max > min;
+  /** 能停的整行（把手松手、键盘用） */
+  const stops = rows.slice(0, maxRows).filter((r) => r <= max);
+  const restHeight = isGrip ? (stops.at(-1) ?? max) : max;
+  const height = rows.length === 0 ? undefined : topHeight == null ? restHeight : Math.min(max, Math.max(min, topHeight));
 
-  const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
-    if (!resizable || e.button !== 0) return;
-    e.preventDefault();
+  // 清空素材或只剩 1 行：下次重新按默认高度显示
+  const isSingle = rows.length <= 1;
+  useEffect(() => {
+    if (isSingle) setTopHeight(null);
+  }, [isSingle]);
+
+  /** 停到某个高度；等于默认高度时回到「没拖过」，之后加素材会自动多露出几行 */
+  const settle = (next: number) => {
+    snapFrom.current = topRef.current?.clientHeight ?? null;
+    setTopHeight(next >= restHeight ? null : next);
+  };
+  useLayoutEffect(() => {
+    const from = snapFrom.current;
+    snapFrom.current = null;
+    if (from == null || height == null || from === height || reduceMotion || !isGrip || !topRef.current) return;
+    snapAnimation.current?.stop();
+    snapAnimation.current = animate(topRef.current, { height: [from, height] }, SNAP);
+  });
+  useEffect(() => () => snapAnimation.current?.stop(), []);
+
+  const nearestStop = (h: number) => stops.reduce((best, s) => (Math.abs(s - h) < Math.abs(best - h) ? s : best), stops[0] ?? h);
+
+  const startDrag = (e: PointerEvent<HTMLElement>, onGrip: boolean) => {
+    snapAnimation.current?.stop();
+    // 按下就捕获：甩得快时，第一次移动的指针可能已经离开 8px 的间隙
     e.currentTarget.setPointerCapture(e.pointerId);
-    drag.current = { y: e.clientY, h: topRef.current?.clientHeight ?? 0 };
-    setDragging(true);
+    drag.current = { id: e.pointerId, y: e.clientY, h: topRef.current?.clientHeight ?? 0, onGrip, moved: false };
   };
-  const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
-    if (!drag.current) return;
-    const { min, max } = bounds();
-    setTopHeight(Math.round(Math.min(max, Math.max(min, drag.current.h + e.clientY - drag.current.y))));
+  const onPointerMove = (e: PointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
+    const dy = e.clientY - d.y;
+    if (!d.moved) {
+      if (isGrip && Math.abs(dy) < DRAG_THRESHOLD) return;
+      d.moved = true;
+      setDragging(true);
+    }
+    setTopHeight(Math.round(Math.min(max, Math.max(min, d.h + dy))));
   };
-  const onPointerEnd = () => {
+  const onPointerUp = (e: PointerEvent<HTMLElement>) => {
+    const d = drag.current;
+    if (!d || d.id !== e.pointerId) return;
     drag.current = null;
     setDragging(false);
-  };
-  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (!resizable) return;
-    const { min, max } = bounds();
     const current = topRef.current?.clientHeight ?? 0;
-    const next =
-      e.key === "ArrowUp" ? current - KEY_STEP : e.key === "ArrowDown" ? current + KEY_STEP : e.key === "Home" ? min : e.key === "End" ? max : null;
+    if (!d.moved) {
+      // 点一下把手：不在最多行时露出最多行，已经最多时收到 1 行
+      if (isGrip && d.onGrip) toggle();
+      return;
+    }
+    if (isGrip) settle(nearestStop(current));
+    else if (current >= max) setTopHeight(null);
+  };
+  const toggle = () => settle((topRef.current?.clientHeight ?? 0) < restHeight - 1 ? restHeight : min);
+
+  const lineHandlers = resizable
+    ? {
+        onPointerDown: (e: PointerEvent<HTMLElement>) => {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          startDrag(e, false);
+        },
+        onPointerMove,
+        onPointerUp,
+        onPointerCancel: onPointerUp,
+      }
+    : undefined;
+  /** 把手和提示词标题这一条都能拖；标题里的按钮（Tutorial 等）照常点 */
+  const gripHandlers =
+    isGrip && resizable
+      ? {
+          onPointerDown: (e: PointerEvent<HTMLElement>) => {
+            if (e.button !== 0) return;
+            const target = e.target as Element;
+            const onGrip = target.closest(".domo-creation-split__grip") != null;
+            if (!onGrip && (!target.closest(".domo-textarea__header") || target.closest("button, a, input"))) return;
+            startDrag(e, onGrip);
+          },
+          onPointerMove,
+          onPointerUp,
+          onPointerCancel: onPointerUp,
+        }
+      : undefined;
+
+  const onKeyDown = (e: KeyboardEvent<HTMLElement>) => {
+    const current = topRef.current?.clientHeight ?? 0;
+    if (isGrip && (e.key === "Enter" || e.key === " ")) {
+      e.preventDefault();
+      toggle();
+      return;
+    }
+    const step = (dir: 1 | -1) => (isGrip ? ((dir > 0 ? stops.find((s) => s > current + 1) : stops.findLast((s) => s < current - 1)) ?? current) : current + dir * KEY_STEP);
+    const next = e.key === "ArrowUp" ? step(-1) : e.key === "ArrowDown" ? step(1) : e.key === "Home" ? min : e.key === "End" ? max : null;
     if (next == null) return;
     e.preventDefault();
-    setTopHeight(Math.min(max, Math.max(min, next)));
+    settle(Math.min(max, Math.max(min, next)));
   };
+  const separator = resizable
+    ? ({
+        role: "separator",
+        "aria-orientation": "horizontal",
+        "aria-label": handleLabel,
+        "aria-valuemin": Math.round(min),
+        "aria-valuemax": Math.round(max),
+        "aria-valuenow": Math.round(height ?? 0),
+        tabIndex: 0,
+        onKeyDown,
+      } as const)
+    : undefined;
 
-  const { min, max } = resizable ? bounds() : { min: 0, max: 0 };
   return (
-    <div ref={containerRef} className={cn("domo-creation-split flex min-h-0 w-full flex-1 flex-col", className)}>
-      <div
-        ref={topRef}
-        className={cn("domo-creation-split__top min-h-0", topHeight == null && "shrink")}
-        style={topHeight == null ? undefined : { height: topHeight, flex: "none" }}
-      >
+    <div
+      ref={containerRef}
+      className={cn("domo-creation-split relative flex min-h-0 w-full flex-1 flex-col", className)}
+      data-handle={isGrip ? "grip" : "line"}
+      data-resizable={resizable || undefined}
+      data-dragging={dragging || undefined}
+    >
+      <div ref={topRef} className={cn("domo-creation-split__top min-h-0", height == null ? "shrink" : "flex-none")} style={{ height }}>
         <div ref={innerRef}>{top}</div>
       </div>
-      {/* 间隙即分界线：只有上传区出现滚动（或拖动过）时可拖 */}
-      <div
-        className="domo-creation-split__handle"
-        data-resizable={resizable || undefined}
-        data-dragging={dragging || undefined}
-        role={resizable ? "separator" : undefined}
-        aria-orientation={resizable ? "horizontal" : undefined}
-        aria-label={resizable ? handleLabel : undefined}
-        aria-valuemin={resizable ? Math.round(min) : undefined}
-        aria-valuemax={resizable ? Math.round(max) : undefined}
-        aria-valuenow={resizable ? Math.round(topRef.current?.clientHeight ?? 0) : undefined}
-        tabIndex={resizable ? 0 : undefined}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerEnd}
-        onPointerCancel={onPointerEnd}
-        onKeyDown={onKeyDown}
-      />
-      <CreationPanelPrompt className="domo-creation-split__bottom" style={{ minHeight: minBottomHeight }}>
+      <SplitScrollbar scrollerRef={topRef} contentRef={innerRef} />
+      <div className="domo-creation-split__gap" {...(isGrip ? undefined : { ...separator, ...lineHandlers })} />
+      <div className="domo-creation-split__bottom relative flex min-h-0 w-full flex-1 flex-col" style={{ minHeight: minBottomHeight }} {...gripHandlers}>
+        {isGrip && resizable ? <div className="domo-creation-split__grip" {...separator} /> : null}
         {bottom}
-      </CreationPanelPrompt>
+      </div>
     </div>
   );
 }
 
-export interface CreationPanelPromptProps {
-  /** 提示词输入框（<TextArea height="fill">）。 */
-  children: ReactNode;
-  className?: string;
-  style?: CSSProperties;
-}
-
 /**
- * 标记面板里的提示词区：占满剩余高度；提示词放大（<CreationPanelExpandButton>）时内容区只保留这一块。
- * 用 <CreationPanelSplit> 时它的下方已经是提示词区，不用再包。
+ * 上传区的滚动条：4px 宽、全圆角、default/default，在面板右侧 8px 留白里（距内容和面板边各 2px）。
+ * 自己画：iPhone 的 Safari 和 macOS 的 Firefox 不会一直显示系统滚动条。内容都露出来时不显示。
  */
-export function CreationPanelPrompt({ children, className, style }: CreationPanelPromptProps) {
+function SplitScrollbar({ scrollerRef, contentRef }: { scrollerRef: RefObject<HTMLDivElement | null>; contentRef: RefObject<HTMLDivElement | null> }) {
+  const thumbRef = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ y: number; top: number } | null>(null);
+
+  const update = useCallback(() => {
+    const el = scrollerRef.current;
+    const thumb = thumbRef.current;
+    if (!el || !thumb) return;
+    const { clientHeight, scrollHeight } = el;
+    const overflows = scrollHeight > clientHeight + 1;
+    thumb.hidden = !overflows;
+    if (!overflows) return;
+    const size = (clientHeight / scrollHeight) * clientHeight;
+    const scrollTop = Math.min(scrollHeight - clientHeight, Math.max(0, el.scrollTop)); // iOS 回弹时会超出范围
+    thumb.style.height = `${size}px`;
+    thumb.style.transform = `translateY(${(scrollTop / scrollHeight) * clientHeight}px)`;
+  }, [scrollerRef]);
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    if (contentRef.current) ro?.observe(contentRef.current);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro?.disconnect();
+    };
+  }, [scrollerRef, contentRef, update]);
+
   return (
-    <div className={cn("domo-creation-panel__prompt flex min-h-0 w-full flex-1 flex-col", className)} style={style}>
-      {children}
-    </div>
+    <div
+      ref={thumbRef}
+      hidden
+      aria-hidden
+      className="domo-creation-split__scrollbar"
+      onPointerDown={(e) => {
+        if (e.button !== 0 || !scrollerRef.current) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { y: e.clientY, top: scrollerRef.current.scrollTop };
+      }}
+      onPointerMove={(e) => {
+        const el = scrollerRef.current;
+        if (drag.current && el) el.scrollTop = drag.current.top + ((e.clientY - drag.current.y) / el.clientHeight) * el.scrollHeight;
+      }}
+      onPointerUp={() => {
+        drag.current = null;
+      }}
+      onPointerCancel={() => {
+        drag.current = null;
+      }}
+    />
   );
 }
 
-export interface CreationPanelExpandButtonProps {
-  /** 读屏名称：[放大时, 还原时]，默认 ["Expand prompt", "Collapse prompt"]。 */
-  labels?: [expand: string, collapse: string];
-  className?: string;
+/* ── 提示词框底部按钮 ─────────────────────────────────────────────────── */
+
+export interface CreationPanelExpandButtonProps extends Omit<ButtonProps, "variant" | "size" | "isIconOnly" | "children"> {
+  /** 读屏名称，默认 "Expand prompt"。 */
+  "aria-label"?: string;
 }
 
 /**
- * 提示词右下角的放大 / 还原按钮（Figma CreationPanel omni-reference 提示词右下角，ghost xs 纯图标）：
- * 点一下提示词放大占满内容区（盖住模型行和上传区），图标换成 SmallScreenLine；再点还原。
- * 只在有内容（素材或文字）时显示——由使用方按内容决定是否渲染；清空时记得收起（CreationPanel `isPromptExpanded`）。
- * 必须放在 <CreationPanel> 里。
+ * 提示词框右下角的放大按钮（Figma ExpandButton，ghost xs 纯图标 FillScreenLine）：点击打开 <PromptModal>。
+ * 放在 TextArea / MentionTextArea 的 `footerEnd` 里，提示词有内容后才渲染。
  */
-export function CreationPanelExpandButton({ labels = ["Expand prompt", "Collapse prompt"], className }: CreationPanelExpandButtonProps) {
-  const panel = useContext(CreationPanelContext);
-  const expanded = Boolean(panel?.promptExpanded);
-  // 卸载（内容被清空、按钮隐藏）时收起，避免停在放大状态却没有还原按钮
-  const setRef = useRef(panel?.setPromptExpanded);
-  setRef.current = panel?.setPromptExpanded;
-  useEffect(() => () => setRef.current?.(false), []);
+export function CreationPanelExpandButton({ "aria-label": ariaLabel = "Expand prompt", className, ...rest }: CreationPanelExpandButtonProps) {
   return (
-    <Button
-      variant="ghost"
-      size="xs"
-      isIconOnly
-      aria-label={expanded ? labels[1] : labels[0]}
-      aria-pressed={expanded}
-      onPress={() => panel?.setPromptExpanded?.(!expanded)}
-      className={className}
-    >
-      {expanded ? <SmallScreenLineIcon /> : <FillScreenLineIcon />}
+    <Button {...rest} variant="ghost" size="xs" isIconOnly aria-label={ariaLabel} aria-haspopup="dialog" className={cn("domo-prompt-action", className)}>
+      <FillScreenLineIcon />
     </Button>
+  );
+}
+
+export interface CreationPanelClearButtonProps extends Omit<ButtonProps, "variant" | "size" | "isIconOnly" | "children"> {
+  /** 尺寸：面板提示词框里 xs 28（默认），提示词弹窗里电脑端 sm 32、手机端 md 36。 */
+  size?: "xs" | "sm" | "md";
+  /** 悬停提示和读屏名称，默认 "Clear all inputs"。 */
+  label?: string;
+}
+
+/**
+ * 清空按钮（↻，secondary 纯图标 ResetLine）：清掉面板里已输入的图片、视频、音频和文字，悬停提示 Clear all inputs。
+ * 放在提示词框的 `footer` 里，面板有内容后才渲染。
+ */
+export function CreationPanelClearButton({ size = "xs", label = "Clear all inputs", className, ...rest }: CreationPanelClearButtonProps) {
+  return (
+    <Tooltip content={label}>
+      <Button {...rest} variant="secondary" size={size} isIconOnly aria-label={label} className={cn("domo-prompt-action", className)}>
+        <ResetLineIcon />
+      </Button>
+    </Tooltip>
   );
 }

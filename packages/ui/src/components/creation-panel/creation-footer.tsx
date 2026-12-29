@@ -1,7 +1,7 @@
 "use client";
 
 import { AdjustLineIcon, MoreHorizontalLineIcon, VolumeLineIcon } from "@domoai/icons";
-import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   Button as AriaButton,
   TabList as AriaTabList,
@@ -13,7 +13,7 @@ import {
 import { cn } from "../../lib/cn.ts";
 import { Drawer } from "../drawer/drawer.tsx";
 import { Tab } from "../tabs/tabs.tsx";
-import { CreationPanelContext } from "./creation-panel.tsx";
+import { CreationPanelContext, CreationPanelFooterContext } from "./creation-panel.tsx";
 
 /**
  * 底部操作区 — Figma：CreationPanel 页 › CreationFooter（ParamsCapsule 16054:8705、CreationFooterMobile 16054:8747、
@@ -149,6 +149,7 @@ const DEFAULT_ORDER = ["ratio", "resolution", "duration"] as const;
 /**
  * 手机端创作面板底部操作区（Figma CreationFooterMobile）：左参数胶囊按内容宽度，右 Generate 占剩余宽度；
  * 宽度不够时按 collapseOrder 一次收起一个参数，音频最后，全部收起显示「⋯」。
+ * 手机端面板直接放进 <CreationPanel footer>（不传 header），上描边、内边距用面板底栏的。
  *
  * @example
  * <CreationFooterMobile
@@ -193,8 +194,10 @@ export function CreationFooterMobile({ params = [], audio, collapseOrder = DEFAU
   });
 
   const hasParams = params.length > 0;
+  // 放进 CreationPanel 的 footer 时，内边距和底色由面板底栏提供
+  const inPanel = useContext(CreationPanelFooterContext);
   return (
-    <div ref={rootRef} className={cn("flex w-full items-center gap-1 bg-surface p-2", className)}>
+    <div ref={rootRef} className={cn("flex w-full items-center gap-1", !inPanel && "bg-surface p-2", className)}>
       {hasParams ? (
         <div ref={capsuleRef} className="flex min-w-0 shrink">
           <ParamsCapsule params={params} audio={audio} collapsed={collapsed} onPress={onParamsPress} />

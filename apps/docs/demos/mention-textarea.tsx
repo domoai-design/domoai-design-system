@@ -1,7 +1,6 @@
 "use client";
 
-import { ResetLineIcon, SmallScreenLineIcon } from "@domoai/icons";
-import { Button, MentionButton, MentionTextArea, type MentionReference, type MentionTextAreaHandle } from "@domoai/ui";
+import { Button, CreationPanelClearButton, CreationPanelExpandButton, MentionButton, MentionTextArea, PromptModal, type MentionReference, type MentionTextAreaHandle } from "@domoai/ui";
 import { useRef, useState } from "react";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
@@ -49,35 +48,31 @@ const REFERENCES_CODE = `const references: MentionReference[] = [
   { id: "a1", type: "audio", label: "Audio1", src: audioUrl, duration: 3 },
 ];`;
 
-/** 全能参考的提示词框：底部 @ 按钮；有内容后显示重置和收起（同 CreationPanel omni-reference）。 */
+/** 全能参考的提示词框：底部 @ 按钮；有内容后显示 ↻ 和放大按钮（点开 PromptModal），同 CreationPanel omni-reference。 */
 function OmniPrompt({ initial = "", references = MENTION_REFERENCES, placeholder = MENTION_PLACEHOLDER }: { initial?: string; references?: MentionReference[]; placeholder?: string }) {
   const [value, setValue] = useState(initial);
+  const [isOpen, setOpen] = useState(false);
+  const clear = value ? () => setValue("") : undefined;
   return (
-    <MentionTextArea
-      title="Prompt"
-      height={348}
-      references={references}
-      value={value}
-      onChange={setValue}
-      placeholder={placeholder}
-      footer={
-        <>
-          <MentionButton />
-          {value ? (
-            <Button variant="secondary" size="xs" isIconOnly aria-label="Reset" onPress={() => setValue("")}>
-              <ResetLineIcon />
-            </Button>
-          ) : null}
-        </>
-      }
-      footerEnd={
-        value ? (
-          <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse">
-            <SmallScreenLineIcon />
-          </Button>
-        ) : undefined
-      }
-    />
+    <>
+      <MentionTextArea
+        title="Prompt"
+        height={348}
+        references={references}
+        value={value}
+        onChange={setValue}
+        placeholder={placeholder}
+        maxLength={15000}
+        footer={
+          <>
+            <MentionButton />
+            {clear ? <CreationPanelClearButton onPress={clear} /> : null}
+          </>
+        }
+        footerEnd={value ? <CreationPanelExpandButton onPress={() => setOpen(true)} /> : undefined}
+      />
+      <PromptModal isOpen={isOpen} onOpenChange={setOpen} value={value} onChange={setValue} references={references} placeholder={placeholder} maxLength={15000} onClear={clear} />
+    </>
   );
 }
 
@@ -176,7 +171,7 @@ export const mentionTextAreaDocs: ComponentDocs = {
       id: "omni",
       title: "全能参考提示词（输入 @ 或点 @ 按钮）",
       description:
-        "输入 @（或全角 ＠）、或点底部 @ 按钮，在光标下方弹出已上传素材菜单：↑ ↓ 移动、Home / End 跳到首尾、Enter 确认、Esc 关闭；继续输入文字按名称筛选（Image1 / Video1 / Audio1，忽略大小写与空格），Space 在用方向键选中或文字正好是名称时确认，否则照常输入空格。下方放不下时菜单向上展开，不超出视口。",
+        "输入 @（或全角 ＠）、或点底部 @ 按钮，在光标下方弹出已上传素材菜单：↑ ↓ 移动、Home / End 跳到首尾、Enter 确认、Esc 关闭；继续输入文字按名称筛选（Image1 / Video1 / Audio1，忽略大小写与空格），Space 在用方向键选中或文字正好是名称时确认，否则照常输入空格。下方放不下时菜单向上展开，不超出视口。写了内容后出现 ↻（清空）和右下角放大按钮（打开提示词弹窗）。",
       code: `${REFERENCES_CODE}
 
 <MentionTextArea
@@ -189,11 +184,13 @@ export const mentionTextAreaDocs: ComponentDocs = {
   footer={
     <>
       <MentionButton />
-      {prompt ? <Button variant="secondary" size="xs" isIconOnly aria-label="Reset" onPress={() => setPrompt("")}><ResetLineIcon /></Button> : null}
+      {hasInputs ? <CreationPanelClearButton onPress={clearAll} /> : null}
     </>
   }
-  footerEnd={prompt ? <Button variant="ghost" size="xs" isIconOnly aria-label="Collapse"><SmallScreenLineIcon /></Button> : null}
-/>`,
+  maxLength={model.promptLimit}
+  footerEnd={prompt ? <CreationPanelExpandButton onPress={() => setPromptOpen(true)} /> : null}
+/>
+<PromptModal isOpen={isPromptOpen} onOpenChange={setPromptOpen} value={prompt} onChange={setPrompt} references={references} maxLength={model.promptLimit} onClear={hasInputs ? clearAll : undefined} />`,
       render: () => (
         <div className="w-full max-w-111">
           <OmniPrompt />

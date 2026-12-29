@@ -605,10 +605,10 @@ Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 | `headerStart` | `ReactNode` | — | 替换标题区（speech 的说话人选择） | — |
 | `headerEnd` | `ReactNode` | — | 头部右侧操作（Tutorial / 关闭） | showTutorial |
 | `footer` | `ReactNode` | — | 底部左侧插槽（AI optimize 等），仅 default | footerSlot / showFooter |
-| `footerEnd` | `ReactNode` | — | 底部右侧插槽（字数统计之后，如生成面板的收起按钮），仅 default | — |
-| `maxLength` | `number` | — | 最大字数；传入后显示「当前/最大」统计 | — |
-| `counterFormatter` | `(length, maxLength) => ReactNode` | — | 自定义字数统计文案 | — |
-| `isResizable` | `boolean` | — | 右下角缩放手柄，拖动调整高度（120–400；初始 height 更高时以初始值为上限） | — |
+| `footerEnd` | `ReactNode` | — | 底部右侧插槽（字数之后，如生成面板的放大按钮 CreationPanelExpandButton），仅 default | — |
+| `maxLength` | `number` | — | 字数上限：写到 90% 才在底部右侧显示「13,640/15,000」；超出不截断、数字变红，提交按钮由使用方禁用 | — |
+| `counterFormatter` | `(length, maxLength) => ReactNode` | — | 自定义字数文案 | — |
+| `isResizable` | `boolean` | — | 右下角缩放手柄，用于表单里的多行输入（创作面板的提示词框用放大按钮），拖动调整高度（120–400；初始 height 更高时以初始值为上限） | — |
 | `height` | `number \| "fill"` | `160` | 初始高度（px）；"fill" 占满父容器（纵向 flex）剩余高度，如 CreationPanel 里的提示词框 | — |
 | `placeholder` | `string` | — | 占位文字 | — |
 | `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态（Figma 未设计，沿用 Input：红色描边 + 提示） | — |
@@ -618,7 +618,7 @@ Figma：[TextArea / 664:1274](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2
 **提示词**
 
 ```tsx
-<TextArea title="Prompt" isRequired tip="Describe your video" headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>} footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>} maxLength={1000} isResizable placeholder="Describe your video…" />
+<TextArea title="Prompt" isRequired tip="Describe your video" headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>} footer={<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>} maxLength={1000} placeholder="Describe your video…" />
 ```
 
 **配音段落**
@@ -654,8 +654,8 @@ Figma：[（待补）A018 Omni Reference「未上线」提示词 @ 引用 / 1242
 | `placeholder` | `string` | — | 占位文字（foreground/muted） | — |
 | `title / tip / isRequired` | `ReactNode / string / boolean` | — | 同 TextArea：标题、帮助图标、必填星号 | showTitle / showTip / showRequired |
 | `headerStart / headerEnd` | `ReactNode` | — | 同 TextArea：替换标题区 / 头部右侧（Tutorial） | showTutorial |
-| `footer / footerEnd` | `ReactNode` | — | 底部左侧（<MentionButton />、重置）/ 右侧（收起）插槽 | footerSlot / showFooter |
-| `maxLength / counterFormatter` | `number / (length, max) => ReactNode` | — | 最大字数（按值计，@Image1 算 7 个）与统计文案；超出的输入被拦下，粘贴截断 | — |
+| `footer / footerEnd` | `ReactNode` | — | 底部左侧（<MentionButton />、<CreationPanelClearButton />）/ 右侧（放大 <CreationPanelExpandButton />）插槽 | footerSlot / showFooter |
+| `maxLength / counterFormatter` | `number / (length, max) => ReactNode` | — | 字数上限（按值计，@Image1 算 7 个）与文案，规则同 TextArea：到 90% 才显示，超出不截断、变红 | — |
 | `height` | `number \| "fill"` | `160` | 初始高度；"fill" 占满父容器剩余高度 | — |
 | `isResizable / isFilled / isDisabled` | `boolean` | — | 同 TextArea：缩放手柄、default 底色、禁用 | — |
 | `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态：红色描边 + 下方提示 | — |
@@ -1473,8 +1473,8 @@ Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 | `addLabel` | `ReactNode` | — | 多素材添加格文字，默认 r2v Add Files / image Add Images / video Add Videos / audio Add Audio | — |
 | `onEdit` | `(file) => void` | — | desktop 悬停时图片 / 视频的编辑按钮（传入才显示）；mobile 的编辑在 UploadPreview | — |
 | `isDisabled` | `boolean` | `false` | 禁用 | — |
-| `height` | `number` | — | desktop 自定义高度（px），覆盖默认 218；已上传缩略图随之占满。fit="contain" 时 mobile 也生效（默认 218） | — |
-| `aspectRatio` | `string` | — | desktop 按宽高比撑开（如 "1 / 1"），用于并排的方形上传区（各 218×218）；与 height 二选一。fit="contain" 时 mobile 也生效 | — |
+| `height` | `number` | — | desktop 自定义高度（px），覆盖默认 218；已上传缩略图随之占满。mobile 传了会撑满父容器宽度（创作面板 351×172）；fit="contain" 时 mobile 默认 218 | — |
+| `aspectRatio` | `string` | — | desktop 按宽高比撑开（如 "1 / 1"），用于并排的方形上传区（各 218×218）；与 height 二选一。mobile 传了也生效 | — |
 | `showAssets / onAssetsPress / assetsLabel` | `—` | — | 已弃用：上传区不再放 Assets 按钮，传了也不显示（desktop 用 onChooseFromAssets，mobile 用 onMobileAddPress） | showAssets（已不用） |
 | `onAddToAssets` | `—` | — | 已弃用：音频不再提供「加入资产」，传了也不显示 | — |
 
@@ -1860,18 +1860,20 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 - 顶部放 `<CreationPanelHeader icon>`，放进 `<Dropdown>` 作为功能切换菜单的触发器。
 - 音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`（模型行用 `<CreationModelRow>`，见下方「模型选择」）；Templates 放在提示词框下方用 `appearance="footer"`。
 - 上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance="attached"`，并排的上传区放进 `<CreationPanelGroup.Row>`。
-- 提示词框用 `<TextArea height="fill" isResizable>` 占满剩余高度，右下角手柄拖动调整高度 120–400（全能参考没有手柄，右下角是放大按钮）；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
-- 上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Web UI A018「拖拽交互」12428:178684）：提示词占满剩余高度、最小 120；素材放不下时上传区在内部滚动（4px 滚动条在面板右侧留白里），中间 8px 的间隙变成分界线，悬停显示 2px 的线、可上下拖，也可 Tab 聚焦后 ↑ / ↓ 调整。
-- 提示词区（Figma「提示词区」注释）：清空（↻，Button secondary xs，悬停 Tooltip「Clear all inputs」）清掉面板里的图片、视频、音频和文字；清空和右下角放大按钮 `<CreationPanelExpandButton>` 有内容后才显示。点放大按钮提示词占满内容区（盖住模型行和上传区），图标换成 SmallScreenLine，再点还原；放大状态由 CreationPanel 管理，按钮卸载（内容清空）时自动还原。不用 Split 时把提示词包进 `<CreationPanelPrompt>` 才能放大。
+- 提示词框用 `<TextArea height="fill">` 占满剩余高度，不用右下角缩放手柄（写长提示词用放大按钮）；模型行图标 26；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
+- 上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Figma「提示词区」「手机端把手」注释）：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。上传区有内容且超过 1 行时才能拖，最少 1 行、最多 3 行：电脑端拖中间 8px 的间隙，悬停显示 2px 的线；手机和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
+- 提示词框底部按钮（Figma「提示词区」注释）：左侧 `<MentionButton>`（@，所选模型能放多张图时才放）、`<CreationPanelClearButton>`（↻，清掉面板里的图片、视频、音频和文字），右侧 `<CreationPanelExpandButton>`（放大）。↻ 在面板有内容后才渲染，放大按钮在提示词有文字后才渲染。
+- 点放大按钮打开 `<PromptModal>`（Figma 16652:30822），和提示词框共用同一个 value：电脑端是居中弹窗（默认 640×560，拖右下角改大小，下次沿用），手机端是全屏编辑、底栏贴在键盘上方。
+- 字数上限传 `maxLength`：写到 90% 才显示，超出不截断、数字变红，同时把 Generate 设为 `isDisabled`；上限随所选模型变化，切模型时文字保留。
 - 底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className="flex-1"）；没有参数的功能只放 Generate。
-- 全能参考（Omni Reference）的提示词框用 `<MentionTextArea height="fill">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。
+- 所选模型能放多张图时（全能参考、图生视频、角色生视频、图片编辑），提示词框用 `<MentionTextArea height="fill">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。
 - 功能切换：`<Dropdown>` 里放 `<CreationPanelHeader>` + `<CreationFunctionMenu>`（Web 两列卡片）；移动端用 `<CreationChatBox>` 的 `functionButton` 放 Dropdown，菜单 `variant="list"` + `<CreationFunctionSection>` 分组。
 - 浮层位置与 Figma 生成页（3009:106337）一致，组件已内置：功能菜单在顶部按钮下方 4px、与按钮同宽，打开时箭头朝上；面板里的参数 / 开关浮层自动以底部操作栏为锚点向上弹出（参数浮层宽 = 面板宽 − 16、居中；开关浮层 260 宽、与面板左边对齐；底边距按钮 4px）。
 - 模型选择（Figma CreationPanel 页「1.0.0 模型选择器改版」16214:5985，组件集 ModelMenuItem 16198:94384）：`<Dropdown>` 里放模型行 `<CreationModelRow>` + `<CreationModelMenu>`，菜单项用 `<ModelMenuItem>`。一行 = Logo（DomoAI 28 / 其他品牌 24，放在 42 的方块里）+ 模型名（单行，放不下末尾省略）+ 名字后标签 `<ModelBadge kind="popular" | "new" | "retiring">`（完整显示）+ 第二行参数标签：`price` 固定第一个（视频 `perSecond` 带 /s，图片按张），`tags` 依次放最长时长 → 最高清晰度 → Relax Mode（图片：最高清晰度 → 参考图数量 → Relax Mode），只有 Relax Mode 传 `highlight`；放不下时右端 24 渐隐。菜单在模型行下方 4px、与行同宽，最多露出 5 个半（391，超出滚动，底边直接切），打开时已选模型完整出现在可视区并带对勾；悬停、键盘聚焦、选中时底色加深、灰色标签同步加深；模型下线或维护时传 `isDisabled`（整行 50% 置灰、不能选）。POPULAR / NEW 挂哪些、默认模型和排序由产品文档指定，组件不自己判断。
 - 多帧模式（Frames to Video）：Multi-Frame Mode 打开后，在面板右侧 8px 放 `<CreationFramesRail>`（160 宽、与面板同高），按顺序放 `<CreationFrameImage>`、两帧之间的 `<CreationFrameTransition>`、末尾的 `<CreationFrameAdd>`；过渡卡片放进 `<Popover>` 配 `<CreationFramePromptPopover>`（右侧 4px 弹出，时长 1–8s），「+」放进 `<Dropdown>` 配 `<DropdownMenu placement="right" offset={4}>`（Upload Image / Select from Assets），最多 8 帧。移动端传 `size="mobile"`（67 × 90）。
 - 教程：上传区的 Tutorial（`onTutorialPress`）、提示词框的 Tutorial（`TextAreaAction` 的 `onPress`）、Multi-Frame Mode 的帮助图标都打开 `<CreationTutorialPopover>`：浮窗放在面板右侧 8px、顶部与被点的按钮对齐（把事件的 `e.target` 传给 `anchor`），没有遮罩，点别处或 Esc 关闭。外观同 Modal tutorial（标题 + 演示图 + 要点，不支持的写进 `excludedItems`）；每种功能的文案见 Figma 生成页教程物料（8478:38031）。
 - 参数设置：`<Popover>` 里放 `<CreationPanelParams>` + `<CreationSettingsPopover>`，每组 `<CreationSettingsSection label>` + `<SelectionGroup type="selectableCard">`（选项多时传 `columns`）；开关面板用 `size="sm"` + `<CreationSettingsToggle>`，Screen Keying 下方放 `<ColorSwatchPicker>`。
-- 移动端底部操作区用 `<CreationFooterMobile>`（参数胶囊 + `<GenerateButton>`）；点胶囊打开 `<CreationParamsDrawer>`：顶部 Parameters / Options 两个页签（默认 Parameters，两页同高、切换不跳），`parameters` 放与电脑端参数浮层相同的参数组，`options` 放与开关浮层相同的开关（Figma 16028:9090 / 16028:9233）。
+- 手机端面板：不传 `header`，`footer` 直接放 `<CreationFooterMobile>`（参数胶囊 + `<GenerateButton>`），上传区用 `<Upload size="mobile" height={172}>`；点胶囊打开 `<CreationParamsDrawer>`：顶部 Parameters / Options 两个页签（默认 Parameters，两页同高、切换不跳），`parameters` 放与电脑端参数浮层相同的参数组，`options` 放与开关浮层相同的开关（Figma 16028:9090 / 16028:9233）。
 - 不在面板里单独展示电脑端操作栏（文档、对比稿）时用 `<CreationFooter>`：与 CreationPanel 的 footer 插槽同样式（上描边、surface 底、padding 8、gap 4）。
 
 **不要**
@@ -1887,19 +1889,24 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 | `CreationPanel.footer` | `ReactNode` | — | 底部操作栏（Figma ButtonArea 插槽），padding 8、gap 4 | ButtonArea |
 | `CreationPanelHeader.icon / children` | `ReactNode` | — | 功能图标（22px）/ 功能名称（Body/16-700），右侧固定 DownSmallLine | type |
 | `CreationPanelItem.appearance` | `"filled" \| "attached" \| "footer"` | `"filled"` | filled 单独一行（surface/inverse 底、radius xl、高 62）/ attached 接在上传区下方（上描边、高 56）/ footer 提示词框底部（上描边、上下 16） | — |
-| `CreationPanelItem.thumbnail / icon` | `string \| ReactNode` | — | 左侧 38px 缩略图（图片地址或模型 Logo）/ 28px 图标，二选一 | — |
+| `CreationPanelItem.thumbnail / icon` | `string \| ReactNode` | — | 左侧 38px 缩略图（图片地址或模型 Logo）/ 26px 图标，二选一 | — |
 | `CreationPanelItem.title / description / tag` | `ReactNode` | — | 标题 Body/14-500、描述 Body/12-400（单行省略）、标题后的标签（如 NEW） | — |
+| `CreationPanelItem.avatar` | `string` | — | 左侧 32px 圆形头像：选中的音色（图片地址），代替 icon | VoiceAvatar |
 | `CreationPanelItem.titleIcon / descriptionIcon` | `ReactNode` | — | 标题后 14px 图标（如 HelpFill）/ 描述前 12px 图标 | — |
 | `CreationPanelItem.endContent` | `ReactNode` | — | 右侧内容；可点击的行默认 RightSmallLine，开关行传 <Switch> | — |
 | `CreationPanelItem.onPress` | `() => void` | — | 传了才是按钮（打开模型 / 音色选择等） | — |
 | `CreationPanelParams.items` | `{ icon?: ReactNode; label: ReactNode }[]` | — | 参数摘要（比例、时长、清晰度…），竖线分隔；onPress 打开参数设置 | — |
 | `CreationPanelTip.children` | `ReactNode` | — | 提示文字（TipsFill + Body/12-400 tertiary） | — |
 | `CreationPanelFrames.images / onReset` | `string[] / () => void` | — | 多帧模式已上传的帧（叠放）/ 右上角 Reset | — |
-| `CreationPanel.isPromptExpanded / onPromptExpandedChange` | `boolean / (expanded: boolean) => void` | — | 提示词放大（受控，可选）：放大时内容区只显示提示词区。通常用 CreationPanelExpandButton 切换 | — |
-| `CreationPanelSplit.top / bottom` | `ReactNode` | — | 上方上传区（内容超出时内部滚动）/ 下方提示词（TextArea height="fill"）；中间 8px 间隙在上传区溢出后可拖 | — |
-| `CreationPanelSplit.minBottomHeight / minTopHeight` | `number` | `120 / 120` | 提示词最小高度 / 上传区最小高度（内容更矮时取内容高度） | — |
-| `CreationPanelExpandButton.labels` | `[string, string]` | `["Expand prompt", "Collapse prompt"]` | 提示词右下角放大 / 还原按钮（ghost xs 纯图标：FillScreenLine / SmallScreenLine），必须放在 CreationPanel 里 | — |
-| `CreationPanelPrompt.children` | `ReactNode` | — | 标记提示词区（不用 Split 时），放大时只保留这一块 | — |
+| `CreationPanelClearButton` | `onPress, size?, label?` | `size "xs"、label "Clear all inputs"` | 清空按钮 ↻（secondary 纯图标 ResetLine + 悬停提示）：清掉面板里的图片、视频、音频和文字；面板有内容后才渲染 | — |
+| `CreationPanelSplit.top / bottom` | `ReactNode` | — | 上方上传区（最多露出 maxRows 行，超出内部滚动）/ 下方提示词（TextArea 或 MentionTextArea，height="fill"） | — |
+| `CreationPanelSplit.maxRows / minBottomHeight` | `number` | `3 / 120` | 上传区最多露出几行 / 提示词最小高度（面板太矮时优先保证提示词） | — |
+| `CreationPanelSplit.resizeHandle` | `"auto" \| "line" \| "grip"` | `"auto"` | 拖动方式：line 电脑端分界线；grip 手机、触屏平板的把手（提示词卡片顶部 36×4）；auto 按设备自动选 | — |
+| `CreationPanelExpandButton` | `onPress, aria-label?` | `aria-label "Expand prompt"` | 提示词框右下角放大按钮（ghost xs 纯图标 FillScreenLine），点击打开 PromptModal；提示词有文字后才渲染 | — |
+| `PromptModal.isOpen / onOpenChange / value / onChange` | `boolean / (isOpen) => void / string / (value) => void` | — | 提示词弹窗，和面板里的提示词框共用同一个值；Done、×、点遮罩、Esc 都会关闭 | platform |
+| `PromptModal.references` | `MentionReference[]` | — | 可 @ 的素材；传入后显示 @ 按钮、素材菜单和标签，不传时是普通文本框 | — |
+| `PromptModal.maxLength / onClear` | `number / () => void` | — | 字数上限（同 TextArea）/ 清空面板全部输入，传入后显示 ↻ | — |
+| `PromptModal.platform` | `"auto" \| "web" \| "mobile"` | `"auto"` | web 居中弹窗（640×560，可拖到最小 480×320、最大到视口四周各留 12）/ mobile 全屏编辑；auto 在宽度小于 768 时用 mobile | — |
 | `Shot.thumbnail / children / isDisabled` | `string / ReactNode / boolean` | — | 提示词里的素材引用：16px 缩略图 + 名称；失效时显示 @名称（foreground-muted） | state |
 | `CreationFunctionMenu.variant` | `"grid" \| "list"` | `"grid"` | grid = Web 功能卡片（460 宽、两列、卡片 90 高）；list = 移动端分组列表（359 宽、两列紧凑项 44 高）。其余同菜单（selectionMode、selectedKeys、onAction） | — |
 | `CreationFunctionItem.icon / children` | `ReactNode / string` | — | 功能图标（grid 34 / list 20）与名称；选中 accent-soft 底 | ControlPanelFunction isSelected / state |
@@ -1999,6 +2006,32 @@ const current = models.find((m) => m.id === model)!;
     </DropdownMenu>
   </Dropdown>
 </CreationFramesRail>
+```
+
+**上传区 + 提示词 + 提示词弹窗**
+
+```tsx
+const [prompt, setPrompt] = useState("");
+const [files, setFiles] = useState<UploadFile[]>([]);
+const [isPromptOpen, setPromptOpen] = useState(false);
+const clearAll = () => { setFiles([]); setPrompt(""); };
+const hasInputs = files.length > 0 || prompt !== "";
+
+<CreationPanelSplit
+  top={<Upload media="r2v" files={files} onFilesChange={setFiles} />}
+  bottom={
+    <MentionTextArea
+      title="Prompt" height="fill" value={prompt} onChange={setPrompt} references={references} maxLength={model.promptLimit}
+      footer={<><MentionButton />{hasInputs ? <CreationPanelClearButton onPress={clearAll} /> : null}</>}
+      footerEnd={prompt ? <CreationPanelExpandButton onPress={() => setPromptOpen(true)} /> : null}
+    />
+  }
+/>
+<PromptModal
+  isOpen={isPromptOpen} onOpenChange={setPromptOpen}
+  value={prompt} onChange={setPrompt} references={references} maxLength={model.promptLimit}
+  onClear={hasInputs ? clearAll : undefined}
+/>
 ```
 
 **提示词里的素材引用**

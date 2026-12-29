@@ -75,13 +75,14 @@ export {
   type ParamsCapsuleProps,
 } from "./creation-footer.tsx";
 export {
+  CreationPanelClearButton,
   CreationPanelExpandButton,
-  CreationPanelPrompt,
   CreationPanelSplit,
+  type CreationPanelClearButtonProps,
   type CreationPanelExpandButtonProps,
-  type CreationPanelPromptProps,
   type CreationPanelSplitProps,
 } from "./creation-split.tsx";
+export { PromptModal, type PromptModalProps } from "./prompt-modal.tsx";
 export {
   CREATION_MODEL_MENU_MAX_HEIGHT,
   CreationModelMenu,

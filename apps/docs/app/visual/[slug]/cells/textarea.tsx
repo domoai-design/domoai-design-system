@@ -1,7 +1,7 @@
 "use client";
 
 import { CloseLineIcon, DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
-import { Button, TextArea, TextAreaAction } from "@domoai/ui";
+import { Button, CreationPanelExpandButton, TextArea, TextAreaAction } from "@domoai/ui";
 import type { Cell } from "@domoai/visual-tests/fixtures";
 import { useEffect, useRef } from "react";
 
@@ -10,7 +10,8 @@ const PLACEHOLDER = "Describe your video, accurate prompt could make generation 
 const VALUE = "A robot dancing in neon lights.";
 
 export function Render({ cell }: { cell: Cell }) {
-  const { variant, hasValue } = cell.props as { variant: "default" | "speech"; hasValue: boolean };
+  const { variant, hasValue, length } = cell.props as { variant: "default" | "speech"; hasValue: boolean; length: number };
+  const value = length ? `${VALUE} `.repeat(40).slice(0, length) : hasValue ? VALUE : undefined;
   const ref = useRef<HTMLDivElement>(null);
   // 聚焦态要聚焦的是 textarea，而不是排在它前面的头部按钮
   useEffect(() => {
@@ -24,7 +25,7 @@ export function Render({ cell }: { cell: Cell }) {
           variant="speech"
           aria-label="Speech"
           placeholder={PLACEHOLDER}
-          defaultValue={hasValue ? VALUE : undefined}
+          defaultValue={value}
           headerStart={
             <Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>
               Speaker A
@@ -47,11 +48,10 @@ export function Render({ cell }: { cell: Cell }) {
               AI optimize
             </Button>
           }
+          footerEnd={hasValue ? <CreationPanelExpandButton onPress={() => undefined} /> : undefined}
           maxLength={1000}
-          counterFormatter={(_, max) => `0/${max}`} // Figma 各变体统一写的 0/1000
-          isResizable
           placeholder={PLACEHOLDER}
-          defaultValue={hasValue ? VALUE : undefined}
+          defaultValue={value}
         />
       )}
     </div>

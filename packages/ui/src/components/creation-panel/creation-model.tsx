@@ -147,7 +147,7 @@ export function CreationModelRow({ logo, name, badges, price, tags, className, .
     <AriaButton {...rest} className={creationPanelItemStyles({ appearance: "filled", interactive: true, className: cn("domo-model domo-model--row", className) })}>
       <ModelInfo logo={logo} name={name} badges={badges} price={price} tags={tags} />
       <span className="flex shrink-0 items-center">
-        <RightSmallLineIcon size={20} className="text-foreground transition-transform duration-normal group-aria-expanded:rotate-90 motion-reduce:transition-none" />
+        <RightSmallLineIcon size={20} className="text-foreground-tertiary transition-transform duration-normal group-aria-expanded:rotate-90 motion-reduce:transition-none" />
       </span>
     </AriaButton>
   );

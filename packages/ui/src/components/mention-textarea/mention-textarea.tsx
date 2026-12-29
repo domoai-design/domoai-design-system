@@ -13,7 +13,6 @@ import {
   useMemo,
   useRef,
   useState,
-  type ClipboardEvent,
   type DragEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -40,6 +39,7 @@ import { useOverlayPosition } from "react-aria/useOverlayPosition";
 import { cn } from "../../lib/cn.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Shot } from "../creation-panel/creation-panel.tsx";
+import { TextAreaCounter } from "../textarea/textarea.tsx";
 import { formatUploadTime } from "../upload/upload-media.tsx";
 
 /*
@@ -116,9 +116,9 @@ export interface MentionTextAreaProps {
   headerEnd?: ReactNode;
   /** 底部左侧插槽：放 <MentionButton />（@ 引用）、重置等按钮（Figma footerSlot）。 */
   footer?: ReactNode;
-  /** 底部右侧插槽（字数统计之后），如收起按钮。 */
+  /** 底部右侧插槽（字数之后），如放大按钮 <CreationPanelExpandButton>。 */
   footerEnd?: ReactNode;
-  /** 最大字数（按值的字符数计，`@Image1` 算 7 个）。传入后显示「当前/最大」并阻止超出。 */
+  /** 字数上限（按值的字符数计，`@Image1` 算 7 个），规则同 TextArea：到 90% 才显示「当前/上限」，超出不截断、字数变红。 */
   maxLength?: number;
   /** 自定义字数统计文案。 */
   counterFormatter?: (length: number, maxLength: number) => ReactNode;
@@ -412,6 +412,8 @@ interface MentionContextValue {
 const MentionTextAreaContext = createContext<MentionContextValue | null>(null);
 
 export interface MentionButtonProps extends Omit<ButtonProps, "variant" | "size" | "isIconOnly" | "children" | "onPress"> {
+  /** 尺寸：面板提示词框里 xs 28（默认），提示词弹窗里电脑端 sm 32、手机端 md 36。 */
+  size?: "xs" | "sm" | "md";
   /** 无障碍名称，默认 "Mention"。 */
   "aria-label"?: string;
 }
@@ -419,15 +421,17 @@ export interface MentionButtonProps extends Omit<ButtonProps, "variant" | "size"
 /**
  * 底部栏的 @ 按钮（Figma footerSlot 里的 AtLine，Button secondary xs 纯图标）。放在 MentionTextArea 的 `footer` 里：
  * 点击在光标处插入 @ 并打开素材菜单，菜单开着时再点一次关闭（Figma 注释「交互规则同理」）。点击不会把焦点从输入区移走。
+ * 所选模型能放多张图时才放这个按钮；只能放 1 张的模型、首尾帧、视频转视频、数字人不放。
  */
-export function MentionButton({ "aria-label": ariaLabel = "Mention", isDisabled, ...rest }: MentionButtonProps) {
+export function MentionButton({ "aria-label": ariaLabel = "Mention", size = "xs", isDisabled, className, ...rest }: MentionButtonProps) {
   const ctx = useContext(MentionTextAreaContext);
   return (
     <Button
       {...rest}
       variant="secondary"
-      size="xs"
+      size={size}
       isIconOnly
+      className={cn("domo-prompt-action", className)}
       aria-label={ariaLabel}
       aria-haspopup="listbox"
       aria-expanded={ctx?.isOpen ?? false}
@@ -532,7 +536,6 @@ export function MentionTextArea({
   const [field, setField] = useState<TokenFieldValue<string>>(() => fromString(valueProp ?? defaultValue ?? ""));
   const fieldRef = useRef(field);
   const text = field.toString();
-  const composingRef = useRef(false);
 
   /* ── 菜单状态 ── */
   const [trigger, setTrigger] = useState<Trigger | null>(null);
@@ -600,10 +603,6 @@ export function MentionTextArea({
   const handleFieldChange = (next: TokenFieldValue<string>) => {
     const prev = fieldRef.current;
     const contentChanged = next.segments !== prev.segments;
-    if (contentChanged && maxLength != null && !composingRef.current) {
-      const len = next.toString().length;
-      if (len > maxLength && len > prev.toString().length) return;
-    }
     tokenizeRef.current = false;
     commit(next);
     syncMenu(next, contentChanged);
@@ -638,7 +637,6 @@ export function MentionTextArea({
       const caret = next.selectedRange.current;
       next = next.withCaretPosition({ index: caret.index, offset: 1 });
     }
-    if (maxLength != null && next.toString().length > maxLength) return;
     closeMenu(false);
     dismissedRef.current = null;
     commit(next);
@@ -673,7 +671,6 @@ export function MentionTextArea({
     const { start, end } = current.selectedRange;
     const prev = charBefore(current, start);
     const insert = prev && /[A-Za-z0-9@]/.test(prev) ? " @" : "@";
-    if (maxLength != null && current.toString().length + insert.length > maxLength) return false;
     const next = current.replaceRange(start, end, insert, false);
     commit(next);
     const t = findTrigger(next);
@@ -978,21 +975,10 @@ export function MentionTextArea({
     setDropCaret(null);
   };
 
-  /* ── 粘贴：外部纯文本里的 @<label> 变成标签；超出 maxLength 时截断 ── */
+  /* ── 粘贴：外部纯文本里的 @<label> 变成标签 ── */
 
-  const onPaste = (e: ClipboardEvent<HTMLDivElement>) => {
+  const onPaste = () => {
     tokenizeRef.current = true;
-    if (maxLength == null) return;
-    const plainText = e.clipboardData.getData("text/plain");
-    const current = fieldRef.current;
-    const { start, end } = current.selectedRange;
-    const selected = current.slice(start, end).toString().length;
-    const room = maxLength - (current.toString().length - selected);
-    if (plainText.length > room) {
-      e.preventDefault();
-      if (room > 0) commit(current.replaceRange(start, end, plainText.slice(0, room), false));
-      tokenizeRef.current = false;
-    }
   };
 
   /* ── 外框（与 TextArea 相同） ── */
@@ -1104,12 +1090,6 @@ export function MentionTextArea({
               onDragEnd={onDragEnd}
               onDropCapture={onDropCapture}
               onPasteCapture={onPaste}
-              onCompositionStart={() => {
-                composingRef.current = true;
-              }}
-              onCompositionEnd={() => {
-                composingRef.current = false;
-              }}
             >
               <TokenInput<TokenFieldValue<string>> ref={inputRef} className="domo-textarea__input domo-mention-textarea__input">
                 {(segment) => {
@@ -1148,13 +1128,11 @@ export function MentionTextArea({
             </div>
             {hasFooter ? (
               <div
-                className={`domo-textarea__footer${footer == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
+                className={`domo-textarea__footer${footer == null && footerEnd == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
                 onMouseDown={focusOnBlank}
               >
                 {footer}
-                <span className="domo-textarea__counter">
-                  {maxLength != null ? (counterFormatter ? counterFormatter(text.length, maxLength) : `${text.length}/${maxLength}`) : null}
-                </span>
+                <TextAreaCounter length={text.length} maxLength={maxLength} formatter={counterFormatter} />
                 {footerEnd}
                 {isResizable && !fill ? (
                   <div
@@ -1191,6 +1169,8 @@ export function MentionTextArea({
                 : undefined,
             }}
             className="dropdown__popover domo-dropdown__popover domo-mention-textarea__menu"
+            // 在弹窗（PromptModal）里打开时：不被弹窗设成 inert，点它也不算点弹窗外面
+            data-react-aria-top-layer="true"
             data-placement={menuPosition.placement ?? undefined}
             data-entering={menuPhase.isEntering || undefined}
             data-exiting={menuPhase.isExiting || undefined}
@@ -1226,6 +1206,7 @@ export function MentionTextArea({
                 : undefined,
             }}
             className="domo-mention-preview"
+            data-react-aria-top-layer="true"
             data-type={lastPreviewRef.current.type}
             data-placement={previewPosition.placement ?? undefined}
             data-entering={previewPhase.isEntering || undefined}

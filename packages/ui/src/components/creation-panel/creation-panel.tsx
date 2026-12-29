@@ -1,7 +1,7 @@
 "use client";
 
 import { DownSmallLineIcon, ResetLineIcon, RightSmallLineIcon, TipsFillIcon } from "@domoai/icons";
-import { createContext, Fragment, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { createContext, Fragment, useRef, type ReactNode, type RefObject } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
 
@@ -19,7 +19,7 @@ export const creationPanelStyles = tv({
     base: "domo-creation-panel flex min-h-0 flex-col gap-1",
     // 第 2 区：surface 底、1px border-secondary 内描边（不占布局，见 CSS）、radius 2xl、裁切
     card: "domo-creation-panel__card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-surface",
-    // Content：padding 8、gap 8，超出时滚动；提示词放大时只显示提示词（见 creation-panel.css）
+    // Content：padding 8、gap 8，超出时滚动
     content: "domo-creation-panel__content flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2",
     // ButtonArea：上描边 border-secondary（不占布局）、padding 8、gap 4
     footer: "domo-creation-divider flex shrink-0 items-center gap-1 bg-surface p-2",
@@ -33,13 +33,6 @@ export interface CreationPanelProps {
   children: ReactNode;
   /** 底部操作栏（Figma `ButtonArea` 插槽）：参数设置按钮、<CreationPanelParams>、Generate 按钮。 */
   footer?: ReactNode;
-  /**
-   * 提示词放大（受控）：放大时内容区只显示提示词（<CreationPanelPrompt> 或 <CreationPanelSplit> 的下方），
-   * 盖住模型行和上传区。通常不用传，用 <CreationPanelExpandButton> 切换即可。
-   */
-  isPromptExpanded?: boolean;
-  /** 提示词放大 / 还原时回调。 */
-  onPromptExpandedChange?: (expanded: boolean) => void;
   /** 仅用于布局（宽高、外边距）。Figma 尺寸 460 × 852。 */
   className?: string;
 }
@@ -66,37 +59,24 @@ export const CreationPanelContext = createContext<{
   footerRef: RefObject<HTMLDivElement | null>;
   /** 面板卡片（第 2 区）：教程浮窗以它为锚点放在面板右侧 */
   cardRef: RefObject<HTMLDivElement | null>;
-  /** 提示词是否放大（CreationPanelExpandButton 切换） */
-  promptExpanded?: boolean;
-  setPromptExpanded?: (expanded: boolean) => void;
 } | null>(null);
 
-export function CreationPanel({ header, children, footer, isPromptExpanded, onPromptExpandedChange, className }: CreationPanelProps) {
+/** 是否在 CreationPanel 的 footer 插槽里：CreationFooterMobile 用它去掉自己的内边距和底色 */
+export const CreationPanelFooterContext = createContext(false);
+
+export function CreationPanel({ header, children, footer, className }: CreationPanelProps) {
   const s = creationPanelStyles();
   const footerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const [innerExpanded, setInnerExpanded] = useState(false);
-  const promptExpanded = isPromptExpanded ?? innerExpanded;
-  const setPromptExpanded = (next: boolean) => {
-    if (isPromptExpanded === undefined) setInnerExpanded(next);
-    onPromptExpandedChange?.(next);
-  };
-  // 放大时内容区回到顶部（被隐藏的上传区可能让内容区滚过）
-  useEffect(() => {
-    if (promptExpanded && contentRef.current) contentRef.current.scrollTop = 0;
-  }, [promptExpanded]);
   return (
-    <CreationPanelContext.Provider value={{ footerRef, cardRef, promptExpanded, setPromptExpanded }}>
+    <CreationPanelContext.Provider value={{ footerRef, cardRef }}>
       <section className={s.base({ className })}>
         {header}
         <div ref={cardRef} className={s.card()}>
-          <div ref={contentRef} className={s.content()} data-prompt-expanded={promptExpanded || undefined}>
-            {children}
-          </div>
+          <div className={s.content()}>{children}</div>
           {footer != null ? (
             <div ref={footerRef} className={s.footer()}>
-              {footer}
+              <CreationPanelFooterContext.Provider value={true}>{footer}</CreationPanelFooterContext.Provider>
             </div>
           ) : null}
         </div>
@@ -169,8 +149,10 @@ export interface CreationPanelItemProps extends Omit<AriaButtonProps, "className
   description?: ReactNode;
   /** 左侧缩略图（38px，Figma media=thumbnail）：传图片地址铺满，传元素（模型 Logo）放在 surface-tertiary 底的方块里居中。 */
   thumbnail?: string | ReactNode;
-  /** 左侧图标（28px，Figma media=icon），如 <StyleFillIcon />。与 thumbnail 二选一。 */
+  /** 左侧图标（26px，Figma media=icon），如 <StyleFillIcon />。与 thumbnail 二选一。 */
   icon?: ReactNode;
+  /** 左侧圆形头像（32px，Figma VoiceAvatar）：选中的音色，传图片地址。 */
+  avatar?: string;
   /** 标题后的标签，通常是 <Tag size="xs" variant="soft" color="accent">NEW</Tag>。 */
   tag?: ReactNode;
   /** 标题后的 14px 图标（如 HelpFill）。 */
@@ -192,6 +174,7 @@ export function CreationPanelItem({
   description,
   thumbnail,
   icon,
+  avatar,
   tag,
   titleIcon,
   descriptionIcon,
@@ -201,16 +184,18 @@ export function CreationPanelItem({
 }: CreationPanelItemProps) {
   const interactive = rest.onPress != null;
   // 放进 <Dropdown> 做触发器时：菜单打开（aria-expanded）箭头转 90° 朝下，关闭转回（同 CreationPanelHeader 的箭头；手机端 Figma 打开状态为 DownSmallLine）
-  const end = endContent ?? (interactive ? <RightSmallLineIcon size={20} className="text-foreground transition-transform duration-normal group-aria-expanded:rotate-90 motion-reduce:transition-none" /> : null);
+  const end = endContent ?? (interactive ? <RightSmallLineIcon size={20} className="text-foreground-tertiary transition-transform duration-normal group-aria-expanded:rotate-90 motion-reduce:transition-none" /> : null);
   const inner = (
     <>
       <span className="flex min-w-0 flex-1 items-center gap-3">
-        {typeof thumbnail === "string" ? (
+        {avatar ? (
+          <img className="size-8 shrink-0 rounded-full object-cover" src={avatar} alt="" />
+        ) : typeof thumbnail === "string" ? (
           <img className="size-[38px] shrink-0 rounded-md object-cover" src={thumbnail} alt="" />
         ) : thumbnail ? (
           <span className="flex size-[38px] shrink-0 items-center justify-center rounded-md bg-surface-tertiary">{thumbnail}</span>
         ) : icon ? (
-          <span className="flex size-7 shrink-0 items-center justify-center [&>svg]:size-full">{icon}</span>
+          <span className="flex size-6.5 shrink-0 items-center justify-center [&>svg]:size-full">{icon}</span>
         ) : null}
         <span className="flex min-w-0 flex-1 flex-col justify-center">
           <span className={cn("flex w-full items-center", titleIcon ? "gap-2" : "gap-1")}>

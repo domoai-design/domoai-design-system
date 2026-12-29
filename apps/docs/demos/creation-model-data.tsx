@@ -40,7 +40,7 @@ export interface ModelData {
 
 const RELAX = "Relax Mode";
 
-export type ModelMenuKey = "omni" | "i2v" | "frames" | "character" | "t2v" | "videoUpscale" | "imageEdit" | "imageUpscale";
+export type ModelMenuKey = "omni" | "i2v" | "frames" | "character" | "t2v" | "avatar" | "videoUpscale" | "imageEdit" | "imageUpscale";
 
 const v = (name: string, logo: LogoKey, price: string, tags: string[], badge?: ModelData["badge"]): ModelData => ({ name, logo, price, perSecond: true, tags, badge });
 const i = (name: string, logo: LogoKey, price: string, tags: string[], badge?: ModelData["badge"]): ModelData => ({ name, logo, price, tags, badge });
@@ -70,6 +70,7 @@ export const MODEL_MENUS: Record<ModelMenuKey, ModelData[]> = {
   ],
   frames: [
     v("Seedance 2.5 Flash", "bytedance", "From 5", ["Up to 30s", "720p"], "popular"),
+    v("DomoAI 2.6", "domoai", "From 2.5", ["Up to 15s", "768p", RELAX], "new"),
     v("MiniMax H3", "minimax", "From 5", ["Up to 15s", "2K"]),
     v("Seedance 2.5", "bytedance", "From 7.5", ["Up to 30s", "4K"]),
     v("Seedance 2.0 Fast", "bytedance", "From 3.8", ["Up to 15s", "720p"]),
@@ -88,6 +89,7 @@ export const MODEL_MENUS: Record<ModelMenuKey, ModelData[]> = {
     v("DomoAI 2.4 Advanced", "domoai", "From 4", ["Up to 10s", "720p", RELAX]),
     v("DomoAI 2.4 Fast", "domoai", "From 1.4", ["Up to 10s", "720p", RELAX]),
   ],
+  avatar: [v("DomoAI Avatar V3", "domoai", "From 3", ["Up to 60s", "720p"], "new"), v("DomoAI Avatar V2", "domoai", "From 3", ["Up to 60s"])],
   videoUpscale: [v("DomoAI Upscaler V2", "domoai", "From 2", ["Up to 60s", "4K"], "popular"), v("DomoAI Upscaler V1", "domoai", "From 3", ["Up to 60s", "4K"])],
   imageEdit: [
     i("DomoAI Image 2.5", "domoai", "From 3", ["4K", "9 refs", RELAX], "popular"),
@@ -102,6 +104,16 @@ export const MODEL_MENUS: Record<ModelMenuKey, ModelData[]> = {
     i("Nano Banana Pro", "google", "From 15", ["4K", "9 refs", RELAX]),
   ],
   imageUpscale: [i("DomoAI Upscaler V2", "domoai", "From 4", ["6K"], "popular"), i("DomoAI Upscaler V1", "domoai", "From 2", ["4K"])],
+};
+
+/** 提示词字数上限跟所选模型走；没列出的用各功能的默认上限。线上以产品文档为准。 */
+export const PROMPT_LIMITS: Record<string, number> = {
+  "Seedance 2.5 Flash": 15000,
+  "DomoAI 2.6": 7000,
+  "Seedance 2.0 Fast": 4000,
+  "Kling 4.0": 8000,
+  "GPT Image 2.6 Sunburst": 32000,
+  "GPT Image 2.6 Flare": 32000,
 };
 
 /** 转成 CreationModelRow / ModelMenuItem 的 props。 */

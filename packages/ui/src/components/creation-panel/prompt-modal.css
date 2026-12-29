@@ -1,0 +1,110 @@
+/*
+ * PromptModal — Figma: CreationPanel 页 #16652:30822（platform = web #16652:30820 / mobile #16652:30821）
+ * 外框沿用 Modal（.modal__* + .domo-modal__*），输入区沿用 TextArea / MentionTextArea，这里只写差异。
+ */
+@layer components {
+  /* ── 电脑端：默认 640×560，最小 480×320，最大到视口四周各留 12（容器内边距） ── */
+  .modal__dialog.domo-modal__dialog.domo-prompt-modal {
+    display: flex;
+    flex-direction: column;
+    width: 640px;
+    height: 560px;
+    padding: 1px; /* Figma 的描边占 1px 布局 */
+    min-width: min(480px, 100%);
+    max-width: 100%;
+    min-height: min(320px, 100%);
+    max-height: 100%;
+  }
+  /* 标题 + 关闭：高 48，padding 12/12/4/24 */
+  .domo-prompt-modal__header {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    height: 48px;
+    padding: 12px 12px 4px 24px;
+  }
+  .domo-prompt-modal__title {
+    min-width: 0;
+    color: var(--foreground);
+    @apply truncate typo-body-16-700;
+  }
+
+  /* 输入区：去掉 TextArea 自己的底色、圆角、内边距和聚焦描边，文字左右 24，行高 24 */
+  .domo-prompt-modal .domo-textarea__box {
+    gap: 0;
+    padding: 0;
+    border-radius: 0;
+    background: transparent;
+    outline: none;
+  }
+  .domo-prompt-modal .domo-textarea__box :is(.domo-textarea__input, .domo-mention-textarea__placeholder) {
+    padding: 4px 24px 0;
+    line-height: calc(var(--spacing) * 6);
+    scrollbar-width: thin;
+    scrollbar-color: var(--default) transparent;
+  }
+
+  /* 底部：高 64，padding 12/24/20/24；左边 @ 和 ↻（间距 8），右边字数和 Done（间距 12） */
+  .domo-prompt-modal .domo-textarea__footer {
+    gap: 12px;
+    height: auto;
+    padding: 12px 24px 20px;
+  }
+  .domo-prompt-modal__tools {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+  }
+
+  /* 右下角改大小：10px ResizerLine，距右下 9；命中区域 24 */
+  .domo-prompt-modal__resizer {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    width: 24px;
+    height: 24px;
+    padding: 9px;
+    color: var(--foreground-tertiary);
+    cursor: nwse-resize;
+    touch-action: none;
+    & svg {
+      flex-shrink: 0;
+      width: 10px;
+      height: 10px;
+    }
+  }
+
+  /* ── 手机端：全屏编辑，跟随可见区域（键盘弹出时底栏贴在键盘上方） ── */
+  .modal__container.domo-modal__container.domo-prompt-modal__container--mobile {
+    padding: 0;
+  }
+  .modal__dialog.domo-modal__dialog.domo-prompt-modal--mobile {
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .domo-prompt-modal--mobile {
+    .domo-prompt-modal__header {
+      height: 52px;
+      padding: 0 12px 0 16px;
+    }
+    .domo-textarea__box :is(.domo-textarea__input, .domo-mention-textarea__placeholder) {
+      padding-inline: 16px;
+    }
+    /* 底部留 12；键盘收起时再加安全区 */
+    .domo-textarea__footer {
+      padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
+    }
+    &[data-keyboard-open] .domo-textarea__footer {
+      padding-bottom: 12px;
+    }
+  }
+}
