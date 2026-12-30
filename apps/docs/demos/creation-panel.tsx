@@ -647,7 +647,7 @@ function ModelSelect({ menu, ctx }: { menu: ModelMenuKey; ctx: PanelContext }) {
 
 /**
  * 提示词框 + 提示词弹窗（Figma「提示词区」注释）：两处共用同一个 value。
- * - @ 按钮：所选模型能放多张图时才有；↻ 面板有内容后才显示；放大按钮有文字后才显示，点击打开 PromptModal。
+ * - @ 按钮：所选模型能放多张图、并且已经传了素材时才有（没有素材时 MentionButton 自动不显示）；↻ 面板有内容后才显示；放大按钮有文字后才显示，点击打开 PromptModal。
  */
 function PromptBox({ block: b, ctx }: { block: PromptBlock; ctx: PanelContext }) {
   const [isOpen, setOpen] = useState(false);
@@ -1398,7 +1398,7 @@ export const creationPanelDocs: ComponentDocs = {
   onOpenChange={setPromptOpen}
   value={prompt}
   onChange={setPrompt}
-  references={references} // 所选模型能放多张图时才传：显示 @ 按钮和素材菜单
+  references={references} // 所选模型能放多张图时才传：支持 @ 引用，有素材时显示 @ 按钮
   maxLength={model.promptLimit}
   onClear={hasInputs ? clearAll : undefined}
 />`,

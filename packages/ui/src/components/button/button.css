@@ -13,6 +13,17 @@
     outline: var(--primitive-border-width-md) solid var(--button-border);
     outline-offset: calc(var(--primitive-border-width-md) * -1);
 
+    /* 底色、文字 / 图标色、描边一起变（动效规范：变色 fast + standard）。HeroUI 只过渡底色，
+       描边和图标会先跳变、底色后到，悬停时看起来闪一下 */
+    @media (prefers-reduced-motion: no-preference) {
+      transition:
+        transform var(--duration-normal) var(--ease-standard),
+        background-color var(--duration-fast) var(--ease-standard),
+        color var(--duration-fast) var(--ease-standard),
+        outline-color var(--duration-fast) var(--ease-standard),
+        box-shadow var(--duration-fast) var(--ease-standard);
+    }
+
     @media (hover: hover) {
       &:hover,
       &[data-hovered="true"] {

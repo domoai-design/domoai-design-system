@@ -76,7 +76,7 @@ export interface PromptModalProps {
   value: string;
   /** 内容变化。 */
   onChange: (value: string) => void;
-  /** 可 @ 引用的素材。传入后（所选模型能放多张图时）显示 @ 按钮、素材菜单和标签；不传时是普通文本框。 */
+  /** 可 @ 引用的素材。传入后（所选模型能放多张图时）支持 @ 引用，数组里有素材时才显示 @ 按钮；不传时是普通文本框。 */
   references?: MentionReference[];
   /** 占位文字，与面板里的提示词框一致。 */
   placeholder?: string;

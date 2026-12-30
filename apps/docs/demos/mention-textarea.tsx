@@ -276,7 +276,7 @@ export const mentionTextAreaDocs: ComponentDocs = {
     {
       id: "empty",
       title: "没有素材 / 禁用 / 错误",
-      description: "没有可引用的素材时输入 @ 只是文字、不弹菜单，@ 按钮只把焦点放回输入框。禁用为整体 50% 透明度；错误沿用 TextArea（红色描边 + 提示）。",
+      description: "没有可引用的素材时不显示 @ 按钮，输入 @ 只是文字、不弹菜单；传了素材后按钮自动出现。禁用为整体 50% 透明度；错误沿用 TextArea（红色描边 + 提示）。",
       code: `<MentionTextArea aria-label="Prompt" references={[]} placeholder="Upload references first" footer={<MentionButton />} />
 <MentionTextArea aria-label="Prompt" isDisabled defaultValue="A robot @Image1" references={references} />
 <MentionTextArea aria-label="Prompt" isInvalid errorMessage="Something went wrong, please try again." references={references} />`,

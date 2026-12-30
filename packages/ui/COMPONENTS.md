@@ -636,7 +636,7 @@ Figma：[（待补）A018 Omni Reference「未上线」提示词 @ 引用 / 1242
 **何时使用**
 
 - 需要在提示词里引用已上传素材时使用（Omni Reference）：`references` 传 Upload 的文件（id / type / label / thumbnail / src / duration）。
-- 底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。
+- 底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。还没有素材（`references` 为空）时按钮自动不显示，不用自己判断。
 - 在 CreationPanel 里用 `height="fill"` 占满剩余高度，与 TextArea 相同。
 - 素材名称按 Image1 / Video1 / Audio1 命名（Figma 注释）；本地化名称（画像 1）也可以，名称就是值里的 `@<label>`。
 - 素材换顺序、删除或替换时，在 Upload 的 `onFilesChange` 里用 `remapMentions(prompt, 旧 references, 新 references)` 同步更新提示词：引用跟着素材走，名称变了就改成新名称；被删素材的引用保留成灰色，不会指到别的素材上。
@@ -662,7 +662,7 @@ Figma：[（待补）A018 Omni Reference「未上线」提示词 @ 引用 / 1242
 | `isInvalid / errorMessage` | `boolean / ReactNode` | — | 错误态：红色描边 + 下方提示 | — |
 | `menuLabel` | `string` | `"References"` | 素材菜单（listbox）的无障碍名称 | — |
 | `ref` | `Ref<MentionTextAreaHandle>` | — | focus() / openMention() / closeMention() / toggleMention() / clear() / element | — |
-| `MentionButton` | `Omit<ButtonProps, variant \| size \| children>` | — | 底部 @ 按钮（放在 footer 里），aria-label 默认 Mention | footerSlot AtLine |
+| `MentionButton` | `Omit<ButtonProps, variant \| size \| children>` | — | 底部 @ 按钮（放在 footer 里），aria-label 默认 Mention；`references` 为空时不显示 | footerSlot AtLine |
 
 **全能参考提示词（底部 @ 按钮）**
 
@@ -1870,7 +1870,7 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 - 上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance="attached"`，并排的上传区放进 `<CreationPanelGroup.Row>`；首尾帧都有时在 Row 里放 `<CreationPanelSwapButton>`（自动居中）。
 - 提示词框用 `<TextArea height="fill">` 占满剩余高度，不用右下角缩放手柄（写长提示词用放大按钮）；模型行图标 26；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
 - 上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Figma「提示词区」「手机端把手」注释）：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。上传区有内容且超过 1 行时才能拖，最少 1 行、最多 3 行：电脑端按住中间 8px 的间隙拖，悬停显示 2px 的线，双击回到默认高度；手机和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
-- 提示词框底部按钮（Figma「提示词区」注释）：左侧 `<MentionButton>`（@，所选模型能放多张图时才放）、`<CreationPanelClearButton>`（↻，清掉面板里的图片、视频、音频和文字），右侧 `<CreationPanelExpandButton>`（放大）。↻ 在面板有内容后才渲染，放大按钮在提示词有文字后才渲染。
+- 提示词框底部按钮（Figma「提示词区」注释）：左侧 `<MentionButton>`（@，所选模型能放多张图时才放，传了素材后自动出现）、`<CreationPanelClearButton>`（↻，清掉面板里的图片、视频、音频和文字），右侧 `<CreationPanelExpandButton>`（放大）。↻ 在面板有内容后才渲染，放大按钮在提示词有文字后才渲染。
 - 点放大按钮打开 `<PromptModal>`（Figma 16652:30822），和提示词框共用同一个 value：电脑端是居中弹窗（默认 640×560，拖四条边或四个角改大小，下次沿用，双击边或角回到默认大小），手机端是全屏编辑、底栏贴在键盘上方。
 - 字数上限传 `maxLength`：写到 90% 才显示，超出不截断、数字变红，同时把 Generate 设为 `isDisabled`；上限随所选模型变化，切模型时文字保留。
 - 底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className="flex-1"）；没有参数的功能只放 Generate。
@@ -1912,7 +1912,7 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 | `CreationPanelSplit.resizeHandle` | `"auto" \| "line" \| "grip"` | `"auto"` | 拖动方式：line 电脑端分界线；grip 手机、触屏平板的把手（提示词卡片顶部 36×4）；auto 按设备自动选 | — |
 | `CreationPanelExpandButton` | `onPress, aria-label?` | `aria-label "Expand prompt"` | 提示词框右下角放大按钮（ghost xs 纯图标 FillScreenLine），点击打开 PromptModal；提示词有文字后才渲染 | — |
 | `PromptModal.isOpen / onOpenChange / value / onChange` | `boolean / (isOpen) => void / string / (value) => void` | — | 提示词弹窗，和面板里的提示词框共用同一个值；Done、×、点遮罩、Esc 都会关闭 | platform |
-| `PromptModal.references` | `MentionReference[]` | — | 可 @ 的素材；传入后显示 @ 按钮、素材菜单和标签，不传时是普通文本框 | — |
+| `PromptModal.references` | `MentionReference[]` | — | 可 @ 的素材；传入后支持 @ 引用（素材菜单和标签，有素材时显示 @ 按钮），不传时是普通文本框 | — |
 | `PromptModal.maxLength / onClear` | `number / () => void` | — | 字数上限（同 TextArea）/ 清空面板全部输入，传入后显示 ↻ | — |
 | `PromptModal.platform` | `"auto" \| "web" \| "mobile"` | `"auto"` | web 居中弹窗（640×560，可拖到最小 480×320、最大到视口四周各留 12）/ mobile 全屏编辑；auto 在宽度小于 768 时用 mobile | — |
 | `Shot.type / thumbnail / src / children / isDisabled` | `"image" \| "video" \| "audio" / string / string / ReactNode / boolean` | `type "image"` | 提示词里的素材引用：16px 缩略图 + 名称，20 高。图片显示图片；视频显示封面（thumbnail），没有封面时取 src 的第一帧；音频显示音频图标。失效时显示 @名称（foreground-muted） | state / media |

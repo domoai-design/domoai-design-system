@@ -12,7 +12,7 @@ export const mentionTextAreaMeta: ComponentMeta = {
   usage: {
     do: [
       "需要在提示词里引用已上传素材时使用（Omni Reference）：`references` 传 Upload 的文件（id / type / label / thumbnail / src / duration）。",
-      "底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。",
+      "底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。还没有素材（`references` 为空）时按钮自动不显示，不用自己判断。",
       "在 CreationPanel 里用 `height=\"fill\"` 占满剩余高度，与 TextArea 相同。",
       "素材名称按 Image1 / Video1 / Audio1 命名（Figma 注释）；本地化名称（画像 1）也可以，名称就是值里的 `@<label>`。",
       "素材换顺序、删除或替换时，在 Upload 的 `onFilesChange` 里用 `remapMentions(prompt, 旧 references, 新 references)` 同步更新提示词：引用跟着素材走，名称变了就改成新名称；被删素材的引用保留成灰色，不会指到别的素材上。",
@@ -41,7 +41,7 @@ export const mentionTextAreaMeta: ComponentMeta = {
     { name: "isInvalid / errorMessage", type: "boolean / ReactNode", description: "错误态：红色描边 + 下方提示" },
     { name: "menuLabel", type: "string", default: '"References"', description: "素材菜单（listbox）的无障碍名称" },
     { name: "ref", type: "Ref<MentionTextAreaHandle>", description: "focus() / openMention() / closeMention() / toggleMention() / clear() / element" },
-    { name: "MentionButton", type: "Omit<ButtonProps, variant | size | children>", description: "底部 @ 按钮（放在 footer 里），aria-label 默认 Mention", figmaProp: "footerSlot AtLine" },
+    { name: "MentionButton", type: "Omit<ButtonProps, variant | size | children>", description: "底部 @ 按钮（放在 footer 里），aria-label 默认 Mention；`references` 为空时不显示", figmaProp: "footerSlot AtLine" },
   ],
   examples: [
     {

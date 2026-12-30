@@ -240,6 +240,7 @@
   .domo-frame-action {
     background: linear-gradient(var(--surface-tertiary), var(--surface-tertiary)), var(--extended-black);
     backdrop-filter: blur(var(--blur-xs));
+    transition: opacity var(--duration-fast) var(--ease-standard);
   }
 }
 

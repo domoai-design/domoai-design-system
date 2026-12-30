@@ -450,6 +450,8 @@ interface MentionContextValue {
   isOpen: boolean;
   listboxId: string;
   isDisabled: boolean;
+  /** 有没有可引用的素材 */
+  hasReferences: boolean;
 }
 
 const MentionTextAreaContext = createContext<MentionContextValue | null>(null);
@@ -465,9 +467,11 @@ export interface MentionButtonProps extends Omit<ButtonProps, "variant" | "size"
  * 底部栏的 @ 按钮（Figma footerSlot 里的 AtLine，Button secondary xs 纯图标）。放在 MentionTextArea 的 `footer` 里：
  * 点击在光标处插入 @ 并打开素材菜单，菜单开着时再点一次关闭（Figma 注释「交互规则同理」）。点击不会把焦点从输入区移走。
  * 所选模型能放多张图时才放这个按钮；只能放 1 张的模型、首尾帧、视频转视频、数字人不放。
+ * 还没有可引用的素材（`references` 为空）时不显示：点了也没有东西可选。
  */
 export function MentionButton({ "aria-label": ariaLabel = "Mention", size = "xs", isDisabled, className, ...rest }: MentionButtonProps) {
   const ctx = useContext(MentionTextAreaContext);
+  if (ctx && !ctx.hasReferences) return null;
   return (
     <Button
       {...rest}
@@ -1085,7 +1089,7 @@ export function MentionTextArea({
   const reduceMotion = useReducedMotion() ?? false;
 
   return (
-    <MentionTextAreaContext.Provider value={{ toggleMention, isOpen: isMenuOpen, listboxId, isDisabled }}>
+    <MentionTextAreaContext.Provider value={{ toggleMention, isOpen: isMenuOpen, listboxId, isDisabled, hasReferences: references.length > 0 }}>
       <FieldInputContext.Provider value={inputContext}>
         <TokenField<TokenFieldValue<string>>
           value={field}
