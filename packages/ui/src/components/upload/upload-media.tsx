@@ -16,7 +16,7 @@ import { claimPlayback } from "../../lib/exclusive-audio.ts";
  * UploadMedia — Figma: Upload 页 / UploadMedia 组件集 #12906:88969
  * （state default / hover / playing × platform web / mobile × type image / video / audio；注释「序号与时长」在 #12906:89130，「音频播放」在 #15915:3286）。
  * 已上传素材的格子：左上角序号角标（Image 1 / Video 1 / Audio 1），视频左下角总时长。
- * - web 144：悬停（或键盘聚焦）才显示右上角 ×、右下角替换 / 编辑（xs 28）；音频格子在波形下显示「当前 / 总时长」，左下角是播放 / 暂停，播放中一直显示暂停。
+ * - web 144：悬停（或键盘聚焦）才显示右上角 ×、右下角替换 / 编辑（xs 28）；点图片、视频格子（按钮以外）打开预览 UploadPreview；音频格子在波形下显示「当前 / 总时长」，左下角是播放 / 暂停，播放中一直显示暂停。
  * - mobile 113：只常显序号和 ×（sm 32）；点格子（× 以外）打开预览 UploadPreview，替换 / 编辑 / 删除都在预览里；音频在左下角显示总时长。
  * Upload 组件的「已上传」状态也复用这里的 MediaTile、AudioWave。
  */
@@ -28,7 +28,7 @@ export const uploadMediaStyles = tv({
     duration: "domo-upload__chip pointer-events-none absolute bottom-1 left-1",
     remove: "absolute right-1 top-1",
     bottomActions: "absolute bottom-1 right-1 flex items-center gap-1",
-    /** 点格子打开预览（mobile）：整格透明按钮，叠在图片上、按钮下 */
+    /** 点格子打开预览：整格透明按钮，叠在图片上、按钮下 */
     press: "absolute inset-0 cursor-pointer outline-none data-[focus-visible]:focus-ring",
     audio: "flex size-full flex-col items-center justify-center px-2",
     /** 尺寸与圆角（MediaTile 本身不带尺寸，由使用方给出） */
@@ -367,7 +367,7 @@ export interface MediaTileProps {
   onReplace?: (file: File) => void;
   replaceAccept?: string[];
   onEdit?: () => void;
-  /** 点格子（× 以外）打开预览（mobile）。传入后音频波形只展示、不可拖动。 */
+  /** 点格子（按钮以外）打开预览。传入后音频波形只展示、不可拖动。 */
   onPreview?: () => void;
   removeLabel?: string;
   replaceLabel?: string;
@@ -539,7 +539,7 @@ export interface UploadMediaProps {
   accept?: string[];
   /** 编辑（web，图片 / 视频）：传入才显示右下角编辑按钮。mobile 不显示（编辑在 UploadPreview 里）。 */
   onEdit?: () => void;
-  /** 点格子（× 以外）打开预览（mobile）：传入后整格可点，通常打开 UploadPreview。 */
+  /** 点格子（按钮以外）打开预览：传入后整格可点，通常打开 UploadPreview。web 的音频没有（直接在格子上播放）。 */
   onPreview?: () => void;
   /** 删除按钮无障碍名称，默认 "Remove"。 */
   removeLabel?: string;
@@ -560,7 +560,7 @@ export interface UploadMediaProps {
  * 已上传素材的格子（图片 / 视频 / 音频）。hover 态由组件内部处理。
  *
  * @example
- * <UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} />
+ * <UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} onPreview={openPreview} />
  * <UploadMedia platform="mobile" type="video" src={url} label="Video 1" onRemove={remove} onPreview={openPreview} />
  */
 export function UploadMedia({
@@ -585,7 +585,7 @@ export function UploadMedia({
       onReplace={web ? onReplace : undefined}
       replaceAccept={accept ?? [`${type}/*`]}
       onEdit={web ? onEdit : undefined}
-      onPreview={web ? undefined : onPreview}
+      onPreview={web && type === "audio" ? undefined : onPreview}
       className={s.frame({ className })}
     />
   );

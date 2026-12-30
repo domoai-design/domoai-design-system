@@ -160,8 +160,8 @@ export interface UploadProps {
    */
   onMobileAddPress?: (actions: UploadAddActions) => void;
   /**
-   * mobile：点已上传的素材（× 以外的位置）时调用，通常打开 UploadPreview（替换、编辑、删除都在预览里）。
-   * 传入后手机端音频波形只展示、不可拖动。
+   * 点已上传的素材（按钮以外的位置）时调用，通常打开 UploadPreview。desktop 只有图片、视频（音频直接在格子上播放）；
+   * mobile 三种都有，替换、编辑、删除在预览里，传入后音频波形只展示、不可拖动。多素材网格里按住拖动是换顺序，不会触发。
    */
   onPreview?: (file: UploadFile) => void;
   /**
@@ -568,7 +568,7 @@ function ContainTile({
         actionSize="sm"
         onRemove={onRemove}
         onEdit={desktop ? onEdit : undefined}
-        onPreview={desktop ? undefined : onPreview}
+        onPreview={onPreview}
         onMediaSize={(w, h) => {
           if (w > 0 && h > 0) setNatural(w / h);
         }}
@@ -822,7 +822,7 @@ export function Upload({
                 <UploadingStatus text={uploadingText} progress={f.progress} gapClass={desktop ? "gap-1" : "gap-3"} />
               </div>
             ) : (
-              // Figma UploadMedia：web 悬停显示 ×、替换 / 编辑（xs 28）；mobile 只常显 ×（sm 32），点格子预览
+              // Figma UploadMedia：web 悬停显示 ×、替换 / 编辑（xs 28）；mobile 只常显 ×（sm 32）；点格子预览
               <MediaTile
                 type={f.type}
                 src={f.url}
@@ -838,7 +838,8 @@ export function Upload({
                 onReplace={desktop ? (file) => replaceFile(f, [file]) : undefined}
                 replaceAccept={acceptList}
                 onEdit={desktop && onEdit ? () => onEdit(f) : undefined}
-                onPreview={!desktop && onPreview ? onTap(() => onPreview(f)) : undefined}
+                // 电脑端的音频直接在格子上播放，不打开预览
+                onPreview={onPreview && !(desktop && f.type === "audio") ? onTap(() => onPreview(f)) : undefined}
                 className="aspect-square w-full rounded-xl"
               />
             )
@@ -926,7 +927,7 @@ export function Upload({
         ) : null}
 
         {state === "filled" && item && item.type !== "audio" && !contain ? (
-          // desktop：202 正方形预览（radius lg），悬停整块显示 × 和编辑（sm 32）；mobile：整格 136，只常显 ×（xs 28），点格子预览
+          // desktop：202 正方形预览（radius lg），悬停整块显示 × 和编辑（sm 32）；mobile：整格 136，只常显 ×（xs 28）；点图预览
           <MediaTile
             type={item.type}
             src={item.url}
@@ -938,7 +939,7 @@ export function Upload({
             actionSize={desktop ? "sm" : "xs"}
             onRemove={() => removeFile(item)}
             onEdit={desktop && onEdit ? () => onEdit(item) : undefined}
-            onPreview={!desktop && onPreview ? () => onPreview(item) : undefined}
+            onPreview={onPreview ? () => onPreview(item) : undefined}
             className={desktop ? "aspect-square h-full rounded-lg" : "size-full rounded-xl"}
           />
         ) : null}

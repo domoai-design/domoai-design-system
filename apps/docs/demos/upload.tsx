@@ -3,6 +3,7 @@
 import {
   Upload,
   UploadMedia,
+  UploadPreview,
   type UploadFile,
   type UploadFit,
   type UploadMediaKind,
@@ -17,15 +18,37 @@ import type { ComponentDocs } from "./types";
 const IMG = withBase("/visual/upload-sample-image.jpg");
 const IMG_LANDSCAPE = withBase("/visual/upload-sample-video-poster.jpg");
 const IMG_PORTRAIT = withBase("/visual/upload-sample-image-portrait.jpg");
+const VIDEO = withBase("/visual/mention-sample-video.webm");
 const MEDIA_KINDS: UploadMediaKind[] = ["image", "video", "audio", "r2v"];
 const UPLOAD_SIZES: UploadSize[] = ["desktop", "mobile"];
 const UPLOAD_FITS: UploadFit[] = ["cover", "contain"];
 const noop = () => {};
 
+/** Upload + UploadPreview：点素材看大图。 */
+function UploadWithPreview({ files = [], onFilesChange, ...props }: Omit<UploadProps, "onPreview">) {
+  const [preview, setPreview] = useState<UploadFile | null>(null);
+  return (
+    <>
+      <Upload {...props} files={files} onFilesChange={onFilesChange} onPreview={setPreview} />
+      <UploadPreview
+        platform={props.size === "mobile" ? "mobile" : "web"}
+        file={preview}
+        isOpen={preview != null}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null);
+        }}
+        onReplace={(next, prev) => onFilesChange?.(files.map((f) => (f.id === prev.id ? next : f)))}
+        onEdit={noop}
+        onDelete={(f) => onFilesChange?.(files.filter((x) => x.id !== f.id))}
+      />
+    </>
+  );
+}
+
 /** 受控上传区：选择 / 拖入 / 粘贴的文件写回 state（不模拟上传进度，与生成的代码一致）。 */
-function ControlledUpload(props: Omit<UploadProps, "files" | "onFilesChange">) {
+function ControlledUpload(props: Omit<UploadProps, "files" | "onFilesChange" | "onPreview">) {
   const [files, setFiles] = useState<UploadFile[]>([]);
-  return <Upload {...props} files={files} onFilesChange={setFiles} />;
+  return <UploadWithPreview {...props} files={files} onFilesChange={setFiles} />;
 }
 
 /**
@@ -56,7 +79,7 @@ function UploadPlayground() {
           desktop ? "onChooseFromAssets={openAssets}" : "onMobileAddPress={openAssetsPanel}",
           desktop && v.media === "audio" ? "onRecordAudio={record}" : "",
           desktop && v.media === "audio" ? "onTextToSpeech={openTts}" : "",
-          desktop ? "" : "onPreview={openPreview}",
+          "onPreview={openPreview}",
           v.showTutorial ? "onTutorialPress={openTutorial}" : "",
           v.isDisabled ? "isDisabled" : "",
         ].filter(Boolean);
@@ -123,7 +146,7 @@ function Demo({
     <div
       className={size === "desktop" ? "w-[444px] max-w-full" : undefined}
     >
-      <Upload
+      <UploadWithPreview
         media={media}
         size={size}
         description={description}
@@ -143,7 +166,7 @@ const SAMPLE: Record<string, UploadFile[]> = {
   image: [{ id: "i", type: "image", url: IMG }],
   landscape: [{ id: "l", type: "image", url: IMG_LANDSCAPE }],
   portrait: [{ id: "p", type: "image", url: IMG_PORTRAIT }],
-  video: [{ id: "v", type: "video", poster: IMG_LANDSCAPE, duration: 5 }],
+  video: [{ id: "v", type: "video", url: VIDEO, poster: IMG_LANDSCAPE, duration: 5 }],
   audio: [{ id: "a", type: "audio", duration: 3 }],
   r2v: [
     { id: "1", type: "image", url: IMG },
@@ -184,7 +207,7 @@ function Filled({
               : undefined
       }
     >
-      <Upload
+      <UploadWithPreview
         media={media}
         size={size}
         fit={fit}
@@ -192,7 +215,6 @@ function Filled({
         onFilesChange={setFiles}
         onChooseFromAssets={noop}
         onEdit={noop}
-        onPreview={noop}
       />
     </div>
   );
@@ -222,8 +244,8 @@ export const uploadDocs: ComponentDocs = {
       id: "states",
       title: "上传中 / 已上传",
       description:
-        'state 由文件决定：status="uploading" 显示转圈与进度；完成后显示 202 正方形预览，悬停整块才出现 × 和编辑；视频左下角显示时长。音频与图片 / 视频一致：悬停出现 × 和替换，波形下显示「当前 / 总时长」，点击 / 拖动波形播放。只能传 1 个的上传区不显示序号。',
-      code: `<Upload files={[{ id: "u", type: "image", status: "uploading", progress: 45 }]} />\n<Upload files={[{ id: "i", type: "image", url }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="video" files={[{ id: "v", type: "video", url, poster, duration: 5 }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="audio" files={[{ id: "a", type: "audio", url, duration: 3 }]} onFilesChange={setFiles} />`,
+        'state 由文件决定：status="uploading" 显示转圈与进度；完成后显示 202 正方形预览，悬停整块才出现 × 和编辑，点图看大图（onPreview 打开 UploadPreview）；视频左下角显示时长。音频与图片 / 视频一致：悬停出现 × 和替换，波形下显示「当前 / 总时长」，点击 / 拖动波形播放。只能传 1 个的上传区不显示序号。',
+      code: `<Upload files={[{ id: "u", type: "image", status: "uploading", progress: 45 }]} />\n<Upload files={[{ id: "i", type: "image", url }]} onFilesChange={setFiles} onEdit={edit} onPreview={setPreview} />\n<Upload media="video" files={[{ id: "v", type: "video", url, poster, duration: 5 }]} onFilesChange={setFiles} onEdit={edit} />\n<Upload media="audio" files={[{ id: "a", type: "audio", url, duration: 3 }]} onFilesChange={setFiles} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Filled media="image" files={SAMPLE.uploading!} />
@@ -270,8 +292,8 @@ export const uploadDocs: ComponentDocs = {
       id: "r2v",
       title: "参考生视频（多素材）",
       description:
-        'media="r2v"（或任意 media 加 maxFiles > 1）：有文件后固定 3 列，按当前顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字）。拖动格子换顺序，序号跟着变，按 Esc 放回；手机端长按拿起。web 悬停格子出现 ×、替换、编辑，音频多一个播放 / 暂停；mobile 只常显 ×，点格子预览。',
-      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />\n\n// 面板里有提示词 @ 引用时：换顺序、删除、替换后，引用仍指向原来的素材\n<Upload media="r2v" files={files} onFilesChange={(next) => {\n  setPrompt((v) => remapMentions(v, toReferences(files), toReferences(next)));\n  setFiles(next);\n}} />\n\n<Upload media="r2v" size="mobile" files={files} onFilesChange={setFiles} onMobileAddPress={openAssetsPanel} onPreview={setPreview} />`,
+        'media="r2v"（或任意 media 加 maxFiles > 1）：有文件后固定 3 列，按当前顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字）。拖动格子换顺序，序号跟着变，按 Esc 放回；手机端长按拿起。web 悬停格子出现 ×、替换、编辑，点图片、视频看大图，音频多一个播放 / 暂停；mobile 只常显 ×，点格子预览。',
+      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} onPreview={setPreview} />\n\n// 面板里有提示词 @ 引用时：换顺序、删除、替换后，引用仍指向原来的素材\n<Upload media="r2v" files={files} onFilesChange={(next) => {\n  setPrompt((v) => remapMentions(v, toReferences(files), toReferences(next)));\n  setFiles(next);\n}} />\n\n<Upload media="r2v" size="mobile" files={files} onFilesChange={setFiles} onMobileAddPress={openAssetsPanel} onPreview={setPreview} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Demo media="r2v" />
@@ -285,7 +307,7 @@ export const uploadDocs: ComponentDocs = {
       id: "upload-media",
       title: "UploadMedia 格子",
       description:
-        "web 144px：悬停显示 ×、替换、编辑（xs 28）；视频左下角时长；音频波形下显示「当前 / 总时长」。mobile 113px：只常显序号和 ×（sm 32），点格子调 onPreview；音频左下角显示总时长。",
+        "web 144px：悬停显示 ×、替换、编辑（xs 28），传 onPreview 后点图片、视频打开预览；视频左下角时长；音频波形下显示「当前 / 总时长」。mobile 113px：只常显序号和 ×（sm 32），点格子调 onPreview；音频左下角显示总时长。",
       code: `<UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} />\n<UploadMedia type="video" src={videoUrl} poster={poster} duration={5} label="Video 1" onRemove={remove} onReplace={replace} onEdit={edit} />\n<UploadMedia type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onReplace={replace} />\n<UploadMedia platform="mobile" type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onPreview={openPreview} />`,
       render: () => (
         <div className="flex flex-col gap-4">

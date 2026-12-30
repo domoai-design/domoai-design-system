@@ -566,32 +566,29 @@ const renderUpload = (u: UploadSpec, slot: string, ctx: PanelContext) => <PanelU
 function PanelUpload({ spec: u, slot, ctx }: { spec: UploadSpec; slot: string; ctx: PanelContext }) {
   const mobile = ctx.platform === "mobile";
   const files = ctx.inputs.files[slot] ?? [];
-  // 手机端点素材打开全屏预览，替换、删除在预览里
+  // 点素材打开全屏预览；手机端的替换、删除在预览里
   const [preview, setPreview] = useState<UploadFile | null>(null);
-  const upload = (
-    <Upload
-      media={u.media}
-      size={mobile ? "mobile" : "desktop"}
-      fit={mobile ? "contain" : undefined}
-      title={mobile ? u.mobileTitle : u.title}
-      description={u.description}
-      height={u.aspectRatio ? undefined : mobile ? (u.height ? 113 : MOBILE_UPLOAD_HEIGHT) : u.height}
-      aspectRatio={u.aspectRatio}
-      maxFiles={u.maxFiles}
-      addLabel={mobile ? undefined : u.addLabel}
-      files={files}
-      onFilesChange={(next) => setFiles(ctx, slot, next)}
-      onChooseFromAssets={u.assets ? noop : undefined}
-      onTutorialPress={u.tutorial ? (ctx.openTutorial?.(slot) ?? noop) : undefined}
-      onEdit={noop}
-      onPreview={setPreview}
-    />
-  );
-  if (!mobile) return upload;
   return (
     <>
-      {upload}
+      <Upload
+        media={u.media}
+        size={mobile ? "mobile" : "desktop"}
+        fit={mobile ? "contain" : undefined}
+        title={mobile ? u.mobileTitle : u.title}
+        description={u.description}
+        height={u.aspectRatio ? undefined : mobile ? (u.height ? 113 : MOBILE_UPLOAD_HEIGHT) : u.height}
+        aspectRatio={u.aspectRatio}
+        maxFiles={u.maxFiles}
+        addLabel={mobile ? undefined : u.addLabel}
+        files={files}
+        onFilesChange={(next) => setFiles(ctx, slot, next)}
+        onChooseFromAssets={u.assets ? noop : undefined}
+        onTutorialPress={u.tutorial ? (ctx.openTutorial?.(slot) ?? noop) : undefined}
+        onEdit={noop}
+        onPreview={setPreview}
+      />
       <UploadPreview
+        platform={mobile ? "mobile" : "web"}
         file={preview}
         isOpen={preview != null}
         onOpenChange={(open) => {
@@ -1105,7 +1102,7 @@ const attr = (name: string, v: unknown) => (v == null || v === false ? "" : v ==
 /** files：受控写法用到的变量名（如 files / images） */
 function uploadCode(u: UploadSpec, files = "files") {
   const setter = `set${files[0]!.toUpperCase()}${files.slice(1)}`;
-  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("description", u.description)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${attr("maxFiles", u.maxFiles)}${attr("addLabel", u.addLabel)} files={${files}} onFilesChange={${setter}}${u.assets ? " onChooseFromAssets={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
+  return `<Upload media="${u.media}"${attr("title", u.title)}${attr("description", u.description)}${attr("height", u.height)}${attr("aspectRatio", u.aspectRatio)}${attr("maxFiles", u.maxFiles)}${attr("addLabel", u.addLabel)} files={${files}} onFilesChange={${setter}} onPreview={setPreview}${u.assets ? " onChooseFromAssets={openAssets}" : ""}${u.tutorial ? " onTutorialPress={openTutorial}" : ""} />`;
 }
 
 function blockCode(b: Block): string {
@@ -1367,7 +1364,7 @@ export const creationPanelDocs: ComponentDocs = {
         "上传区后面紧跟提示词时用 CreationPanelSplit：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。素材超过 1 行时可以拖两者之间的间隙（最少 1 行、最多 3 行），悬停显示 2px 的线，按住才能拖，双击回到默认高度；也可以 Tab 聚焦后用 ↑ / ↓ 调整。上传区为空或只有 1 行时不能拖。",
       center: true,
       code: `<CreationPanelSplit
-  top={<Upload media="r2v" maxFiles={20} files={files} onFilesChange={setFiles} />}
+  top={<Upload media="r2v" maxFiles={20} files={files} onFilesChange={setFiles} onPreview={openPreview} />}
   bottom={<MentionTextArea title="Prompt" height="fill" … />}
 />`,
       render: () => <CreationPanelPreset id="omni-reference" files={OVERFLOW_FILES} />,

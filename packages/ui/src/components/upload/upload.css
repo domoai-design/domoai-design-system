@@ -47,6 +47,11 @@
       cursor: grabbing;
       box-shadow: var(--shadow-200);
 
+      /* 盖住预览按钮的 cursor-pointer */
+      & button {
+        cursor: grabbing !important;
+      }
+
       /* 拖着的时候按钮用不上，收起来 */
       & .domo-upload__action {
         visibility: hidden;

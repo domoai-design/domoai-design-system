@@ -4,9 +4,22 @@ import { ChangeLineIcon, CloseLineIcon, ReeditLineIcon, TextToSpeechFillIcon, Tr
 import { motionSpring } from "@domoai/tokens";
 import { Modal as HeroModal } from "@heroui/react";
 import { animate, motion, useMotionValue, useReducedMotion, type MotionValue } from "motion/react";
-import { useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode,
+  type RefObject,
+  type WheelEvent as ReactWheelEvent,
+} from "react";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
 import { FileTrigger } from "react-aria-components";
+import { claimPlayback } from "../../lib/exclusive-audio.ts";
+import { useMediaQuery } from "../../lib/use-media-query.ts";
 import { AudioPlayer } from "../audio-player/audio-player.tsx";
 import { Button } from "../button/button.tsx";
 import { WaveformPlayer } from "../waveform-player/waveform-player.tsx";
@@ -14,8 +27,15 @@ import { ACCEPT_BY_TYPE, createUploadFile, type UploadFile } from "../upload/upl
 import { formatUploadTime } from "../upload/upload-media.tsx";
 
 /**
- * UploadPreview — Figma: Upload 页 / UploadPreview 组件集 #16005:40373（media image / video / audio；注释「手机端素材预览」在 #16005:40227）。
- * 手机端点已上传的素材格（× 以外的位置）打开的全屏预览：
+ * UploadPreview — Figma: Upload 页 / UploadPreview 组件集 #16005:40373（media × platform；注释「手机端素材预览」在 #16005:40227，「电脑端素材预览」在 #16794:697）。
+ *
+ * 电脑端点图片、视频格子（按钮以外的位置）打开，只用来看大图：
+ * - 遮罩 surface/backdrop + blur/sm，素材在四周留 24 的区域里按原比例放到最大（radius lg），右上角 ×。
+ * - 单击图片放大 1.5 倍（以点击处为中心），再单击还原；放大后拖动或滚动查看。
+ * - 视频点画面播放 / 暂停，播放条叠在画面底部；全屏时播放条也在。
+ * - 点遮罩、× 或按 Esc 关闭。替换、编辑、删除仍在格子的悬停按钮上，预览里没有；音频直接在格子上播放，不打开预览。
+ *
+ * 手机端点已上传的素材格（× 以外的位置）打开：
  * - 右上角浮着 ×（无顶栏），点 × 或下滑关闭；Esc 也能关闭。
  * - 图片、视频在四周留 12 的区域里按原比例完整显示（radius lg）。图片可双指缩放、双击放大（最大 3 倍），再双击还原；
  *   放大后单指拖动查看，放大时下滑不关闭。视频和音频不缩放。
@@ -27,6 +47,8 @@ import { formatUploadTime } from "../upload/upload-media.tsx";
  */
 
 export interface UploadPreviewProps {
+  /** 平台，对应 Figma `platform`。auto（默认）在宽度小于 768 时用 mobile。 */
+  platform?: "auto" | "web" | "mobile";
   /** 是否打开（受控）。 */
   isOpen?: boolean;
   /** 初始是否打开（非受控）。 */
@@ -35,21 +57,21 @@ export interface UploadPreviewProps {
   onOpenChange?: (isOpen: boolean) => void;
   /**
    * 预览的素材，`type` 对应 Figma `media`（image / video / audio）。图片 / 视频用 `url`（视频可带 `poster`），
-   * 音频显示 `name` 和 `duration`（不传时读取元数据）。关闭时可以清空：退场动画期间仍显示上一个素材。
+   * 音频显示 `name` 和 `duration`（不传时读取元数据），只有 mobile 有。关闭时可以清空：退场动画期间仍显示上一个素材。
    */
   file?: UploadFile | null;
-  /** Replace 允许的文件类型，默认按素材类型（如 `["image/*"]`）。 */
+  /** mobile：Replace 允许的文件类型，默认按素材类型（如 `["image/*"]`）。 */
   accept?: string[];
   /**
-   * 点 Replace 选好文件后回调（新文件已包装成 UploadFile，带 blob 预览地址和原始 File），随后关闭预览。传入才显示 Replace。
+   * mobile：点 Replace 选好文件后回调（新文件已包装成 UploadFile，带 blob 预览地址和原始 File），随后关闭预览。传入才显示 Replace。
    * 通常写成 `setFiles(fs => fs.map(f => f.id === prev.id ? next : f))`；新 blob URL 由使用方负责释放。
    */
   onReplace?: (next: UploadFile, prev: UploadFile) => void;
-  /** 点 Edit（同 web 的编辑）。传入才显示；音频没有 Edit。不会自动关闭预览。 */
+  /** mobile：点 Edit（同 web 格子上的编辑）。传入才显示；音频没有 Edit。不会自动关闭预览。 */
   onEdit?: (file: UploadFile) => void;
-  /** 点 Delete 删除素材，随后关闭预览。传入才显示。 */
+  /** mobile：点 Delete 删除素材，随后关闭预览。传入才显示。 */
   onDelete?: (file: UploadFile) => void;
-  /** 音频的播放条（Figma WaveformPlayer，351×44），放在中间信息下方。不传时默认用 `<WaveformPlayer src={file.url} duration={file.duration} />`。 */
+  /** mobile：音频的播放条（Figma WaveformPlayer，351×44），放在中间信息下方。不传时默认用 `<WaveformPlayer src={file.url} duration={file.duration} />`。 */
   audioPlayer?: ReactNode;
   /** Replace 按钮文字，默认 "Replace"。 */
   replaceLabel?: string;
@@ -59,12 +81,21 @@ export interface UploadPreviewProps {
   deleteLabel?: string;
   /** 关闭按钮的读屏文字，默认 "Close"。 */
   closeLabel?: string;
+  /** web 图片放大 / 还原的读屏文字，默认 "Zoom in" / "Zoom out"。 */
+  zoomInLabel?: string;
+  zoomOutLabel?: string;
   /** 浮层渲染到的容器，默认 document.body。 */
   portalContainer?: HTMLElement | null;
   /** 对话框名称，默认用文件名（没有时为 "Preview"）。 */
   "aria-label"?: string;
 }
 
+/** web 单击放大的倍数（Figma 639×852 → 958×1278）。 */
+const WEB_SCALE = 1.5;
+/** web 放大后按方向键每次移动多少（px）。 */
+const PAN_STEP = 80;
+/** 鼠标移动超过这个距离算拖动，不算单击（px）。 */
+const CLICK_SLOP = 4;
 /** 双指 / 双击缩放的上限（Figma 注释：最大 3 倍）。 */
 const MAX_SCALE = 3;
 /** 双击放大到的倍数（不超过 MAX_SCALE；再双击还原）。 */
@@ -105,28 +136,73 @@ function enterFullscreen(video: HTMLVideoElement | null) {
   else v.webkitEnterFullscreen?.();
 }
 
-/** 视频：按原比例完整显示，下方 AudioPlayer 播放条（Figma Controls：上下 8，带音量、全屏）。 */
-function VideoPreview({ file, stage }: { file: UploadFile; stage: StageProps }) {
+/** 视频和播放条（AudioPlayer 带音量、全屏）共用的状态。 */
+function useVideoPlayer(file: UploadFile) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [time, setTime] = useState(0);
   const [duration, setDuration] = useState(file.duration ?? 0);
   const [muted, setMuted] = useState(false);
   const [volume, setVolume] = useState(1);
+  const setPlayback = (next: boolean) => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (next) void v.play().catch(() => setPlaying(false));
+    else v.pause();
+  };
+  return {
+    videoRef,
+    toggle: () => setPlayback(videoRef.current?.paused ?? true),
+    setDuration,
+    videoProps: {
+      ref: videoRef,
+      src: file.url || undefined,
+      poster: file.poster,
+      playsInline: true,
+      preload: "metadata",
+      onPlay: () => {
+        setPlaying(true);
+        // 格子里正在播的音频停下
+        if (videoRef.current) claimPlayback(videoRef.current);
+      },
+      onPause: () => setPlaying(false),
+      onEnded: () => setPlaying(false),
+      onTimeUpdate: () => setTime(videoRef.current?.currentTime ?? 0),
+    },
+    playerProps: {
+      "aria-label": "Video player",
+      isPlaying: playing,
+      onPlayingChange: setPlayback,
+      currentTime: time,
+      onTimeChange: (t: number) => {
+        setTime(t);
+        if (videoRef.current) videoRef.current.currentTime = t;
+      },
+      duration,
+      showVolume: true,
+      isMuted: muted,
+      onMutedChange: (m: boolean) => {
+        setMuted(m);
+        if (videoRef.current) videoRef.current.muted = m;
+      },
+      volume,
+      onVolumeChange: (n: number) => {
+        setVolume(n);
+        if (videoRef.current) videoRef.current.volume = n;
+      },
+    },
+  };
+}
+
+/** 手机端视频：按原比例完整显示，下方 AudioPlayer 播放条（Figma Controls：上下 8，带音量、全屏）。 */
+function VideoPreview({ file, stage }: { file: UploadFile; stage: StageProps }) {
+  const { videoRef, videoProps, playerProps, setDuration } = useVideoPlayer(file);
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
       <div {...stage} className="relative min-h-0 flex-1 touch-none select-none">
         <div className="absolute inset-0 flex items-center justify-center">
           <video
-            ref={videoRef}
-            src={file.url || undefined}
-            poster={file.poster}
-            playsInline
-            preload="metadata"
-            onPlay={() => setPlaying(true)}
-            onPause={() => setPlaying(false)}
-            onEnded={() => setPlaying(false)}
-            onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
+            {...videoProps}
             onLoadedMetadata={(e) => {
               if (Number.isFinite(e.currentTarget.duration)) setDuration(e.currentTarget.duration);
             }}
@@ -135,34 +211,7 @@ function VideoPreview({ file, stage }: { file: UploadFile; stage: StageProps }) 
         </div>
       </div>
       <div className="py-2">
-        <AudioPlayer
-          aria-label="Video player"
-          isPlaying={playing}
-          onPlayingChange={(next) => {
-            const v = videoRef.current;
-            if (!v) return;
-            if (next) void v.play().catch(() => setPlaying(false));
-            else v.pause();
-          }}
-          currentTime={time}
-          onTimeChange={(t) => {
-            setTime(t);
-            if (videoRef.current) videoRef.current.currentTime = t;
-          }}
-          duration={duration}
-          showVolume
-          isMuted={muted}
-          onMutedChange={(m) => {
-            setMuted(m);
-            if (videoRef.current) videoRef.current.muted = m;
-          }}
-          volume={volume}
-          onVolumeChange={(n) => {
-            setVolume(n);
-            if (videoRef.current) videoRef.current.volume = n;
-          }}
-          onFullscreenChange={() => enterFullscreen(videoRef.current)}
-        />
+        <AudioPlayer {...playerProps} onFullscreenChange={() => enterFullscreen(videoRef.current)} />
       </div>
     </div>
   );
@@ -199,41 +248,20 @@ function AudioPreview({ file, stage, player }: { file: UploadFile; stage: StageP
   );
 }
 
-function PreviewContent({
-  file,
-  close,
-  accept,
-  onReplace,
-  onEdit,
-  onDelete,
-  audioPlayer,
-  replaceLabel,
-  editLabel,
-  deleteLabel,
-  closeLabel,
-}: Required<Pick<UploadPreviewProps, "replaceLabel" | "editLabel" | "deleteLabel" | "closeLabel">> &
-  Pick<UploadPreviewProps, "accept" | "onReplace" | "onEdit" | "onDelete" | "audioPlayer"> & {
-    file: UploadFile;
-    close: () => void;
-  }) {
+/** 图片缩放与平移：scale 以图片中心为原点，图片在舞台里居中。手机端和电脑端共用。 */
+function useImageZoom() {
   const reduceMotion = useReducedMotion();
-  const dragY = useMotionValue(0);
   const scale = useMotionValue(1);
   const tx = useMotionValue(0);
   const ty = useMotionValue(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
-  const pointers = useRef(new Map<number, Point>());
-  const gesture = useRef<Gesture>({ kind: "idle" });
-  const lastTap = useRef<{ t: number; p: Point } | null>(null);
-  const zoomable = file.type === "image";
 
   const to = (mv: MotionValue<number>, v: number) => {
     if (reduceMotion) mv.set(v);
     else animate(mv, v, motionSpring("snappy"));
   };
-  const zoomed = () => scale.get() > 1.01;
-  /** 相对舞台中心的坐标（图片在舞台里居中，缩放原点是图片中心）。 */
+  /** 相对舞台中心的坐标。 */
   const rel = (p: Point) => {
     const r = stageRef.current?.getBoundingClientRect();
     return r ? { x: p.x - (r.left + r.width / 2), y: p.y - (r.top + r.height / 2) } : { x: 0, y: 0 };
@@ -253,6 +281,234 @@ function PreviewContent({
     to(tx, c.x);
     to(ty, c.y);
   };
+  /** 放大到 s 倍，点击处的那一点留在原位。 */
+  const zoomAt = (s: number, p: Point) => {
+    const r = rel(p);
+    zoomTo(s, r.x * (1 - s), r.y * (1 - s));
+  };
+  return { stageRef, imgRef, scale, tx, ty, to, rel, clamp, zoomTo, zoomAt };
+}
+
+/** 按原比例放到最大的框（外层是尺寸容器）：宽 = min(可用宽, 可用高 × 比例)，高由 aspect-ratio 推出。 */
+const FIT_BOX = "aspect-(--preview-ratio) w-[min(100cqw,calc(100cqh*var(--preview-ratio)))]";
+const fitStyle = (ratio: number) => ({ "--preview-ratio": ratio }) as CSSProperties;
+
+/** 电脑端图片：单击放大 / 还原，放大后拖动、滚动或按方向键查看。 */
+function WebImage({
+  file,
+  zoom,
+  zoomInLabel,
+  zoomOutLabel,
+  isZoomed,
+  setZoomed,
+}: {
+  file: UploadFile;
+  zoom: ReturnType<typeof useImageZoom>;
+  zoomInLabel: string;
+  zoomOutLabel: string;
+  isZoomed: boolean;
+  setZoomed: (next: boolean) => void;
+}) {
+  const { imgRef, scale, tx, ty, to, clamp, zoomTo, zoomAt } = zoom;
+  const [ratio, setRatio] = useState(file.width && file.height ? file.width / file.height : null);
+  const [isPanning, setPanning] = useState(false);
+  const press = useRef<{ start: Point; tx: number; ty: number; moved: boolean } | null>(null);
+
+  const toggle = (at?: Point) => {
+    if (isZoomed) zoomTo(1, 0, 0);
+    else if (at) zoomAt(WEB_SCALE, at);
+    else zoomTo(WEB_SCALE, 0, 0);
+    setZoomed(!isZoomed);
+  };
+  const end = () => {
+    press.current = null;
+    setPanning(false);
+  };
+  const onKeyDown = (e: ReactKeyboardEvent) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      if (!e.repeat) toggle();
+      return;
+    }
+    const dx = e.key === "ArrowLeft" ? 1 : e.key === "ArrowRight" ? -1 : 0;
+    const dy = e.key === "ArrowUp" ? 1 : e.key === "ArrowDown" ? -1 : 0;
+    if (!isZoomed || (!dx && !dy)) return;
+    e.preventDefault();
+    const c = clamp(WEB_SCALE, tx.get() + dx * PAN_STEP, ty.get() + dy * PAN_STEP);
+    to(tx, c.x);
+    to(ty, c.y);
+  };
+
+  return (
+    <motion.img
+      ref={imgRef}
+      src={file.url}
+      alt=""
+      role="button"
+      tabIndex={0}
+      aria-label={isZoomed ? zoomOutLabel : zoomInLabel}
+      draggable={false}
+      data-preview-media=""
+      onLoad={(e) => {
+        const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+        if (w && h) setRatio(w / h);
+      }}
+      onKeyDown={onKeyDown}
+      onPointerDown={(e) => {
+        if (e.pointerType === "mouse" && e.button !== 0) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        press.current = { start: { x: e.clientX, y: e.clientY }, tx: tx.get(), ty: ty.get(), moved: false };
+      }}
+      onPointerMove={(e) => {
+        const g = press.current;
+        if (!g) return;
+        const dx = e.clientX - g.start.x;
+        const dy = e.clientY - g.start.y;
+        if (!g.moved && Math.hypot(dx, dy) < CLICK_SLOP) return;
+        g.moved = true;
+        if (!isZoomed) return;
+        setPanning(true);
+        const c = clamp(WEB_SCALE, g.tx + dx, g.ty + dy);
+        tx.jump(c.x);
+        ty.jump(c.y);
+      }}
+      onPointerUp={(e) => {
+        if (press.current && !press.current.moved) toggle({ x: e.clientX, y: e.clientY });
+        end();
+      }}
+      onPointerCancel={end}
+      style={{ scale, x: tx, y: ty, ...fitStyle(ratio ?? 1) }}
+      // 读到比例前先不显示，避免先按 1:1 闪一下
+      className={`${FIT_BOX} block touch-none select-none rounded-lg outline-none focus-visible:focus-ring ${ratio ? "" : "opacity-0"} ${isPanning ? "cursor-grabbing" : isZoomed ? "cursor-grab" : "cursor-zoom-in"}`}
+    />
+  );
+}
+
+/** 电脑端视频：点画面播放 / 暂停，播放条叠在画面底部（离边 16）。全屏的是整个框，播放条留在画面上。 */
+function WebVideo({ file }: { file: UploadFile }) {
+  const { toggle, videoProps, playerProps, setDuration } = useVideoPlayer(file);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [ratio, setRatio] = useState(file.width && file.height ? file.width / file.height : null);
+  const [isFullscreen, setFullscreen] = useState(false);
+  useEffect(() => {
+    const sync = () => setFullscreen(document.fullscreenElement != null && document.fullscreenElement === boxRef.current);
+    document.addEventListener("fullscreenchange", sync);
+    return () => document.removeEventListener("fullscreenchange", sync);
+  }, []);
+  return (
+    <div
+      ref={boxRef}
+      data-preview-media=""
+      style={fitStyle(ratio ?? 16 / 9)}
+      className={`${FIT_BOX} relative overflow-hidden rounded-lg [&:fullscreen]:rounded-none`}
+    >
+      {/* 视频元数据还没读到时，先按封面的比例显示 */}
+      {ratio == null && file.poster ? (
+        <img
+          hidden
+          alt=""
+          src={file.poster}
+          onLoad={(e) => {
+            const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+            if (w && h) setRatio((r) => r ?? w / h);
+          }}
+        />
+      ) : null}
+      <video
+        {...videoProps}
+        onClick={toggle}
+        onLoadedMetadata={(e) => {
+          const { videoWidth: w, videoHeight: h, duration } = e.currentTarget;
+          if (w && h) setRatio(w / h);
+          if (Number.isFinite(duration)) setDuration(duration);
+        }}
+        className="block size-full cursor-pointer object-contain"
+      />
+      <AudioPlayer
+        {...playerProps}
+        isFullscreen={isFullscreen}
+        onFullscreenChange={(next) => {
+          if (next) void boxRef.current?.requestFullscreen?.().catch(() => {});
+          else void document.exitFullscreen().catch(() => {});
+        }}
+        className="absolute inset-x-4 bottom-4 w-auto"
+      />
+    </div>
+  );
+}
+
+function WebPreviewContent({
+  file,
+  close,
+  closeLabel,
+  zoomInLabel,
+  zoomOutLabel,
+}: Required<Pick<UploadPreviewProps, "closeLabel" | "zoomInLabel" | "zoomOutLabel">> & { file: UploadFile; close: () => void }) {
+  const zoom = useImageZoom();
+  const [isZoomed, setZoomed] = useState(false);
+  /** 在遮罩上按下、又在遮罩上松开才关闭：从图片拖出去松手不算 */
+  const pressedMask = useRef(false);
+  const onMask = (e: ReactMouseEvent) => !(e.target as Element).closest("[data-preview-media]");
+  const onWheel = (e: ReactWheelEvent) => {
+    if (!isZoomed || e.ctrlKey) return;
+    const unit = e.deltaMode === 1 ? 16 : 1;
+    const c = zoom.clamp(WEB_SCALE, zoom.tx.get() - e.deltaX * unit, zoom.ty.get() - e.deltaY * unit);
+    zoom.tx.jump(c.x);
+    zoom.ty.jump(c.y);
+  };
+  return (
+    <div className="relative min-h-0 flex-1">
+      <div
+        ref={zoom.stageRef}
+        className="absolute inset-0 overflow-hidden"
+        onPointerDown={(e) => (pressedMask.current = onMask(e))}
+        onClick={(e) => {
+          if (pressedMask.current && onMask(e)) close();
+        }}
+        onWheel={onWheel}
+      >
+        <div className="absolute inset-6 flex items-center justify-center [container-type:size]">
+          {file.type === "video" ? (
+            <WebVideo file={file} />
+          ) : (
+            <WebImage file={file} zoom={zoom} isZoomed={isZoomed} setZoomed={setZoomed} zoomInLabel={zoomInLabel} zoomOutLabel={zoomOutLabel} />
+          )}
+        </div>
+      </div>
+      {/* Figma CloseButton：secondary-black lg 纯图标，离边 24，背景模糊 blur/sm */}
+      <span className="absolute right-6 top-6 z-[1] flex rounded-full backdrop-blur-sm">
+        <Button variant="secondary-black" size="lg" isIconOnly slot="close" aria-label={closeLabel}>
+          <CloseLineIcon />
+        </Button>
+      </span>
+    </div>
+  );
+}
+
+function PreviewContent({
+  file,
+  close,
+  accept,
+  onReplace,
+  onEdit,
+  onDelete,
+  audioPlayer,
+  replaceLabel,
+  editLabel,
+  deleteLabel,
+  closeLabel,
+}: Required<Pick<UploadPreviewProps, "replaceLabel" | "editLabel" | "deleteLabel" | "closeLabel">> &
+  Pick<UploadPreviewProps, "accept" | "onReplace" | "onEdit" | "onDelete" | "audioPlayer"> & {
+    file: UploadFile;
+    close: () => void;
+  }) {
+  const dragY = useMotionValue(0);
+  const { stageRef, imgRef, scale, tx, ty, to, rel, clamp, zoomTo, zoomAt } = useImageZoom();
+  const pointers = useRef(new Map<number, Point>());
+  const gesture = useRef<Gesture>({ kind: "idle" });
+  const lastTap = useRef<{ t: number; p: Point } | null>(null);
+  const zoomable = file.type === "image";
+  const zoomed = () => scale.get() > 1.01;
 
   const onPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.pointerType === "mouse" && e.button !== 0) return;
@@ -335,10 +591,7 @@ function PreviewContent({
       if (prev && e.timeStamp - prev.t < DOUBLE_TAP_MS && dist(p, prev.p) < DOUBLE_TAP_SLOP) {
         lastTap.current = null;
         if (zoomed()) zoomTo(1, 0, 0);
-        else {
-          const r = rel(p);
-          zoomTo(DOUBLE_TAP_SCALE, r.x * (1 - DOUBLE_TAP_SCALE), r.y * (1 - DOUBLE_TAP_SCALE));
-        }
+        else zoomAt(DOUBLE_TAP_SCALE, p);
       } else {
         lastTap.current = { t: e.timeStamp, p };
       }
@@ -428,11 +681,11 @@ function PreviewContent({
 }
 
 /**
- * 手机端素材全屏预览（图片 / 视频 / 音频）。通常由 Upload / UploadMedia 的 `onPreview` 打开。
+ * 已上传素材的全屏预览（两端；音频只有手机端）。通常由 Upload / UploadMedia 的 `onPreview` 打开。
  *
  * @example
  * const [preview, setPreview] = useState<UploadFile | null>(null);
- * <Upload size="mobile" files={files} onFilesChange={setFiles} onPreview={setPreview} />
+ * <Upload files={files} onFilesChange={setFiles} onPreview={setPreview} />
  * <UploadPreview
  *   file={preview}
  *   isOpen={preview != null}
@@ -443,6 +696,7 @@ function PreviewContent({
  * />
  */
 export function UploadPreview({
+  platform = "auto",
   isOpen,
   defaultOpen,
   onOpenChange,
@@ -456,9 +710,13 @@ export function UploadPreview({
   editLabel = "Edit",
   deleteLabel = "Delete",
   closeLabel = "Close",
+  zoomInLabel = "Zoom in",
+  zoomOutLabel = "Zoom out",
   portalContainer,
   ...rest
 }: UploadPreviewProps) {
+  const isNarrow = useMediaQuery("(max-width: 767px)");
+  const isMobile = platform === "mobile" || (platform === "auto" && isNarrow);
   // 关闭时使用方常把 file 清空：退场动画期间继续显示上一个素材
   const lastFile = useRef<UploadFile | null>(file ?? null);
   if (file) lastFile.current = file;
@@ -471,6 +729,7 @@ export function UploadPreview({
       onOpenChange={onOpenChange}
       isDismissable={false}
       variant="opaque"
+      className={isMobile ? undefined : "backdrop-blur-sm"}
     >
       <HeroModal.Container placement="center" size="full" className="w-full">
         <HeroModal.Dialog
@@ -478,7 +737,7 @@ export function UploadPreview({
           className="h-full w-full overflow-hidden bg-transparent p-0"
         >
           {({ close }) =>
-            shown ? (
+            !shown ? null : isMobile ? (
               <PreviewContent
                 key={shown.id}
                 file={shown}
@@ -492,6 +751,15 @@ export function UploadPreview({
                 editLabel={editLabel}
                 deleteLabel={deleteLabel}
                 closeLabel={closeLabel}
+              />
+            ) : shown.type !== "audio" ? (
+              <WebPreviewContent
+                key={shown.id}
+                file={shown}
+                close={close}
+                closeLabel={closeLabel}
+                zoomInLabel={zoomInLabel}
+                zoomOutLabel={zoomOutLabel}
               />
             ) : null
           }

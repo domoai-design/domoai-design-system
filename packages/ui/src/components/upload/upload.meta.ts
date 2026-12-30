@@ -11,7 +11,7 @@ export const uploadMeta: ComponentMeta = {
       '自己上传时，把对应文件的 `status` 设为 "uploading" 并更新 `progress`（0–100），完成后改回 "done" 并可把 `url` 换成远程地址。',
       'desktop 上传入口：传 `onChooseFromAssets` 打开资产弹窗；音频上传区再传 `onRecordAudio` / `onTextToSpeech`。点上传区或添加格时在点击位置下方弹出菜单，「Upload files」打开系统文件选择；拖入、粘贴直接上传，点 Tutorial 不出菜单。',
       "mobile 上传入口：传 `onMobileAddPress`，点上传区或添加格时打开资产面板（默认 Uploads 页签）；用户还没有任何素材、或点资产面板底部 Upload 时，调用回调参数里的 `openFilePicker()` 打开系统文件选择。",
-      "mobile 已上传：素材只常显 ×；传 `onPreview` 打开 UploadPreview，替换、编辑、删除都在预览里。",
+      "点已上传的素材看大图：传 `onPreview` 打开 UploadPreview。desktop 点图片、视频（按钮以外）打开，音频直接在格子上播放；mobile 三种都能打开，格子只常显 ×，替换、编辑、删除都在预览里。",
       '文案按 Figma「上传区文案」：Web "Click / Paste / Drop + 素材名"、手机 "Add + 素材名"，用 `title` 覆盖（如 "Click / Paste / Drop Reference Video"）；时长、张数、Max N 等跟模型走的限制用 `description` 显示在标题下。',
       'desktop 默认 444×218（撑满父容器宽度、高 218，单张预览 202 正方形）；两张并排时各传 `aspectRatio="1 / 1"`（218×218）。',
       '单张图片要按原比例完整显示（不裁切，如图生视频首帧）时用 `fit="contain"`：预览在内边距以内尽量放大，按钮叠在图上；mobile 也撑满宽度、高 218。已知宽高时在文件上带 `width` / `height`，避免读到元数据前先按 1:1 显示。',
@@ -98,7 +98,7 @@ export const uploadMeta: ComponentMeta = {
     {
       name: "onPreview",
       type: "(file: UploadFile) => void",
-      description: "mobile 点已上传的素材（× 以外）：通常打开 UploadPreview",
+      description: "点已上传的素材（按钮以外）：通常打开 UploadPreview。desktop 的音频不触发；多素材网格里按住拖动是换顺序，不触发",
     },
     {
       name: "showTutorial / onTutorialPress",
@@ -165,12 +165,12 @@ export const uploadMeta: ComponentMeta = {
 export const uploadMediaMeta: ComponentMeta = {
   name: "UploadMedia",
   description:
-    "已上传素材的格子（图片 / 视频 / 音频）：左上角序号角标，视频左下角总时长。web 悬停显示右上角 ×、右下角替换 / 编辑；mobile 只常显 ×，点格子打开预览。",
+    "已上传素材的格子（图片 / 视频 / 音频）：左上角序号角标，视频左下角总时长。web 悬停显示右上角 ×、右下角替换 / 编辑；mobile 只常显 ×；点格子打开预览（web 的音频除外）。",
   figma: { page: "Upload", nodeId: "12906:88969", url: figmaUrl("12906:88969") },
   usage: {
     do: [
       "在素材列表、参考图网格中展示已上传的素材。序号（Image 1 / Video 1 / Audio 1）只在能传多个素材的地方显示。",
-      "web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮。",
+      "web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮；传 `onPreview` 后点图片、视频格子打开 UploadPreview。",
       "mobile：传 `onRemove`（常显 ×）和 `onPreview`（点格子打开 UploadPreview，替换、编辑、删除都在预览里）。",
       "音频：web 在波形下显示「当前 / 总时长」，悬停时左下角出现播放按钮，播放中一直显示暂停；点击 / 拖动波形从那个位置播放，空格播放 / 暂停。同一时间只播一段。mobile 在左下角显示总时长，在 UploadPreview 里播放。",
       "音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动跟手定位，拖动时不出声、松手后播放。没传 waveform 时用 Figma 的示意波形。",
@@ -210,12 +210,12 @@ export const uploadMediaMeta: ComponentMeta = {
     },
     { name: "playLabel / pauseLabel", type: "string", default: '"Play" / "Pause"', description: "音频播放 / 暂停按钮的读屏名称", figmaProp: "state=playing" },
     { name: "onEdit", type: "() => void", description: "web 编辑（图片 / 视频，传入才显示）", figmaProp: "State=hover" },
-    { name: "onPreview", type: "() => void", description: "mobile 点格子（× 以外）时调用，通常打开 UploadPreview" },
+    { name: "onPreview", type: "() => void", description: "点格子（按钮以外）时调用，通常打开 UploadPreview；web 的音频不触发" },
   ],
   examples: [
     {
       title: "web",
-      code: '<UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} />\n<UploadMedia type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onReplace={replace} />',
+      code: '<UploadMedia src={url} label="Image 1" onRemove={remove} onReplace={replace} onEdit={edit} onPreview={openPreview} />\n<UploadMedia type="audio" src={audioUrl} duration={5} label="Audio 1" onRemove={remove} onReplace={replace} />',
     },
     {
       title: "mobile",
