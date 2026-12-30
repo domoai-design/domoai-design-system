@@ -37,6 +37,7 @@ import { Overlay } from "react-aria/Overlay";
 import { useId } from "react-aria/useId";
 import { useOverlayPosition } from "react-aria/useOverlayPosition";
 import { cn } from "../../lib/cn.ts";
+import { claimPlayback } from "../../lib/exclusive-audio.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
 import { Shot, videoFrameSrc } from "../creation-panel/creation-panel.tsx";
@@ -205,6 +206,47 @@ export function parseMentionValue(text: string, labels: readonly string[]): Toke
   }
   if (buffer) segments.push({ type: "text", text: buffer });
   return segments;
+}
+
+/**
+ * 素材换顺序、删除、替换后，让提示词里的 `@` 引用继续指向原来的素材：在 `onFilesChange` 里和文件一起更新。
+ * - 换顺序 / 删掉前面的素材：名称变了就跟着改（原来的 @Image2 现在是第 1 张 → @Image1）。
+ * - 替换：同一个位置换成新素材，引用不变。
+ * - 删除：引用保留，显示成灰色；它的名称如果被后面的素材顶上，改用下一个空名称，不会指到别的素材上。
+ *
+ * @example
+ * onFilesChange={(next) => {
+ *   setPrompt((v) => remapMentions(v, toReferences(files), toReferences(next)));
+ *   setFiles(next);
+ * }}
+ */
+export function remapMentions(
+  value: string,
+  prev: readonly Pick<MentionReference, "id" | "label">[],
+  next: readonly Pick<MentionReference, "id" | "label">[],
+): string {
+  const prevIds = new Set(prev.map((r) => r.id));
+  const labelById = new Map(next.map((r) => [r.id, r.label]));
+  const idByLabel = new Map(next.map((r) => [r.label, r.id]));
+  const taken = new Set([...prev, ...next].map((r) => r.label));
+  const rename = new Map<string, string>();
+  for (const { id, label } of prev) {
+    const now = labelById.get(id);
+    if (now !== undefined) {
+      rename.set(label, now);
+      continue;
+    }
+    const owner = idByLabel.get(label);
+    // 名称空着（灰色保留）或给了新素材（替换）：不用改
+    if (owner === undefined || !prevIds.has(owner)) continue;
+    const base = label.replace(/\d+$/, "");
+    let n = 1;
+    while (idByLabel.has(`${base}${n}`) || [...rename.values()].includes(`${base}${n}`)) n++;
+    rename.set(label, `${base}${n}`);
+  }
+  return parseMentionValue(value, [...taken])
+    .map((s) => (s.type === "token" ? `@${rename.get(s.value ?? "") ?? s.value}` : s.text))
+    .join("");
 }
 
 function endPosition(segments: readonly TokenFieldSegment[]): Position {
@@ -1364,7 +1406,10 @@ function AudioPreview({ reference }: { reference: MentionReference }) {
           ref={audioRef}
           src={reference.src}
           preload="metadata"
-          onPlay={() => setPlaying(true)}
+          onPlay={(e) => {
+            claimPlayback(e.currentTarget);
+            setPlaying(true);
+          }}
           onPause={() => setPlaying(false)}
           onEnded={() => setPlaying(false)}
           onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}

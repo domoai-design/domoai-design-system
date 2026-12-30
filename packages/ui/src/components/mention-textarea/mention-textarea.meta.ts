@@ -15,6 +15,7 @@ export const mentionTextAreaMeta: ComponentMeta = {
       "底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。",
       "在 CreationPanel 里用 `height=\"fill\"` 占满剩余高度，与 TextArea 相同。",
       "素材名称按 Image1 / Video1 / Audio1 命名（Figma 注释）；本地化名称（画像 1）也可以，名称就是值里的 `@<label>`。",
+      "素材换顺序、删除或替换时，在 Upload 的 `onFilesChange` 里用 `remapMentions(prompt, 旧 references, 新 references)` 同步更新提示词：引用跟着素材走，名称变了就改成新名称；被删素材的引用保留成灰色，不会指到别的素材上。",
       "需要从外部按钮打开菜单时，用 `ref` 调 `openMention()` / `toggleMention()`。",
     ],
     dont: [

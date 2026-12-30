@@ -1,7 +1,7 @@
 "use client";
 
-import { ChangeLineIcon, CloseSmallLineIcon, ReeditLineIcon } from "@domoai/icons";
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { ChangeLineIcon, CloseSmallLineIcon, PauseFillIcon, PlayFillIcon, ReeditLineIcon } from "@domoai/icons";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import {
   Button as AriaButton,
   FileTrigger,
@@ -10,12 +10,13 @@ import {
   SliderTrack,
 } from "react-aria-components";
 import { tv } from "../../lib/cn.ts";
+import { claimPlayback } from "../../lib/exclusive-audio.ts";
 
 /**
  * UploadMedia — Figma: Upload 页 / UploadMedia 组件集 #12906:88969
- * （state default / hover × platform web / mobile × type image / video / audio；注释「序号与时长」在 #12906:89130）。
+ * （state default / hover / playing × platform web / mobile × type image / video / audio；注释「序号与时长」在 #12906:89130，「音频播放」在 #15915:3286）。
  * 已上传素材的格子：左上角序号角标（Image 1 / Video 1 / Audio 1），视频左下角总时长。
- * - web 144：悬停（或键盘聚焦）才显示右上角 ×、右下角替换 / 编辑（xs 28）；音频格子在波形下显示「当前 / 总时长」。
+ * - web 144：悬停（或键盘聚焦）才显示右上角 ×、右下角替换 / 编辑（xs 28）；音频格子在波形下显示「当前 / 总时长」，左下角是播放 / 暂停，播放中一直显示暂停。
  * - mobile 113：只常显序号和 ×（sm 32）；点格子（× 以外）打开预览 UploadPreview，替换 / 编辑 / 删除都在预览里；音频在左下角显示总时长。
  * Upload 组件的「已上传」状态也复用这里的 MediaTile、AudioWave。
  */
@@ -50,10 +51,11 @@ export const uploadActionStyles = tv({
     size: { xs: "size-7", sm: "size-8" },
     /**
      * 何时显示：media 悬停本格（web 格子）；upload 悬停整个上传区（desktop 单张）；always 常显（mobile）。
+     * 键盘聚焦到里面的按钮时也显示；鼠标点过按钮、移开后照常收起。
      */
     reveal: {
-      media: "opacity-0 group-hover/media:opacity-100 group-focus-within/media:opacity-100",
-      upload: "opacity-0 group-hover/upload:opacity-100 group-focus-within/upload:opacity-100",
+      media: "opacity-0 group-hover/media:opacity-100 group-has-[[data-focus-visible]]/media:opacity-100",
+      upload: "opacity-0 group-hover/upload:opacity-100 group-has-[[data-focus-visible]]/upload:opacity-100",
       always: "",
     },
   },
@@ -180,6 +182,16 @@ function waveHeights(waveform: number[] | undefined, size: AudioWaveSize) {
   return resample(waveform, sample.length).map((p) => Math.max(w.min, Math.round(p * w.height)));
 }
 
+/** 播放 / 暂停按钮：放在格子左下角，尺寸和出现时机同 × / 替换；播放中一直显示。 */
+export interface AudioWaveAction {
+  size: UploadActionSize;
+  reveal: UploadActionReveal;
+  /** 在格子里的位置（相对最近的定位容器），如 "bottom-1 left-1"。 */
+  className: string;
+  playLabel?: string;
+  pauseLabel?: string;
+}
+
 export interface AudioWaveProps {
   src?: string;
   /** 总时长（秒），不传时读取元数据。 */
@@ -188,20 +200,28 @@ export interface AudioWaveProps {
   size: AudioWaveSize;
   /** 点击 / 拖动波形定位并播放。手机端点格子打开预览时传 false（只展示）。默认 true。 */
   interactive?: boolean;
+  /** 播放 / 暂停按钮（web）。`interactive` 为 false 时不显示。 */
+  action?: AudioWaveAction;
   /** 读到元数据时长时回调。 */
   onDuration?: (seconds: number) => void;
 }
 
+/** 方向键每次跳动的秒数 */
+const KEY_STEP = 1;
+
 /**
- * @internal 音频波形 + 「当前 / 总时长」。点击 / 拖动波形定位并播放。
+ * @internal 音频波形 + 「当前 / 总时长」+ 播放 / 暂停。点击 / 拖动波形定位并播放，空格播放 / 暂停。
  *
  * 与 Figma 一致：播放线（1px、与波形同高、foreground）是波形行里的一项，排在已播放（foreground）与未播放（surface/tertiary）
  * 的波形条之间，整行两端对齐。已播放根数 = 播放进度 × 总根数（四舍五入）：没播放时 00:00、没有亮条、播放线在最左。
- * Figma 示例停在 00:01 只是展示用的播放中状态。点按 / 拖动按整秒定位，停下来时亮条与「当前时间」一致。
+ * Figma 示例停在 00:01 只是展示用的播放中状态。拖动时跟手定位、先不出声，松手后从新位置播放。
  */
-export function AudioWave({ src, duration: durationProp, waveform, size, interactive = true, onDuration }: AudioWaveProps) {
+export function AudioWave({ src, duration: durationProp, waveform, size, interactive = true, action, onDuration }: AudioWaveProps) {
   const audioRef = useRef<HTMLAudioElement>(null);
+  /** 正在波形上按着：播放进度不覆盖手指 / 鼠标的位置 */
+  const scrubbing = useRef(false);
   const [time, setTime] = useState(0);
+  const [playing, setPlaying] = useState(false);
   const [metaDuration, setMetaDuration] = useState(0);
   const duration = durationProp ?? metaDuration;
   const w = WAVE[size];
@@ -209,9 +229,30 @@ export function AudioWave({ src, duration: durationProp, waveform, size, interac
   const max = duration > 0 ? duration : 1;
   const progress = Math.min(1, Math.max(0, time / max));
   const played = Math.round(progress * heights.length);
+  const play = () => void audioRef.current?.play().catch(() => {});
+  const toggle = () => (audioRef.current?.paused === false ? audioRef.current.pause() : play());
   const seek = (t: number) => {
-    setTime(t);
-    if (audioRef.current) audioRef.current.currentTime = t;
+    const next = Math.min(max, Math.max(0, t));
+    setTime(next);
+    if (audioRef.current) audioRef.current.currentTime = next;
+  };
+  const scrub = (t: number) => {
+    scrubbing.current = true;
+    audioRef.current?.pause();
+    seek(t);
+  };
+  const endScrub = () => {
+    scrubbing.current = false;
+    play();
+  };
+  // 滑块的步长很细（跟手），方向键单独按 1 秒跳；空格播放 / 暂停
+  const onKeyDownCapture = (e: KeyboardEvent) => {
+    const dir = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 }[e.key];
+    if (e.key !== " " && dir === undefined) return;
+    e.preventDefault();
+    e.stopPropagation();
+    if (dir === undefined) toggle();
+    else seek(time + dir * KEY_STEP);
   };
   const bar = (h: number, i: number) => (
     <span
@@ -230,47 +271,73 @@ export function AudioWave({ src, duration: durationProp, waveform, size, interac
   );
   const track = `relative flex w-full items-center justify-between ${w.track}`;
   return (
-    <div className="flex w-full flex-col items-center gap-1">
-      {src ? (
-        <audio
-          ref={audioRef}
-          src={src}
-          preload="metadata"
-          onTimeUpdate={(e) => setTime(e.currentTarget.currentTime)}
-          onLoadedMetadata={(e) => {
-            setMetaDuration(e.currentTarget.duration);
-            onDuration?.(e.currentTarget.duration);
-          }}
+    <>
+      <div className="flex w-full flex-col items-center gap-1">
+        {src ? (
+          <audio
+            ref={audioRef}
+            src={src}
+            preload="metadata"
+            onPlay={(e) => {
+              claimPlayback(e.currentTarget);
+              setPlaying(true);
+            }}
+            onPause={() => {
+              // 拖动时的暂停是暂时的，按钮不闪回「播放」
+              if (!scrubbing.current) setPlaying(false);
+            }}
+            onEnded={() => setPlaying(false)}
+            onTimeUpdate={(e) => {
+              if (!scrubbing.current) setTime(e.currentTarget.currentTime);
+            }}
+            onLoadedMetadata={(e) => {
+              setMetaDuration(e.currentTarget.duration);
+              onDuration?.(e.currentTarget.duration);
+            }}
+          />
+        ) : null}
+        {interactive ? (
+          // data-tile-control：在波形上拖是定位，不是拖动格子换顺序
+          <div data-tile-control="" className="w-full" onKeyDownCapture={onKeyDownCapture}>
+            <AriaSlider
+              aria-label="Seek"
+              minValue={0}
+              maxValue={max}
+              step={max >= 1 ? 0.1 : 0.01}
+              value={Math.min(time, max)}
+              onChange={scrub}
+              onChangeEnd={endScrub}
+              className="w-full"
+            >
+              <SliderTrack className={`${track} cursor-pointer rounded-xs has-[[data-focus-visible]]:focus-ring`}>
+                {row}
+                {/* 键盘 / 读屏用的滑块手柄，不显示：可见的播放线是上面行内的那一项 */}
+                <SliderThumb className="top-0 h-full w-px opacity-0 outline-none" />
+              </SliderTrack>
+            </AriaSlider>
+          </div>
+        ) : (
+          <div aria-hidden className={track}>
+            {row}
+          </div>
+        )}
+        {w.time ? (
+          <span className={`${w.time} text-foreground`}>
+            {formatUploadTime(time)}/<span className={w.totalTone}>{formatUploadTime(duration)}</span>
+          </span>
+        ) : null}
+      </div>
+      {interactive && action ? (
+        <UploadAction
+          aria-label={playing ? (action.pauseLabel ?? "Pause") : (action.playLabel ?? "Play")}
+          icon={(n) => (playing ? <PauseFillIcon size={n} /> : <PlayFillIcon size={n} />)}
+          onPress={toggle}
+          size={action.size}
+          reveal={playing ? "always" : action.reveal}
+          className={`absolute ${action.className}`}
         />
       ) : null}
-      {interactive ? (
-        <AriaSlider
-          aria-label="Seek"
-          minValue={0}
-          maxValue={max}
-          step={max >= 1 ? 1 : 0.01}
-          value={Math.min(time, max)}
-          onChange={seek}
-          onChangeEnd={() => void audioRef.current?.play().catch(() => {})}
-          className="w-full"
-        >
-          <SliderTrack className={`${track} cursor-pointer rounded-xs has-[[data-focus-visible]]:focus-ring`}>
-            {row}
-            {/* 键盘 / 读屏用的滑块手柄，不显示：可见的播放线是上面行内的那一项 */}
-            <SliderThumb className="top-0 h-full w-px opacity-0 outline-none" />
-          </SliderTrack>
-        </AriaSlider>
-      ) : (
-        <div aria-hidden className={track}>
-          {row}
-        </div>
-      )}
-      {w.time ? (
-        <span className={`${w.time} text-foreground`}>
-          {formatUploadTime(time)}/<span className={w.totalTone}>{formatUploadTime(duration)}</span>
-        </span>
-      ) : null}
-    </div>
+    </>
   );
 }
 
@@ -306,6 +373,8 @@ export interface MediaTileProps {
   replaceLabel?: string;
   editLabel?: string;
   previewLabel?: string;
+  playLabel?: string;
+  pauseLabel?: string;
   /** 尺寸与圆角类（内部使用） */
   className?: string;
   /** 内联样式（内部使用：Upload fit="contain" 传比例变量） */
@@ -336,6 +405,8 @@ export function MediaTile({
   replaceLabel = "Replace",
   editLabel = "Edit",
   previewLabel = "Preview",
+  playLabel,
+  pauseLabel,
   className,
   style,
   onMediaSize,
@@ -409,6 +480,8 @@ export function MediaTile({
             waveform={waveform}
             size={wave}
             interactive={!onPreview}
+            // 手机端在 UploadPreview 里播放，格子上不放播放按钮
+            action={reveal === "always" ? undefined : { ...btn, className: "bottom-1 left-1", playLabel, pauseLabel }}
             onDuration={setMetaDuration}
           />
         </div>
@@ -476,6 +549,9 @@ export interface UploadMediaProps {
   editLabel?: string;
   /** 预览按钮无障碍名称，默认 "Preview"。 */
   previewLabel?: string;
+  /** 音频播放 / 暂停按钮无障碍名称，默认 "Play" / "Pause"。 */
+  playLabel?: string;
+  pauseLabel?: string;
   /** 仅用于布局。 */
   className?: string;
 }

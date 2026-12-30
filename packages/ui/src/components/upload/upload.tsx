@@ -34,10 +34,11 @@ import {
   type PressEvent,
 } from "react-aria-components";
 import { motionSpring, motionTween } from "@domoai/tokens";
-import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { tv } from "../../lib/cn.ts";
 import { Dropdown, DropdownItem, DropdownMenu } from "../dropdown/dropdown.tsx";
 import { Spinner } from "../spinner/spinner.tsx";
+import { UploadGrid } from "./upload-grid.tsx";
 import { AudioWave, MediaTile, UploadAction, UploadReplaceAction } from "./upload-media.tsx";
 
 export { SAMPLE_WAVEFORM } from "./upload-media.tsx";
@@ -48,7 +49,7 @@ export { SAMPLE_WAVEFORM } from "./upload-media.tsx";
  *  filled-portrait / filled-hover × size desktop / mobile；showTutorial、showDescription + description、actionSlot）。
  * 规则见组件集上的 3 条注释：「上传入口」（menu-open desktop）、「已上传」（image filled-hover desktop）、「上传区文案」（image default desktop）。
  *
- * - 拖拽 / 粘贴直接上传：React Aria `DropZone`。
+ * - 拖拽 / 粘贴直接上传：React Aria `DropZone`；多素材网格里已上传的格子可以拖动换顺序（UploadGrid）。
  * - 点击：desktop 在点击位置弹出菜单（Upload files 打开系统文件选择、Choose from assets，音频另有 Record audio / Text to speech）；
  *   mobile 调 `onMobileAddPress`（使用方决定打开资产面板还是系统文件选择）。上传区不放 Assets 按钮。
  * - state 不是 prop：没有文件 → default（hover / 拖入时高亮）；文件 `status: "uploading"` → uploading；否则 → filled。
@@ -126,7 +127,7 @@ export interface UploadProps {
   files?: UploadFile[];
   /** 初始文件（非受控）。 */
   defaultFiles?: UploadFile[];
-  /** 文件列表变化：选择、拖入、粘贴、替换、删除都会触发。 */
+  /** 文件列表变化：选择、拖入、粘贴、替换、删除、拖动换顺序都会触发。 */
   onFilesChange?: (files: UploadFile[]) => void;
   /** 允许的 MIME 类型或扩展名（如 `["image/png", ".jpg"]`、`["image/*"]`），默认按 media 推断。 */
   accept?: string[];
@@ -497,15 +498,6 @@ const R2V_TILES: { key: R2vTile; rotate: number; icon: ReactNode; tone: string }
 // 移出 → 原型 ease-out 250ms → 预设 normal + standard
 const R2V_ENTER = motionSpring("bouncy");
 
-/** 多素材网格的格子：新格子淡入 + 从 0.9 放大（smooth 弹簧），删掉的 fast + exit 淡出，其余格子补位。 */
-const GRID_ITEM_MOTION = {
-  layout: true,
-  initial: { opacity: 0, scale: 0.9 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.9, transition: motionTween("fast", "exit") },
-  transition: motionSpring("smooth"),
-  className: "min-w-0",
-} as const;
 const R2V_LEAVE = motionTween("normal", "standard");
 
 function R2vIcons({ onPress, isDisabled }: { onPress: (e: MouseEvent) => void; isDisabled?: boolean }) {
@@ -644,6 +636,7 @@ export function Upload({
   const s = uploadStyles({ size, fit: wide ? "contain" : "cover" });
   const pickerControl = useRef<PickerControl>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
   const desktop = size === "desktop";
   const acceptList = accept ?? DEFAULT_ACCEPT[media];
   const indexVisible = showIndex ?? multi;
@@ -801,11 +794,11 @@ export function Upload({
   const labelFor = (f: UploadFile, n: number) =>
     f.label ?? (indexVisible ? `${TYPE_NAME[f.type]} ${n}` : undefined);
 
-  /* ── 多素材网格（maxFiles > 1，有文件后）：固定 3 列，按上传顺序编号，没到上限时最后一格是添加格 ── */
+  /* ── 多素材网格（maxFiles > 1，有文件后）：固定 3 列，可拖动换顺序，按当前顺序编号，没到上限时最后一格是添加格 ── */
   if (multi && files.length > 0) {
-    const counters: Record<UploadFileType, number> = { image: 0, video: 0, audio: 0 };
     return (
       <DropZone
+        ref={gridRef}
         aria-label={ariaLabel}
         isDisabled={isDisabled}
         onDrop={onDrop}
@@ -814,62 +807,55 @@ export function Upload({
         // CreationPanelSplit 按这个网格的行数决定露出几行
         data-upload-grid=""
       >
-        {/* DropZone 本身不接受 onPaste；用 display: contents 的容器接住从内部按钮冒泡上来的粘贴事件 */}
-        <div className="contents" onPaste={onPaste}>
-          {fileInput}
-          {/* 增删素材：新格子淡入放大、删掉的淡出，其余格子用 smooth 弹簧补位 */}
-          <MotionConfig reducedMotion="user">
-            <AnimatePresence initial={false} mode="popLayout">
-              {files.map((f) => {
-                const n = ++counters[f.type];
-                const tile =
-                  f.status === "uploading" ? (
-                    // Figma UploadingTile：desktop 间距 4、左右 32；mobile 间距 12、左右 4
-                    <div className={`${s.tile()} ${desktop ? "gap-1 px-8" : "gap-3 px-1"}`}>
-                      <UploadingStatus text={uploadingText} progress={f.progress} gapClass={desktop ? "gap-1" : "gap-3"} />
-                    </div>
-                  ) : (
-                    // Figma UploadMedia：web 悬停显示 ×、替换 / 编辑（xs 28）；mobile 只常显 ×（sm 32），点格子预览
-                    <MediaTile
-                      type={f.type}
-                      src={f.url}
-                      poster={f.poster}
-                      alt={f.name}
-                      label={labelFor(f, n)}
-                      duration={f.duration}
-                      waveform={f.waveform}
-                      reveal={desktop ? "media" : "always"}
-                      actionSize={desktop ? "xs" : "sm"}
-                      wave={desktop ? "md" : "xs"}
-                      onRemove={() => removeFile(f)}
-                      onReplace={desktop ? (file) => replaceFile(f, [file]) : undefined}
-                      replaceAccept={acceptList}
-                      onEdit={desktop && onEdit ? () => onEdit(f) : undefined}
-                      onPreview={!desktop && onPreview ? () => onPreview(f) : undefined}
-                      className="aspect-square w-full rounded-xl"
-                    />
-                  );
-                return (
-                  <motion.div key={f.id} {...GRID_ITEM_MOTION}>
-                    {tile}
-                  </motion.div>
-                );
-              })}
-              {files.length < max ? (
-                <motion.div key="__add" {...GRID_ITEM_MOTION}>
-                  {/* Figma AddFilesTile：图标 + 文字（两端都显示文字），desktop 左右 8、mobile 左右 4 */}
-                  <div className={`${s.tile()} gap-3 ${desktop ? "px-2" : "px-1"}`}>
-                    {picker(ariaLabel)}
-                    <div className={s.content()}>
-                      {icon ?? <DefaultIcon media={media} className={s.icon()} />}
-                      <span className={s.title()}>{addLabel ?? ADD_LABEL[media]}</span>
-                    </div>
-                  </div>
-                </motion.div>
-              ) : null}
-            </AnimatePresence>
-          </MotionConfig>
-        </div>
+        {fileInput}
+        <UploadGrid
+          files={files}
+          onReorder={commit}
+          boundsRef={gridRef}
+          isDisabled={isDisabled}
+          typeName={TYPE_NAME}
+          onPaste={onPaste}
+          renderTile={(f, n, onTap) =>
+            f.status === "uploading" ? (
+              // Figma UploadingTile：desktop 间距 4、左右 32；mobile 间距 12、左右 4
+              <div className={`${s.tile()} ${desktop ? "gap-1 px-8" : "gap-3 px-1"}`}>
+                <UploadingStatus text={uploadingText} progress={f.progress} gapClass={desktop ? "gap-1" : "gap-3"} />
+              </div>
+            ) : (
+              // Figma UploadMedia：web 悬停显示 ×、替换 / 编辑（xs 28）；mobile 只常显 ×（sm 32），点格子预览
+              <MediaTile
+                type={f.type}
+                src={f.url}
+                poster={f.poster}
+                alt={f.name}
+                label={labelFor(f, n)}
+                duration={f.duration}
+                waveform={f.waveform}
+                reveal={desktop ? "media" : "always"}
+                actionSize={desktop ? "xs" : "sm"}
+                wave={desktop ? "md" : "xs"}
+                onRemove={() => removeFile(f)}
+                onReplace={desktop ? (file) => replaceFile(f, [file]) : undefined}
+                replaceAccept={acceptList}
+                onEdit={desktop && onEdit ? () => onEdit(f) : undefined}
+                onPreview={!desktop && onPreview ? onTap(() => onPreview(f)) : undefined}
+                className="aspect-square w-full rounded-xl"
+              />
+            )
+          }
+          addTile={
+            files.length < max ? (
+              // Figma AddFilesTile：图标 + 文字（两端都显示文字），desktop 左右 8、mobile 左右 4
+              <div className={`${s.tile()} gap-3 ${desktop ? "px-2" : "px-1"}`}>
+                {picker(ariaLabel)}
+                <div className={s.content()}>
+                  {icon ?? <DefaultIcon media={media} className={s.icon()} />}
+                  <span className={s.title()}>{addLabel ?? ADD_LABEL[media]}</span>
+                </div>
+              </div>
+            ) : undefined
+          }
+        />
       </DropZone>
     );
   }
@@ -976,6 +962,8 @@ export function Upload({
               waveform={item.waveform}
               size={desktop ? "lg" : "sm"}
               interactive={desktop || !onPreview}
+              // 播放 / 暂停在左下角，与右下角的替换对称
+              action={desktop ? { size: "sm", reveal: "upload", className: "bottom-3 left-3" } : undefined}
             />
             <UploadAction
               aria-label="Remove"

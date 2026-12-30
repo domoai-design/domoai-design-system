@@ -35,6 +35,25 @@
     }
   }
 
+  /* 多素材网格里能拖动换顺序的格子 */
+  .domo-upload__item[data-sortable] {
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    transition: box-shadow var(--duration-fast) var(--ease-standard);
+
+    &[data-dragging] {
+      cursor: grabbing;
+      box-shadow: var(--shadow-200);
+
+      /* 拖着的时候按钮用不上，收起来 */
+      & .domo-upload__action {
+        visibility: hidden;
+      }
+    }
+  }
+
   /* desktop 上传入口菜单（Figma UploadMenu）：宽 200，比通用下拉菜单（最小 280）窄 */
   .dropdown__popover.domo-dropdown__popover.domo-upload__menu {
     min-width: 200px;

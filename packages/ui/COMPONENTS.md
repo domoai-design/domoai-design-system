@@ -639,6 +639,7 @@ Figma：[（待补）A018 Omni Reference「未上线」提示词 @ 引用 / 1242
 - 底部放 `<MentionButton />`（Button secondary xs + AtLine）：点一下在光标处插入 @ 并打开菜单，再点一次关闭；不会把焦点从输入区移走。
 - 在 CreationPanel 里用 `height="fill"` 占满剩余高度，与 TextArea 相同。
 - 素材名称按 Image1 / Video1 / Audio1 命名（Figma 注释）；本地化名称（画像 1）也可以，名称就是值里的 `@<label>`。
+- 素材换顺序、删除或替换时，在 Upload 的 `onFilesChange` 里用 `remapMentions(prompt, 旧 references, 新 references)` 同步更新提示词：引用跟着素材走，名称变了就改成新名称；被删素材的引用保留成灰色，不会指到别的素材上。
 - 需要从外部按钮打开菜单时，用 `ref` 调 `openMention()` / `toggleMention()`。
 
 **不要**
@@ -1440,7 +1441,9 @@ Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 - 文案按 Figma「上传区文案」：Web "Click / Paste / Drop + 素材名"、手机 "Add + 素材名"，用 `title` 覆盖（如 "Click / Paste / Drop Reference Video"）；时长、张数、Max N 等跟模型走的限制用 `description` 显示在标题下。
 - desktop 默认 444×218（撑满父容器宽度、高 218，单张预览 202 正方形）；两张并排时各传 `aspectRatio="1 / 1"`（218×218）。
 - 单张图片要按原比例完整显示（不裁切，如图生视频首帧）时用 `fit="contain"`：预览在内边距以内尽量放大，按钮叠在图上；mobile 也撑满宽度、高 218。已知宽高时在文件上带 `width` / `height`，避免读到元数据前先按 1:1 显示。
-- 多素材（`maxFiles` > 1，r2v 默认 50）：有文件后固定 3 列，按上传顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字，r2v 默认 Add Files，图片 Add Images，可用 `addLabel` 改）。
+- 多素材（`maxFiles` > 1，r2v 默认 50）：有文件后固定 3 列，按当前顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字，r2v 默认 Add Files，图片 Add Images，可用 `addLabel` 改）。
+- 多素材网格可以拖动换顺序（内置，不用传参数）：鼠标按住格子拖，手指长按 300ms 拿起；其他格子让位、序号跟着变，松手后触发一次 `onFilesChange`，按 Esc 放回原位；添加格始终在最后。键盘：Tab 到格子，空格拿起 / 放下，方向键移动。
+- 有提示词 @ 引用的面板：在 `onFilesChange` 里用 `remapMentions`（MentionTextArea 导出）同步更新提示词，换顺序、删除、替换后引用仍指向原来的素材。
 - Tutorial 按钮传了 `onTutorialPress` 才显示；额外内容放 `actionSlot`。
 
 **不要**
@@ -1458,7 +1461,7 @@ Figma：[Upload / 1545:2447](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw2v
 | `size` | `"desktop" \| "mobile"` | `"desktop"` | desktop 撑满宽度、高 218（Figma 444×218）；mobile 136×136 | size |
 | `fit` | `"cover" \| "contain"` | `"cover"` | 单张图片 / 视频的预览：cover 1:1 裁切铺满（desktop 202 正方形）；contain 按原比例完整显示（mobile 也撑满宽度，高 218）。多素材网格不受影响 | state=filled / filled-landscape / filled-portrait |
 | `files / defaultFiles` | `UploadFile[]` | — | 已选文件（受控 / 非受控）。图片 / 视频可带 width / height（原始像素）；视频 / 音频可带 duration（秒） | — |
-| `onFilesChange` | `(files: UploadFile[]) => void` | — | 选择、拖入、粘贴、替换、删除时触发 | — |
+| `onFilesChange` | `(files: UploadFile[]) => void` | — | 选择、拖入、粘贴、替换、删除、拖动换顺序时触发 | — |
 | `accept` | `string[]` | — | 允许的 MIME / 扩展名，默认按 media 推断（image/* 等） | — |
 | `maxFiles` | `number` | `r2v 50，其余 1` | 最多文件数；1 时新文件替换旧文件，大于 1 时为 3 列多素材网格 | — |
 | `onChooseFromAssets` | `() => void` | — | desktop 上传菜单「Choose from assets」（传入才有）；菜单只剩 Upload files 时点击直接打开系统文件选择 | state=menu-open |
@@ -1522,8 +1525,8 @@ Figma：[Upload / 12906:88969](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw
 - 在素材列表、参考图网格中展示已上传的素材。序号（Image 1 / Video 1 / Audio 1）只在能传多个素材的地方显示。
 - web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮。
 - mobile：传 `onRemove`（常显 ×）和 `onPreview`（点格子打开 UploadPreview，替换、编辑、删除都在预览里）。
-- 音频：web 在波形下显示「当前 / 总时长」，点击 / 拖动波形播放；mobile 在左下角显示总时长。
-- 音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动按整秒定位，停下时亮条与当前时间一致。没传 waveform 时用 Figma 的示意波形。
+- 音频：web 在波形下显示「当前 / 总时长」，悬停时左下角出现播放按钮，播放中一直显示暂停；点击 / 拖动波形从那个位置播放，空格播放 / 暂停。同一时间只播一段。mobile 在左下角显示总时长，在 UploadPreview 里播放。
+- 音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动跟手定位，拖动时不出声、松手后播放。没传 waveform 时用 Figma 的示意波形。
 
 **不要**
 
@@ -1540,6 +1543,7 @@ Figma：[Upload / 12906:88969](https://www.figma.com/design/72yiL7SnlbcIzmFnkSQw
 | `platform` | `"web" \| "mobile"` | `"web"` | web 144px 悬停显示按钮（xs 28）；mobile 113px 只常显 ×（sm 32） | platform |
 | `onRemove` | `() => void` | — | 删除（传入才显示右上角 ×） | State=hover |
 | `onReplace / accept` | `(file: File) => void / string[]` | — | web 替换：打开系统文件选择，选中后回调（传入才显示） | State=hover |
+| `playLabel / pauseLabel` | `string` | `"Play" / "Pause"` | 音频播放 / 暂停按钮的读屏名称 | state=playing |
 | `onEdit` | `() => void` | — | web 编辑（图片 / 视频，传入才显示） | State=hover |
 | `onPreview` | `() => void` | — | mobile 点格子（× 以外）时调用，通常打开 UploadPreview | — |
 
@@ -2168,7 +2172,7 @@ Figma：[AudioPlayer / 16069:93653](https://www.figma.com/design/72yiL7SnlbcIzmF
 | `isPlaying / defaultPlaying` | `boolean` | `false` | 是否播放（受控 / 非受控） | state=playing |
 | `onPlayingChange` | `(isPlaying: boolean) => void` | — | 播放 / 暂停切换（含播放结束） | — |
 | `currentTime / defaultCurrentTime` | `number（秒）` | `0` | 播放位置 | currentTime |
-| `onTimeChange` | `(seconds: number) => void` | — | 播放推进，或在波形上点按 / 拖动（按整秒定位）/ 方向键定位 | — |
+| `onTimeChange` | `(seconds: number) => void` | — | 播放推进，或在波形上点按 / 拖动（跟手定位）/ 方向键定位 | — |
 | `duration` | `number（秒）` | — | 总时长；不传时读取音频元数据 | totalTime |
 | `aria-label` | `string` | `"Audio player"` | 无障碍名称 | — |
 

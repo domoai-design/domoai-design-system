@@ -3,6 +3,7 @@
 import { PauseFillIcon, PlayFillIcon } from "@domoai/icons";
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { tv } from "../../lib/cn.ts";
+import { claimPlayback } from "../../lib/exclusive-audio.ts";
 import { formatAudioTime } from "../audio-player/audio-player.tsx";
 import { Button } from "../button/button.tsx";
 
@@ -166,12 +167,11 @@ export function WaveformPlayer({
     if (audioRef.current && src) audioRef.current.currentTime = next;
   };
 
-  // 点按 / 拖动按整秒定位（时长不足 1 秒时不取整）：停下来时亮条与「当前时间」一致，不会出现亮了一截却还是 00:00
+  // 点按 / 拖动跟手定位，不按整秒跳
   const seekToPointer = (e: PointerEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     if (rect.width <= 0) return;
-    const t = ((e.clientX - rect.left) / rect.width) * duration;
-    seek(duration >= 1 ? Math.round(t) : t);
+    seek(((e.clientX - rect.left) / rect.width) * duration);
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -221,7 +221,10 @@ export function WaveformPlayer({
           ref={audioRef}
           src={src}
           preload="metadata"
-          onPlay={() => setPlaying(true)}
+          onPlay={(e) => {
+            claimPlayback(e.currentTarget);
+            setPlaying(true);
+          }}
           onPause={() => setPlaying(false)}
           onEnded={() => setPlaying(false)}
           onTimeUpdate={(e) => {

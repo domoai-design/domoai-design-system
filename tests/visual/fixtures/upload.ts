@@ -84,12 +84,12 @@ const cells: Cell[] = [
   c("9777:44725", "r2v / default / desktop", COL.default, 1659, DW, DH, { ...R2V_D, state: "default" }),
   c("9777:44750", "r2v / hover / desktop", COL.hover, 1659, DW, DH, { ...R2V_D, state: "default" }, [DW / 2, 150]),
   c("15856:7442", "r2v / uploading / desktop", COL.uploading, 1659, DW, 144, { ...R2V_D, state: "uploading" }),
-  // 第二行第一格的视频是 hover 态（显示替换 / 编辑按钮）
-  c("9777:47291", "r2v / filled / desktop", COL.filled, 1659, DW, 294, { ...R2V_D, state: "filled" }, [72, 222]),
-  c("15856:593", "r2v / default / mobile", COL.default, 2001, MS, MS, { ...R2V_M, state: "default" }),
-  c("15856:604", "r2v / hover / mobile", COL.hover, 2001, MS, MS, { ...R2V_M, state: "default" }, [MS / 2, 40]),
-  c("15856:7739", "r2v / uploading / mobile", COL.uploading, 2001, 351, 113, { ...R2V_M, state: "uploading" }),
-  c("15856:7569", "r2v / filled / mobile", COL.filled, 2001, 351, 232, { ...R2V_M, state: "filled" }),
+  // 第二行第二格的视频是 hover 态（显示替换 / 编辑按钮）
+  c("9777:47291", "r2v / filled / desktop", COL.filled, 1659, DW, 444, { ...R2V_D, state: "filled" }, [222, 222]),
+  c("15856:593", "r2v / default / mobile", COL.default, 2143, MS, MS, { ...R2V_M, state: "default" }),
+  c("15856:604", "r2v / hover / mobile", COL.hover, 2143, MS, MS, { ...R2V_M, state: "default" }, [MS / 2, 40]),
+  c("15856:7739", "r2v / uploading / mobile", COL.uploading, 2143, 351, 113, { ...R2V_M, state: "uploading" }),
+  c("15856:7569", "r2v / filled / mobile", COL.filled, 2143, 351, 351, { ...R2V_M, state: "filled" }),
 ];
 
 /** 已知差异（Figma 自身问题，代码不跟随） */
@@ -106,7 +106,7 @@ export const fixture: Fixture = {
   figmaNode: "1545:2447",
   baseline: "upload.png",
   width: 3912,
-  height: 2273,
+  height: 2534,
   background: "transparent",
   tolerance: { threshold: 0.04, reason: "视频封面取自 Figma 视频 fill 的首帧导出，缩放取样和 Figma 的视频渲染有亚像素差，差异只在画面边缘" },
   cells,

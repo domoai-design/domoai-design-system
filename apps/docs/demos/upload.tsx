@@ -270,8 +270,8 @@ export const uploadDocs: ComponentDocs = {
       id: "r2v",
       title: "参考生视频（多素材）",
       description:
-        'media="r2v"（或任意 media 加 maxFiles > 1）：有文件后固定 3 列，按上传顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字）。web 悬停格子出现 ×、替换、编辑；mobile 只常显 ×，点格子预览。',
-      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />\n<Upload media="r2v" size="mobile" files={files} onFilesChange={setFiles} onMobileAddPress={openAssetsPanel} onPreview={setPreview} />`,
+        'media="r2v"（或任意 media 加 maxFiles > 1）：有文件后固定 3 列，按当前顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字）。拖动格子换顺序，序号跟着变，按 Esc 放回；手机端长按拿起。web 悬停格子出现 ×、替换、编辑，音频多一个播放 / 暂停；mobile 只常显 ×，点格子预览。',
+      code: `<Upload media="r2v" files={files} onFilesChange={setFiles} onChooseFromAssets={openAssets} onTutorialPress={openTutorial} onEdit={edit} />\n\n// 面板里有提示词 @ 引用时：换顺序、删除、替换后，引用仍指向原来的素材\n<Upload media="r2v" files={files} onFilesChange={(next) => {\n  setPrompt((v) => remapMentions(v, toReferences(files), toReferences(next)));\n  setFiles(next);\n}} />\n\n<Upload media="r2v" size="mobile" files={files} onFilesChange={setFiles} onMobileAddPress={openAssetsPanel} onPreview={setPreview} />`,
       render: () => (
         <div className="flex flex-col gap-4">
           <Demo media="r2v" />

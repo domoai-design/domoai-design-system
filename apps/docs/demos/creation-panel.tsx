@@ -68,6 +68,8 @@ import {
   TextAreaAction,
   TextAreaRemoveButton,
   Upload,
+  UploadPreview,
+  remapMentions,
   type UploadFile,
   type UploadMediaKind,
   GenerateButton,
@@ -192,7 +194,7 @@ interface PanelSpec {
 const img = (n: number): UploadFile => ({ id: `i${n}`, type: "image", url: IMG, label: `Image ${n}` });
 // 多图示例（与 Figma 同一组素材）：r2v-1 … r2v-8，第 6 张是 IMG
 const sampleUrl = (k: number) => (k === 6 ? IMG : withBase(`/visual/upload-sample-r2v-${k}.jpg`));
-const sampleImages = (keys: number[]): UploadFile[] => keys.map((k, i) => ({ id: `i${i + 1}`, type: "image", url: sampleUrl(k), label: `Image ${i + 1}` }));
+const sampleImages = (keys: number[]): UploadFile[] => keys.map((k, i) => ({ id: `i${i + 1}`, type: "image", url: sampleUrl(k) }));
 const FRAMES: UploadFile[] = [1, 2, 3, 4, 5].map(img);
 const DESCRIBE_VIDEO = "Describe the video you want. Clear details make the result better.";
 const DESCRIBE_AVATAR = "Describe the avatar’s actions or expressions (not the spoken script), e.g., smile, wave, nod.";
@@ -212,7 +214,7 @@ export const PANELS: PanelSpec[] = [
           maxFiles: 20,
           assets: true,
           tutorial: true,
-          filled: [...sampleImages([1, 2, 4, 3]), { id: "v1", type: "video", poster: POSTER, label: "Video 1", duration: 5 }, { id: "a1", type: "audio", label: "Audio 1", duration: 5 }],
+          filled: [...sampleImages([1, 2, 4, 3]), { id: "v1", type: "video", poster: POSTER, duration: 5 }, { id: "a1", type: "audio", duration: 5 }],
         },
       },
       {
@@ -526,7 +528,12 @@ interface PanelContext {
   openTutorial?: TutorialOpener;
 }
 
-const setFiles = (ctx: PanelContext, slot: string, files: UploadFile[]) => ctx.setInputs((p) => ({ ...p, files: { ...p.files, [slot]: files } }));
+/** 改素材（增删、替换、换顺序）：提示词里的 @ 引用跟着素材走，不会因为重新编号指到别的素材 */
+const setFiles = (ctx: PanelContext, slot: string, files: UploadFile[]) =>
+  ctx.setInputs((p) => {
+    const next = { ...p, files: { ...p.files, [slot]: files } };
+    return { ...next, text: remapMentions(p.text, toReferences(allFiles(p)), toReferences(allFiles(next))) };
+  });
 const allFiles = (inputs: PanelInputs) => Object.values(inputs.files).flat();
 const hasInputs = (inputs: PanelInputs) => inputs.text !== "" || allFiles(inputs).length > 0;
 const promptLimit = (b: PromptBlock, inputs: PanelInputs) => (inputs.model ? PROMPT_LIMITS[inputs.model] : undefined) ?? b.maxLength;
@@ -554,9 +561,14 @@ function NewTag() {
 /** 手机端上传区的高度（Figma 351×172；并排时 1:1） */
 const MOBILE_UPLOAD_HEIGHT = 172;
 
-function renderUpload(u: UploadSpec, slot: string, ctx: PanelContext) {
+const renderUpload = (u: UploadSpec, slot: string, ctx: PanelContext) => <PanelUpload spec={u} slot={slot} ctx={ctx} />;
+
+function PanelUpload({ spec: u, slot, ctx }: { spec: UploadSpec; slot: string; ctx: PanelContext }) {
   const mobile = ctx.platform === "mobile";
-  return (
+  const files = ctx.inputs.files[slot] ?? [];
+  // 手机端点素材打开全屏预览，替换、删除在预览里
+  const [preview, setPreview] = useState<UploadFile | null>(null);
+  const upload = (
     <Upload
       media={u.media}
       size={mobile ? "mobile" : "desktop"}
@@ -567,12 +579,29 @@ function renderUpload(u: UploadSpec, slot: string, ctx: PanelContext) {
       aspectRatio={u.aspectRatio}
       maxFiles={u.maxFiles}
       addLabel={mobile ? undefined : u.addLabel}
-      files={ctx.inputs.files[slot] ?? []}
-      onFilesChange={(files) => setFiles(ctx, slot, files)}
+      files={files}
+      onFilesChange={(next) => setFiles(ctx, slot, next)}
       onChooseFromAssets={u.assets ? noop : undefined}
       onTutorialPress={u.tutorial ? (ctx.openTutorial?.(slot) ?? noop) : undefined}
       onEdit={noop}
+      onPreview={setPreview}
     />
+  );
+  if (!mobile) return upload;
+  return (
+    <>
+      {upload}
+      <UploadPreview
+        file={preview}
+        isOpen={preview != null}
+        onOpenChange={(open) => {
+          if (!open) setPreview(null);
+        }}
+        onReplace={(next, prev) => setFiles(ctx, slot, files.map((f) => (f.id === prev.id ? next : f)))}
+        onEdit={noop}
+        onDelete={(f) => setFiles(ctx, slot, files.filter((x) => x.id !== f.id))}
+      />
+    </>
   );
 }
 
@@ -886,7 +915,6 @@ const OVERFLOW_FILES: UploadFile[] = Array.from({ length: 12 }, (_, i) => ({
   id: `o${i + 1}`,
   type: "image",
   url: sampleUrl((i % 8) + 1),
-  label: `Image ${i + 1}`,
 }));
 
 /** 示例里每种功能对应功能菜单的哪一项（同一功能的变体示例指向同一项） */

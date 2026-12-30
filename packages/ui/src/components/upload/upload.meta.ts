@@ -15,7 +15,9 @@ export const uploadMeta: ComponentMeta = {
       '文案按 Figma「上传区文案」：Web "Click / Paste / Drop + 素材名"、手机 "Add + 素材名"，用 `title` 覆盖（如 "Click / Paste / Drop Reference Video"）；时长、张数、Max N 等跟模型走的限制用 `description` 显示在标题下。',
       'desktop 默认 444×218（撑满父容器宽度、高 218，单张预览 202 正方形）；两张并排时各传 `aspectRatio="1 / 1"`（218×218）。',
       '单张图片要按原比例完整显示（不裁切，如图生视频首帧）时用 `fit="contain"`：预览在内边距以内尽量放大，按钮叠在图上；mobile 也撑满宽度、高 218。已知宽高时在文件上带 `width` / `height`，避免读到元数据前先按 1:1 显示。',
-      "多素材（`maxFiles` > 1，r2v 默认 50）：有文件后固定 3 列，按上传顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字，r2v 默认 Add Files，图片 Add Images，可用 `addLabel` 改）。",
+      "多素材（`maxFiles` > 1，r2v 默认 50）：有文件后固定 3 列，按当前顺序编号（Image 1 / Video 1 / Audio 1），没到上限时最后一格是添加格（图标 + 文字，r2v 默认 Add Files，图片 Add Images，可用 `addLabel` 改）。",
+      "多素材网格可以拖动换顺序（内置，不用传参数）：鼠标按住格子拖，手指长按 300ms 拿起；其他格子让位、序号跟着变，松手后触发一次 `onFilesChange`，按 Esc 放回原位；添加格始终在最后。键盘：Tab 到格子，空格拿起 / 放下，方向键移动。",
+      "有提示词 @ 引用的面板：在 `onFilesChange` 里用 `remapMentions`（MentionTextArea 导出）同步更新提示词，换顺序、删除、替换后引用仍指向原来的素材。",
       "Tutorial 按钮传了 `onTutorialPress` 才显示；额外内容放 `actionSlot`。",
     ],
     dont: [
@@ -58,7 +60,7 @@ export const uploadMeta: ComponentMeta = {
     {
       name: "onFilesChange",
       type: "(files: UploadFile[]) => void",
-      description: "选择、拖入、粘贴、替换、删除时触发",
+      description: "选择、拖入、粘贴、替换、删除、拖动换顺序时触发",
     },
     {
       name: "accept",
@@ -170,8 +172,8 @@ export const uploadMediaMeta: ComponentMeta = {
       "在素材列表、参考图网格中展示已上传的素材。序号（Image 1 / Video 1 / Audio 1）只在能传多个素材的地方显示。",
       "web：需要删除 / 替换 / 编辑时传 `onRemove` / `onReplace` / `onEdit`，悬停才出现按钮。",
       "mobile：传 `onRemove`（常显 ×）和 `onPreview`（点格子打开 UploadPreview，替换、编辑、删除都在预览里）。",
-      "音频：web 在波形下显示「当前 / 总时长」，点击 / 拖动波形播放；mobile 在左下角显示总时长。",
-      "音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动按整秒定位，停下时亮条与当前时间一致。没传 waveform 时用 Figma 的示意波形。",
+      "音频：web 在波形下显示「当前 / 总时长」，悬停时左下角出现播放按钮，播放中一直显示暂停；点击 / 拖动波形从那个位置播放，空格播放 / 暂停。同一时间只播一段。mobile 在左下角显示总时长，在 UploadPreview 里播放。",
+      "音频波形（Upload 单个音频、多素材网格、UploadMedia）：没播放时 00:00、没有亮条、播放线在最左；播放或定位后已播放的波形条变亮，播放线（1px、与波形同高）在亮暗交界。点按 / 拖动跟手定位，拖动时不出声、松手后播放。没传 waveform 时用 Figma 的示意波形。",
     ],
     dont: ["不要用它做上传入口；上传入口用 Upload。", "mobile 不要放替换 / 编辑按钮（传了也不显示）。"],
   },
@@ -206,6 +208,7 @@ export const uploadMediaMeta: ComponentMeta = {
       description: "web 替换：打开系统文件选择，选中后回调（传入才显示）",
       figmaProp: "State=hover",
     },
+    { name: "playLabel / pauseLabel", type: "string", default: '"Play" / "Pause"', description: "音频播放 / 暂停按钮的读屏名称", figmaProp: "state=playing" },
     { name: "onEdit", type: "() => void", description: "web 编辑（图片 / 视频，传入才显示）", figmaProp: "State=hover" },
     { name: "onPreview", type: "() => void", description: "mobile 点格子（× 以外）时调用，通常打开 UploadPreview" },
   ],

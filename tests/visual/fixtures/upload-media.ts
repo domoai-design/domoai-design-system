@@ -1,7 +1,7 @@
 import type { Cell, Fixture } from "../types.ts";
 
 /**
- * UploadMedia（Figma #12906:88969）：9 个变体，行 = type（image / video / audio），列 = web default / web hover / mobile default。
+ * UploadMedia（Figma #12906:88969）：行 = type（image / video / audio），列 = web default / web hover / mobile default（比对这 9 个）/ web dragging / web playing（要真的拖动、播放才出现，用浏览器脚本检查）。
  */
 const cell = (
   nodeId: string,
@@ -42,7 +42,7 @@ export const fixture: Fixture = {
   title: "UploadMedia",
   figmaNode: "12906:88969",
   baseline: "upload-media.png",
-  width: 561,
+  width: 929,
   height: 592,
   background: "transparent",
   tolerance: { threshold: 0.04, reason: "视频封面取自 Figma 视频 fill 的首帧导出，缩放取样和 Figma 的视频渲染有亚像素差，差异只在画面边缘" },

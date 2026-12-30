@@ -2,6 +2,7 @@ export {
   MentionButton,
   MentionTextArea,
   parseMentionValue,
+  remapMentions,
   type MentionButtonProps,
   type MentionReference,
   type MentionReferenceType,
