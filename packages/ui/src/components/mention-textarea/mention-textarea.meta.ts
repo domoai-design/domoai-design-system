@@ -27,7 +27,7 @@ export const mentionTextAreaMeta: ComponentMeta = {
     {
       name: "references",
       type: '{ id: string; type: "image" | "video" | "audio"; label: string; thumbnail?: string; src?: string; duration?: number; waveform?: number[] }[]',
-      description: "可引用的素材：菜单按顺序列出（38px 缩略图，音频为 TextToSpeech 图标方块）；值里 `@<label>` 与之匹配的显示为 Shot 标签。没有素材时输入 @ 不弹菜单，@ 按钮只聚焦",
+      description: "可引用的素材：菜单按顺序列出（38px 缩略图，音频为 TextToSpeech 图标方块）；值里 `@<label>` 与之匹配的显示为 Shot 标签（图片 / 视频第一帧 / 音频图标）。没有素材时输入 @ 不弹菜单，@ 按钮只聚焦",
     },
     { name: "value / defaultValue / onChange", type: "string / (value: string) => void", description: "纯文本值，引用写成 `@<label>`（最长名称优先匹配）。输入法组字中也会触发 onChange", figmaProp: "hasValue" },
     { name: "placeholder", type: "string", description: "占位文字（foreground/muted）" },

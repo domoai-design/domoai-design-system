@@ -39,7 +39,7 @@ import { useOverlayPosition } from "react-aria/useOverlayPosition";
 import { cn } from "../../lib/cn.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
-import { Shot } from "../creation-panel/creation-panel.tsx";
+import { Shot, videoFrameSrc } from "../creation-panel/creation-panel.tsx";
 import { TextAreaCounter } from "../textarea/textarea.tsx";
 import { formatUploadTime } from "../upload/upload-media.tsx";
 
@@ -68,7 +68,7 @@ export interface MentionReference {
    * 可以是本地化名称（如「画像 1」），允许包含空格。
    */
   label: string;
-  /** 缩略图：图片地址或视频封面（菜单 38px、标签 16px）。图片不传时用 `src`。 */
+  /** 缩略图：图片地址或视频封面（菜单 38px、标签 16px）。不传时图片用 `src`，视频取 `src` 的第一帧；音频固定显示音频图标。 */
   thumbnail?: string;
   /** 原始素材地址：图片大图、视频文件（悬停循环播放）、音频文件（悬停卡片里播放）。 */
   src?: string;
@@ -1117,7 +1117,9 @@ export function MentionTextArea({
                     >
                       <Shot
                         className="domo-mention-textarea__chip"
-                        thumbnail={reference && reference.type !== "audio" ? (reference.thumbnail ?? (reference.type === "image" ? reference.src : undefined)) : undefined}
+                        type={reference?.type}
+                        thumbnail={reference?.thumbnail}
+                        src={reference?.src}
                         isDisabled={!reference}
                       >
                         {label}
@@ -1271,7 +1273,7 @@ function MentionOption({
         ) : thumbnail ? (
           <img className="domo-dropdown__thumbnail" src={thumbnail} alt="" draggable={false} />
         ) : reference.type === "video" && reference.src ? (
-          <video className="domo-dropdown__thumbnail" src={reference.src} muted playsInline preload="metadata" aria-hidden />
+          <video className="domo-dropdown__thumbnail" src={videoFrameSrc(reference.src)} muted playsInline preload="metadata" aria-hidden />
         ) : (
           <span className="domo-dropdown__thumbnail domo-dropdown__thumbnail--logo" aria-hidden />
         )}

@@ -14,7 +14,7 @@ export const creationPanelMeta: ComponentMeta = {
       "提示词框用 `<TextArea height=\"fill\">` 占满剩余高度，不用右下角缩放手柄（写长提示词用放大按钮）；模型行图标 26；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。",
       "上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Figma「提示词区」「手机端把手」注释）：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。上传区有内容且超过 1 行时才能拖，最少 1 行、最多 3 行：电脑端按住中间 8px 的间隙拖，悬停显示 2px 的线，双击回到默认高度；手机和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。",
       "提示词框底部按钮（Figma「提示词区」注释）：左侧 `<MentionButton>`（@，所选模型能放多张图时才放）、`<CreationPanelClearButton>`（↻，清掉面板里的图片、视频、音频和文字），右侧 `<CreationPanelExpandButton>`（放大）。↻ 在面板有内容后才渲染，放大按钮在提示词有文字后才渲染。",
-      "点放大按钮打开 `<PromptModal>`（Figma 16652:30822），和提示词框共用同一个 value：电脑端是居中弹窗（默认 640×560，拖右下角改大小，下次沿用，双击右下角回到默认大小），手机端是全屏编辑、底栏贴在键盘上方。",
+      "点放大按钮打开 `<PromptModal>`（Figma 16652:30822），和提示词框共用同一个 value：电脑端是居中弹窗（默认 640×560，拖四条边或四个角改大小，下次沿用，双击边或角回到默认大小），手机端是全屏编辑、底栏贴在键盘上方。",
       "字数上限传 `maxLength`：写到 90% 才显示，超出不截断、数字变红，同时把 Generate 设为 `isDisabled`；上限随所选模型变化，切模型时文字保留。",
       "底部操作栏顺序：参数设置按钮（Button secondary lg 纯图标 AdjustLine）→ `<CreationPanelParams>` → Generate（Button primary lg，className=\"flex-1\"）；没有参数的功能只放 Generate。",
       "所选模型能放多张图时（全能参考、图生视频、角色生视频、图片编辑），提示词框用 `<MentionTextArea height=\"fill\">` + 底部 `<MentionButton />`：输入 @ 引用已上传素材，引用渲染成 `<Shot>` 标签；`<Shot>` 单独使用只做静态展示。",
@@ -57,7 +57,7 @@ export const creationPanelMeta: ComponentMeta = {
     { name: "PromptModal.references", type: "MentionReference[]", description: "可 @ 的素材；传入后显示 @ 按钮、素材菜单和标签，不传时是普通文本框" },
     { name: "PromptModal.maxLength / onClear", type: "number / () => void", description: "字数上限（同 TextArea）/ 清空面板全部输入，传入后显示 ↻" },
     { name: "PromptModal.platform", type: '"auto" | "web" | "mobile"', default: '"auto"', description: "web 居中弹窗（640×560，可拖到最小 480×320、最大到视口四周各留 12）/ mobile 全屏编辑；auto 在宽度小于 768 时用 mobile" },
-    { name: "Shot.thumbnail / children / isDisabled", type: "string / ReactNode / boolean", description: "提示词里的素材引用：16px 缩略图 + 名称，20 高；失效时显示 @名称（foreground-muted）", figmaProp: "state" },
+    { name: "Shot.type / thumbnail / src / children / isDisabled", type: '"image" | "video" | "audio" / string / string / ReactNode / boolean', default: 'type "image"', description: "提示词里的素材引用：16px 缩略图 + 名称，20 高。图片显示图片；视频显示封面（thumbnail），没有封面时取 src 的第一帧；音频显示音频图标。失效时显示 @名称（foreground-muted）", figmaProp: "state / media" },
     { name: "CreationFunctionMenu.variant", type: '"grid" | "list"', default: '"grid"', description: "grid = Web 功能卡片（460 宽、两列、卡片 90 高）；list = 移动端分组列表（359 宽、两列紧凑项 44 高）。其余同菜单（selectionMode、selectedKeys、onAction）" },
     { name: "CreationFunctionItem.icon / children", type: "ReactNode / string", description: "功能图标（grid 34 / list 20）与名称；选中 accent-soft 底", figmaProp: "ControlPanelFunction isSelected / state" },
     { name: "CreationFunctionSection.title", type: "string", description: "list 菜单的分组标题，如 AI Video / AI Image" },
@@ -177,7 +177,7 @@ const hasInputs = files.length > 0 || prompt !== "";
     },
     {
       title: "提示词里的素材引用",
-      code: `<p>A robot dancing in neon lights. <Shot thumbnail={img}>Image1</Shot> …</p>\n<Shot isDisabled>Image1</Shot>`,
+      code: `<p>A robot dancing in neon lights. <Shot thumbnail={img}>Image1</Shot> <Shot type="video" src={videoUrl}>Video1</Shot> <Shot type="audio">Audio1</Shot></p>\n<Shot isDisabled>Image1</Shot>`,
     },
   ],
 };

@@ -174,7 +174,7 @@
   vertical-align: top;
 }
 /* 缩略图不单独拖动（否则浏览器拖的是图片而不是整个标签） */
-.domo-mention-textarea__chip img {
+.domo-mention-textarea__chip :is(img, video) {
   pointer-events: none;
   -webkit-user-drag: none;
 }

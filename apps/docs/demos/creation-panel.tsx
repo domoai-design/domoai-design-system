@@ -1363,7 +1363,7 @@ export const creationPanelDocs: ComponentDocs = {
       id: "prompt-modal",
       title: "提示词弹窗 PromptModal",
       description:
-        "提示词有内容后右下角出现放大按钮，点击打开弹窗，和提示词框共用同一个值，边写边同步。电脑端居中、可拖右下角改大小（默认 640×560，最小 480×320，最大到视口四周各留 12，始终居中，下次打开沿用上次的大小；改过大小后双击右下角回到默认），点 Done、×、遮罩或按 Esc 关闭；从弹窗里拖选文字、拖右下角时在外面松手不会关闭。宽度小于 768 时是全屏编辑，没有关闭按钮，底栏贴在键盘上方。",
+        "提示词有内容后右下角出现放大按钮，点击打开弹窗，和提示词框共用同一个值，边写边同步。电脑端居中、可拖四条边或四个角改大小（默认 640×560，最小 480×320，最大到视口四周各留 12，始终居中，下次打开沿用上次的大小；改过大小后双击边或角回到默认），点 Done、×、遮罩或按 Esc 关闭；从弹窗里拖选文字、拖右下角时在外面松手不会关闭。宽度小于 768 时是全屏编辑，没有关闭按钮，底栏贴在键盘上方。",
       center: true,
       code: `const [isPromptOpen, setPromptOpen] = useState(false);
 
@@ -1402,7 +1402,7 @@ export const creationPanelDocs: ComponentDocs = {
 <CreationPanelItem icon={<VolumeLineIcon />} title="Choose a voice" onPress={openVoices} />
 <CreationPanelParams items={[{ icon: <RadioAutoLineIcon />, label: "Auto" }, { icon: <DurationLineIcon />, label: "5s" }]} onPress={openSettings} />
 <CreationPanelTip>Upscaler V1 has been upgraded to V2 for better quality.</CreationPanelTip>
-<p>A robot dancing in neon lights. <Shot thumbnail={imageUrl}>Image1</Shot></p>
+<p>A robot dancing in neon lights. <Shot thumbnail={imageUrl}>Image1</Shot> <Shot type="video" src={videoUrl}>Video1</Shot> <Shot type="audio">Audio1</Shot></p>
 <Shot isDisabled>Image1</Shot>`,
       render: () => (
         <div className="flex w-[444px] flex-col gap-3">
@@ -1413,7 +1413,7 @@ export const creationPanelDocs: ComponentDocs = {
           </div>
           <CreationPanelTip>Upscaler V1 has been upgraded to V2 for better quality.</CreationPanelTip>
           <p className="typo-body-14-400 text-foreground">
-            A robot dancing in neon lights. <Shot thumbnail={IMG}>Image1</Shot> A robot dancing in neon lights. <Shot isDisabled>Video1</Shot>
+            A robot dancing in neon lights. <Shot thumbnail={IMG}>Image1</Shot> <Shot type="video" src={SAMPLE_VIDEO}>Video1</Shot> <Shot type="audio">Audio1</Shot> A robot dancing in neon lights. <Shot isDisabled>Image2</Shot>
           </p>
         </div>
       ),

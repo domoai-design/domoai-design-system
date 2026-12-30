@@ -1,6 +1,6 @@
 "use client";
 
-import { DownSmallLineIcon, HelpFillIcon, ResetLineIcon, RightSmallLineIcon, SwitchLineIcon, TipsFillIcon } from "@domoai/icons";
+import { DownSmallLineIcon, HelpFillIcon, ResetLineIcon, RightSmallLineIcon, SwitchLineIcon, TextToSpeechFillIcon, TipsFillIcon } from "@domoai/icons";
 import { createContext, Fragment, useRef, type ReactNode, type RefObject } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
@@ -389,8 +389,12 @@ export function CreationPanelFrames({ images, onReset, resetLabel = "Reset", cla
 /* ── Shot：提示词里引用的素材 ──────────────────────────────────────────── */
 
 export interface ShotProps {
-  /** 素材缩略图（16px，radius sm），上下左各留 2。 */
+  /** 素材类型，默认 "image"。audio 显示音频图标，不需要缩略图。 */
+  type?: "image" | "video" | "audio";
+  /** 素材缩略图：图片地址或视频封面（16px，radius sm），上下左各留 2。 */
   thumbnail?: string;
+  /** 素材文件地址。没传 `thumbnail` 时，图片直接显示，视频显示第一帧。 */
+  src?: string;
   /** 素材名，如 "Image1"。 */
   children: ReactNode;
   /** 素材已失效（被删除）：不显示缩略图，文字为 foreground-muted 并带 @ 前缀。 */
@@ -398,18 +402,38 @@ export interface ShotProps {
   className?: string;
 }
 
+/** 取视频第一帧：iOS Safari 不带时间点时不画出第一帧 */
+export const videoFrameSrc = (src: string) => (src.includes("#") ? src : `${src}#t=0.001`);
+
+/** 标签左侧 16px：图片、视频第一帧或音频图标 */
+function ShotMedia({ type = "image", thumbnail, src }: Pick<ShotProps, "type" | "thumbnail" | "src">) {
+  if (type === "audio") {
+    return (
+      <span className="flex size-4 shrink-0 items-center justify-center text-foreground-secondary" aria-hidden>
+        <TextToSpeechFillIcon size={14} />
+      </span>
+    );
+  }
+  const image = thumbnail ?? (type === "image" ? src : undefined);
+  if (image) return <img src={image} alt="" className="size-4 shrink-0 rounded-sm object-cover" />;
+  if (src) return <video src={videoFrameSrc(src)} muted playsInline preload="metadata" tabIndex={-1} aria-hidden className="size-4 shrink-0 rounded-sm object-cover" />;
+  return null;
+}
+
 /**
- * 提示词里的素材引用（Figma `Shot` #9772:44299，default / hover / disabled）。
+ * 提示词里的素材引用（Figma `Shot` #9772:44299，state = default / hover / disabled，media = image / audio）。
+ * 图片显示图片，视频显示封面或第一帧，音频显示音频图标（同 Agent 的 ReferenceChip）。
  * 20 高（同文字行高）：放在行高 24 的提示词里，上下两行的标签之间留 4，不会粘在一起。
  * 放在支持富文本的提示词编辑器里，作为不可拆分的行内元素。
  */
-export function Shot({ thumbnail, children, isDisabled, className }: ShotProps) {
+export function Shot({ type, thumbnail, src, children, isDisabled, className }: ShotProps) {
   if (isDisabled) {
     return <span className={cn("inline-flex h-5 items-center rounded-sm-plus bg-default px-1.5 typo-body-14-400 text-foreground-muted", className)}>@{children}</span>;
   }
+  const hasMedia = type === "audio" || !!(thumbnail ?? src);
   return (
-    <span className={cn("inline-flex h-5 items-center gap-1 rounded-sm-plus bg-default pr-1.5 align-middle typo-body-14-400 text-foreground transition-colors hover:bg-default-hover", thumbnail ? "pl-0.5" : "pl-1.5", className)}>
-      {thumbnail ? <img src={thumbnail} alt="" className="size-4 shrink-0 rounded-sm object-cover" /> : null}
+    <span className={cn("inline-flex h-5 items-center gap-1 rounded-sm-plus bg-default pr-1.5 align-middle typo-body-14-400 text-foreground transition-colors hover:bg-default-hover", hasMedia ? "pl-0.5" : "pl-1.5", className)}>
+      <ShotMedia type={type} thumbnail={thumbnail} src={src} />
       {children}
     </span>
   );

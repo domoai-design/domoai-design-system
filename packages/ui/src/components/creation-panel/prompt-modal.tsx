@@ -27,6 +27,20 @@ const KEYBOARD_MIN_HEIGHT = 120;
 
 type Size = typeof DEFAULT_SIZE;
 
+/** 边和角的拖动方向：-1 左 / 上，1 右 / 下，0 不改这个方向。右下角是带图标的 resizer，单独渲染 */
+const EDGES = {
+  n: { x: 0, y: -1 },
+  e: { x: 1, y: 0 },
+  s: { x: 0, y: 1 },
+  w: { x: -1, y: 0 },
+  nw: { x: -1, y: -1 },
+  ne: { x: 1, y: -1 },
+  sw: { x: -1, y: 1 },
+  se: { x: 1, y: 1 },
+} as const;
+type Edge = keyof typeof EDGES;
+const PLAIN_EDGES = (Object.keys(EDGES) as Edge[]).filter((edge) => edge !== "se");
+
 function readSize(): Size {
   try {
     const saved = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<Size> | null;
@@ -92,7 +106,7 @@ export interface PromptModalProps {
 
 /**
  * 提示词弹窗（Figma PromptModal）：点提示词框右下角的放大按钮（<CreationPanelExpandButton>）打开，写长提示词用。
- * - 电脑端：居中弹窗，拖右下角改大小（始终居中，下次打开沿用上次的大小），双击右下角回到默认大小；点 Done、×、遮罩或按 Esc 关闭。
+ * - 电脑端：居中弹窗，拖四条边或四个角改大小（始终居中，下次打开沿用上次的大小），双击边或角回到默认大小；点 Done、×、遮罩或按 Esc 关闭。
  * - 手机端：全屏编辑，没有关闭按钮，底栏贴在键盘上方，点 Done 回到面板。
  *
  * @example
@@ -150,10 +164,10 @@ function PromptModalDialog({
   const bodyRef = useRef<HTMLDivElement>(null);
   const mentionRef = useRef<MentionTextAreaHandle>(null);
   const [size, setSize] = useState<Size>(readSize);
-  const drag = useRef<{ x: number; y: number; size: Size } | null>(null);
+  const drag = useRef<{ x: number; y: number; edge: Edge; size: Size } | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const cornerRef = useRef<HTMLDivElement>(null);
-  /** 双击右下角后从哪个大小弹回默认 */
+  /** 双击后从哪个大小弹回默认 */
   const resetFrom = useRef<Size | null>(null);
   const resetAnimation = useRef<{ stop: () => void } | null>(null);
   const reduceMotion = useReducedMotion() ?? false;
@@ -174,13 +188,13 @@ function PromptModalDialog({
   }, []);
 
   const getDialog = () => cornerRef.current?.closest<HTMLElement>(".domo-prompt-modal") ?? null;
-  const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
+  const onResizeStart = (e: PointerEvent<HTMLDivElement>, edge: Edge) => {
     if (!isPrimaryPress(e)) return;
     e.preventDefault();
     resetAnimation.current?.stop();
     e.currentTarget.setPointerCapture(e.pointerId);
     const dialog = getDialog()!;
-    drag.current = { x: e.clientX, y: e.clientY, size: { width: dialog.offsetWidth, height: dialog.offsetHeight } };
+    drag.current = { x: e.clientX, y: e.clientY, edge, size: { width: dialog.offsetWidth, height: dialog.offsetHeight } };
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
@@ -188,19 +202,21 @@ function PromptModalDialog({
     // 松开时没收到事件（在窗口外松手、弹出右键菜单等）：鼠标已经没按着，不能继续跟着走
     if (e.buttons === 0) return onResizeEnd();
     setIsDragging(true);
-    // 弹窗始终居中：右下角移动 1，宽高各变 2，角落跟着指针走
-    setSize({
-      width: clampEven(d.size.width + (e.clientX - d.x) * 2, MIN_SIZE.width, window.innerWidth - VIEWPORT_MARGIN * 2),
-      height: clampEven(d.size.height + (e.clientY - d.y) * 2, MIN_SIZE.height, window.innerHeight - VIEWPORT_MARGIN * 2),
-    });
+    // 弹窗始终居中：边移动 1，宽或高变 2，被拖的边跟着指针走；拖左右边只改宽，拖上下边只改高
+    const dir = EDGES[d.edge];
+    setSize((prev) => ({
+      width: dir.x ? clampEven(d.size.width + (e.clientX - d.x) * 2 * dir.x, MIN_SIZE.width, window.innerWidth - VIEWPORT_MARGIN * 2) : prev.width,
+      height: dir.y ? clampEven(d.size.height + (e.clientY - d.y) * 2 * dir.y, MIN_SIZE.height, window.innerHeight - VIEWPORT_MARGIN * 2) : prev.height,
+    }));
   };
   const onResizeEnd = () => {
     if (!drag.current) return;
     drag.current = null;
     setIsDragging(false);
     if (isResized) saveSize(size);
+    else forgetSize();
   };
-  /** 双击右下角（键盘：聚焦后按回车）回到默认大小，下次打开也用默认大小 */
+  /** 双击边或角（键盘：聚焦右下角后按回车）回到默认大小，下次打开也用默认大小 */
   const resetSize = () => {
     const dialog = getDialog();
     if (!isResized || !dialog) return;
@@ -216,6 +232,16 @@ function PromptModalDialog({
     resetAnimation.current = animate(dialog, { width: [from.width, dialog.offsetWidth], height: [from.height, dialog.offsetHeight] }, motionSpring("snappy"));
   }, [size, reduceMotion]);
   useEffect(() => () => resetAnimation.current?.stop(), []);
+
+  const resizeProps = (edge: Edge) => ({
+    "data-edge": edge,
+    onPointerDown: (e: PointerEvent<HTMLDivElement>) => onResizeStart(e, edge),
+    onPointerMove: onResizeMove,
+    onPointerUp: onResizeEnd,
+    onPointerCancel: onResizeEnd,
+    onLostPointerCapture: onResizeEnd,
+    onDoubleClick: resetSize,
+  });
 
   const buttonSize = isMobile ? "md" : "sm";
   const field = {
@@ -259,16 +285,13 @@ function PromptModalDialog({
       <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col">
         {references ? <MentionTextArea ref={mentionRef} references={references} {...field} /> : <TextArea {...field} />}
       </div>
+      {/* 看不见的感应区：外 5、内 3；在里面点一下不算点弹窗外面 */}
+      {isMobile ? null : PLAIN_EDGES.map((edge) => <div key={edge} aria-hidden className="domo-prompt-modal__edge" {...resizeProps(edge)} />)}
       {isMobile ? null : (
         <div
           ref={cornerRef}
           className="domo-prompt-modal__resizer"
-          onPointerDown={onResizeStart}
-          onPointerMove={onResizeMove}
-          onPointerUp={onResizeEnd}
-          onPointerCancel={onResizeEnd}
-          onLostPointerCapture={onResizeEnd}
-          onDoubleClick={resetSize}
+          {...resizeProps("se")}
           onKeyDown={(e: KeyboardEvent) => {
             if (e.key !== "Enter" && e.key !== " ") return;
             e.preventDefault();

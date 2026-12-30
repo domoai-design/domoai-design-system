@@ -14,6 +14,7 @@
     max-width: 100%;
     min-height: min(320px, 100%);
     max-height: 100%;
+    overflow: visible; /* 边缘的感应区露在外面 5px；内容各自裁切 */
   }
   /* 标题 + 关闭：高 48，padding 12/12/4/24 */
   .domo-prompt-modal__header {
@@ -59,18 +60,66 @@
     gap: 8px;
   }
 
-  /* 右下角改大小：10px ResizerLine，距右下 9；命中区域 24 */
+  /* 四条边和三个角的感应区（看不见）：边宽 8 = 外 5 + 内 3（内侧再宽会挡住滚动条）；角从外 5 到内 12，盖住圆角的弧，不碰到 × */
+  .domo-prompt-modal__edge {
+    position: absolute;
+    z-index: 1;
+    touch-action: none;
+    &:is([data-edge="n"], [data-edge="s"]) {
+      left: 12px;
+      right: 12px;
+      height: 8px;
+      cursor: ns-resize;
+    }
+    &:is([data-edge="e"], [data-edge="w"]) {
+      top: 12px;
+      bottom: 12px;
+      width: 8px;
+      cursor: ew-resize;
+    }
+    &:is([data-edge="nw"], [data-edge="ne"], [data-edge="sw"]) {
+      width: 17px;
+      height: 17px;
+    }
+    &[data-edge="nw"] {
+      cursor: nwse-resize;
+    }
+    &:is([data-edge="ne"], [data-edge="sw"]) {
+      cursor: nesw-resize;
+    }
+    &:is([data-edge="n"], [data-edge="nw"], [data-edge="ne"]) {
+      top: -5px;
+    }
+    &:is([data-edge="s"], [data-edge="sw"]) {
+      bottom: -5px;
+    }
+    &:is([data-edge="w"], [data-edge="nw"], [data-edge="sw"]) {
+      left: -5px;
+    }
+    &:is([data-edge="e"], [data-edge="ne"]) {
+      right: -5px;
+    }
+  }
+
+  /* 右下角改大小：10px ResizerLine，距右下 9；命中区域内 24、外 5 */
   .domo-prompt-modal__resizer {
     position: absolute;
+    z-index: 2;
     right: 0;
     bottom: 0;
     width: 24px;
     height: 24px;
+    &::before {
+      content: "";
+      position: absolute;
+      inset: 0 -5px -5px 0;
+    }
     color: var(--foreground-tertiary);
     cursor: nwse-resize;
     touch-action: none;
   }
   .domo-prompt-modal__resizer-icon {
+    position: relative; /* 盖在 ::before 上面，悬停提示才能出现 */
     display: flex;
     align-items: flex-end;
     justify-content: flex-end;
