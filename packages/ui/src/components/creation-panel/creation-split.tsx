@@ -4,7 +4,6 @@ import { motionSpring } from "@domoai/tokens";
 import { FillScreenLineIcon, ResetLineIcon } from "@domoai/icons";
 import { animate, useReducedMotion } from "motion/react";
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -12,9 +11,9 @@ import {
   type KeyboardEvent,
   type PointerEvent,
   type ReactNode,
-  type RefObject,
 } from "react";
 import { cn } from "../../lib/cn.ts";
+import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
 import { useMediaQuery } from "../../lib/use-media-query.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
 import { Tooltip } from "../tooltip/tooltip.tsx";
@@ -24,7 +23,7 @@ import { Tooltip } from "../tooltip/tooltip.tsx";
  * - 上传区最多露出 3 行，超出的在内部滚动；底边直接切、不加渐隐，还有素材没露出来时右侧滚动条一直显示。
  * - 面板太矮放不下时，提示词至少留 120。
  * - 上传区有内容、且超过 1 行时才能拖：最少 1 行、最多 3 行。为空或只有 1 行时不能拖，也不显示分界线和把手。
- * - 电脑端拖两块之间的间隙，悬停显示 2px 的线；手机端和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
+ * - 电脑端按住两块之间的间隙拖，悬停显示 2px 的线，双击回到默认高度；手机端和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
  */
 
 /** 两块之间的间隙 = 内容区 gap space/8 */
@@ -147,14 +146,14 @@ export function CreationPanelSplit({
   }, [isSingle]);
 
   /** 停到某个高度；等于默认高度时回到「没拖过」，之后加素材会自动多露出几行 */
-  const settle = (next: number) => {
-    snapFrom.current = topRef.current?.clientHeight ?? null;
+  const settle = (next: number, animated = isGrip) => {
+    snapFrom.current = animated ? (topRef.current?.clientHeight ?? null) : null;
     setTopHeight(next >= restHeight ? null : next);
   };
   useLayoutEffect(() => {
     const from = snapFrom.current;
     snapFrom.current = null;
-    if (from == null || height == null || from === height || reduceMotion || !isGrip || !topRef.current) return;
+    if (from == null || height == null || from === height || reduceMotion || !topRef.current) return;
     snapAnimation.current?.stop();
     snapAnimation.current = animate(topRef.current, { height: [from, height] }, SNAP);
   });
@@ -171,6 +170,8 @@ export function CreationPanelSplit({
   const onPointerMove = (e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
+    // 松开时没收到事件（在窗口外松手、弹出右键菜单等）：鼠标已经没按着，不能继续跟着走
+    if (e.buttons === 0) return endDrag(e);
     const dy = e.clientY - d.y;
     if (!d.moved) {
       if (isGrip && Math.abs(dy) < DRAG_THRESHOLD) return;
@@ -179,7 +180,7 @@ export function CreationPanelSplit({
     }
     setTopHeight(Math.round(Math.min(max, Math.max(min, d.h + dy))));
   };
-  const onPointerUp = (e: PointerEvent<HTMLElement>) => {
+  const endDrag = (e: PointerEvent<HTMLElement>) => {
     const d = drag.current;
     if (!d || d.id !== e.pointerId) return;
     drag.current = null;
@@ -198,13 +199,15 @@ export function CreationPanelSplit({
   const lineHandlers = resizable
     ? {
         onPointerDown: (e: PointerEvent<HTMLElement>) => {
-          if (e.button !== 0) return;
+          if (!isPrimaryPress(e)) return;
           e.preventDefault();
           startDrag(e, false);
         },
         onPointerMove,
-        onPointerUp,
-        onPointerCancel: onPointerUp,
+        onPointerUp: endDrag,
+        onPointerCancel: endDrag,
+        onLostPointerCapture: endDrag,
+        onDoubleClick: () => settle(restHeight, true),
       }
     : undefined;
   /** 把手和提示词标题这一条都能拖；标题里的按钮（Tutorial 等）照常点 */
@@ -212,15 +215,16 @@ export function CreationPanelSplit({
     isGrip && resizable
       ? {
           onPointerDown: (e: PointerEvent<HTMLElement>) => {
-            if (e.button !== 0) return;
+            if (!isPrimaryPress(e)) return;
             const target = e.target as Element;
             const onGrip = target.closest(".domo-creation-split__grip") != null;
             if (!onGrip && (!target.closest(".domo-textarea__header") || target.closest("button, a, input"))) return;
             startDrag(e, onGrip);
           },
           onPointerMove,
-          onPointerUp,
-          onPointerCancel: onPointerUp,
+          onPointerUp: endDrag,
+          onPointerCancel: endDrag,
+          onLostPointerCapture: endDrag,
         }
       : undefined;
 
@@ -258,78 +262,17 @@ export function CreationPanelSplit({
       data-resizable={resizable || undefined}
       data-dragging={dragging || undefined}
     >
-      <div ref={topRef} className={cn("domo-creation-split__top min-h-0", height == null ? "shrink" : "flex-none")} style={{ height }}>
+      <div ref={topRef} className={cn("domo-creation-split__top domo-scroll-area min-h-0", height == null ? "shrink" : "flex-none")} style={{ height }}>
         <div ref={innerRef}>{top}</div>
       </div>
-      <SplitScrollbar scrollerRef={topRef} contentRef={innerRef} />
+      {/* 在面板右侧 8px 留白里，距内容和面板边各 2px */}
+      <ScrollThumb scrollerRef={topRef} contentRef={innerRef} />
       <div className="domo-creation-split__gap" {...(isGrip ? undefined : { ...separator, ...lineHandlers })} />
       <div className="domo-creation-split__bottom relative flex min-h-0 w-full flex-1 flex-col" style={{ minHeight: minBottomHeight }} {...gripHandlers}>
         {isGrip && resizable ? <div className="domo-creation-split__grip" {...separator} /> : null}
         {bottom}
       </div>
     </div>
-  );
-}
-
-/**
- * 上传区的滚动条：4px 宽、全圆角、default/default，在面板右侧 8px 留白里（距内容和面板边各 2px）。
- * 自己画：iPhone 的 Safari 和 macOS 的 Firefox 不会一直显示系统滚动条。内容都露出来时不显示。
- */
-function SplitScrollbar({ scrollerRef, contentRef }: { scrollerRef: RefObject<HTMLDivElement | null>; contentRef: RefObject<HTMLDivElement | null> }) {
-  const thumbRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ y: number; top: number } | null>(null);
-
-  const update = useCallback(() => {
-    const el = scrollerRef.current;
-    const thumb = thumbRef.current;
-    if (!el || !thumb) return;
-    const { clientHeight, scrollHeight } = el;
-    const overflows = scrollHeight > clientHeight + 1;
-    thumb.hidden = !overflows;
-    if (!overflows) return;
-    const size = (clientHeight / scrollHeight) * clientHeight;
-    const scrollTop = Math.min(scrollHeight - clientHeight, Math.max(0, el.scrollTop)); // iOS 回弹时会超出范围
-    thumb.style.height = `${size}px`;
-    thumb.style.transform = `translateY(${(scrollTop / scrollHeight) * clientHeight}px)`;
-  }, [scrollerRef]);
-
-  useLayoutEffect(() => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    update();
-    el.addEventListener("scroll", update, { passive: true });
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
-    ro?.observe(el);
-    if (contentRef.current) ro?.observe(contentRef.current);
-    return () => {
-      el.removeEventListener("scroll", update);
-      ro?.disconnect();
-    };
-  }, [scrollerRef, contentRef, update]);
-
-  return (
-    <div
-      ref={thumbRef}
-      hidden
-      aria-hidden
-      className="domo-creation-split__scrollbar"
-      onPointerDown={(e) => {
-        if (e.button !== 0 || !scrollerRef.current) return;
-        e.preventDefault();
-        e.currentTarget.setPointerCapture(e.pointerId);
-        drag.current = { y: e.clientY, top: scrollerRef.current.scrollTop };
-      }}
-      onPointerMove={(e) => {
-        const el = scrollerRef.current;
-        if (drag.current && el) el.scrollTop = drag.current.top + ((e.clientY - drag.current.y) / el.clientHeight) * el.scrollHeight;
-      }}
-      onPointerUp={() => {
-        drag.current = null;
-      }}
-      onPointerCancel={() => {
-        drag.current = null;
-      }}
-    />
   );
 }
 

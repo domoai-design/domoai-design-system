@@ -1,7 +1,7 @@
 "use client";
 
-import { CloseLineIcon, DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
-import { Button, CreationPanelExpandButton, PromptModal, TextArea, TextAreaAction, type TextAreaVariant } from "@domoai/ui";
+import { DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
+import { Button, CreationPanelExpandButton, PromptModal, TextArea, TextAreaAction, TextAreaRemoveButton, type TextAreaVariant } from "@domoai/ui";
 import { useState } from "react";
 import { Playground } from "../site/playground";
 import type { ComponentDocs } from "./types";
@@ -12,7 +12,7 @@ const TIP = "Describe subject, action and scene";
 const ERROR = "Something went wrong, please try again.";
 
 const SPEAKER_CODE = `<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>`;
-const REMOVE_CODE = `<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>`;
+const REMOVE_CODE = `<TextAreaRemoveButton />`;
 const TUTORIAL_CODE = `<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>`;
 const OPTIMIZE_CODE = `<Button variant="outline" size="xs" startIcon={<OptimizeLineIcon />}>AI optimize</Button>`;
 
@@ -64,9 +64,9 @@ function TextAreaPlayground() {
             ];
         attrs.push(v.isFilled ? "isFilled" : "", `placeholder="${PLACEHOLDER}"`, v.isInvalid ? `isInvalid errorMessage="${ERROR}"` : "", v.isDisabled ? "isDisabled" : "");
         const icons = speech
-          ? ["DownSmallLineIcon", "ProfileLineIcon", ...(v.headerEnd ? ["CloseLineIcon"] : [])]
+          ? ["DownSmallLineIcon", "ProfileLineIcon"]
           : [...(v.headerEnd ? ["HelpFillIcon"] : []), ...(v.footer ? ["OptimizeLineIcon"] : [])];
-        const components = [speech || v.footer ? "Button" : "", "TextArea", !speech && v.headerEnd ? "TextAreaAction" : ""].filter(Boolean);
+        const components = [speech || v.footer ? "Button" : "", "TextArea", v.headerEnd ? (speech ? "TextAreaRemoveButton" : "TextAreaAction") : ""].filter(Boolean);
         const imports = `import { ${components.join(", ")} } from "@domoai/ui";\n${icons.length ? `import { ${icons.sort().join(", ")} } from "@domoai/icons";\n` : ""}`;
         return `${imports}\n<TextArea\n${attrs
           .filter(Boolean)
@@ -89,9 +89,7 @@ function TextAreaPlayground() {
                 }
                 headerEnd={
                   v.headerEnd ? (
-                    <Button variant="ghost" size="xs" isIconOnly aria-label="Remove">
-                      <CloseLineIcon />
-                    </Button>
+                    <TextAreaRemoveButton />
                   ) : undefined
                 }
                 isFilled={v.isFilled}
@@ -141,7 +139,7 @@ function PromptDemo({ initial = "" }: { initial?: string }) {
         tip="Describe subject, action and scene"
         headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
         footer={
-          <Button variant="outline" size="xs" isDisabled={!value} startIcon={<OptimizeLineIcon />}>
+          <Button variant="outline" size="xs" isDisabled={!value} startIcon={<OptimizeLineIcon className={value ? undefined : "text-foreground-muted"} />}>
             AI optimize
           </Button>
         }
@@ -176,9 +174,7 @@ function SpeechDemo() {
             </Button>
           }
           headerEnd={
-            <Button variant="ghost" size="xs" isIconOnly aria-label="Remove" onPress={() => setItems((v) => v.filter((x) => x !== s))}>
-              <CloseLineIcon />
-            </Button>
+            <TextAreaRemoveButton onPress={() => setItems((v) => v.filter((x) => x !== s))} />
           }
         />
       ))}
@@ -239,7 +235,7 @@ export const textareaDocs: ComponentDocs = {
   variant="speech"
   aria-label="Speaker A line"
   headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>}
-  headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>}
+  headerEnd={<TextAreaRemoveButton />}
 />`,
       render: () => (
         <div className="w-full max-w-md">

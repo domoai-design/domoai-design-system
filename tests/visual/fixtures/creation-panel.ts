@@ -114,8 +114,8 @@ const part = (slug: string, title: string, figmaNode: string, width: number, hei
 });
 
 fixtures.push(
-  part("creation-function-menu-video", "CreationFunctionMenu / grid / AI Video", "15625:137931", 460, 482, { selector: ".domo-function-menu" }),
-  part("creation-function-menu-image", "CreationFunctionMenu / grid / AI Image", "3036:144603", 460, 200, { selector: ".domo-function-menu" }),
+  part("creation-function-menu-video", "CreationFunctionMenu / grid / AI Video", "15948:137816", 460, 482, { selector: ".domo-function-menu" }),
+  part("creation-function-menu-image", "CreationFunctionMenu / grid / AI Image", "15948:137884", 460, 200, { selector: ".domo-function-menu" }),
   part("creation-function-menu-mobile", "CreationFunctionMenu / list", "2939:61932", 359, 368, { selector: ".domo-function-menu" }),
   part("creation-settings-video", "CreationSettings / 参数面板", "6353:54355", 508, 492, { x: 32, y: 16, w: 444, h: 428 }),
   part("creation-settings-toggles", "CreationSettings / 开关面板", "2688:6637", 324, 420, { x: 32, y: 16, w: 260, h: 356 }),

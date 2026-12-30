@@ -94,7 +94,17 @@
     min-width: 0;
   }
 
-  /* ── 输入区 ── */
+  /* ── 输入区：文字放不下时在内部滚动，滚动条（ScrollThumb）画在右侧 12 的内边距里，离边 4 ── */
+  .domo-textarea__field {
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+    flex-direction: column;
+  }
+  .domo-textarea__scroll-thumb {
+    right: -10px;
+  }
   .textarea.domo-textarea__input {
     flex: 1 1 0;
     min-height: 0;
@@ -205,24 +215,27 @@
     padding-inline: 8px; /* space/8 */
     border-radius: var(--radius-full);
     white-space: nowrap;
-    color: var(--foreground);
+    color: var(--foreground-secondary);
     cursor: var(--cursor-interactive);
     outline: none;
-    transition: background-color var(--duration-fast) var(--ease-standard);
+    transition:
+      color var(--duration-fast) var(--ease-standard),
+      background-color var(--duration-fast) var(--ease-standard);
     @apply typo-body-12-500;
     & svg {
       width: 14px;
       height: 14px;
       flex-shrink: 0;
-      color: var(--foreground-secondary);
     }
     @media (hover: hover) {
       &[data-hovered] {
         background-color: var(--default-hover);
+        color: var(--foreground);
       }
     }
     &[data-pressed] {
       background-color: var(--default-hover);
+      color: var(--foreground);
     }
     &[data-focus-visible] {
       @apply focus-ring;

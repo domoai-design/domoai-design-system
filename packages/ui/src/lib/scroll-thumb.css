@@ -1,0 +1,32 @@
+/* 设计系统的滚动条（ScrollThumb）：4px 宽、全圆角、default/default，系统滚动条隐藏 */
+@layer components {
+  .domo-scroll-area {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+  }
+  /* 命中区 8 宽，滑块左右各留 2 */
+  .domo-scroll-thumb {
+    position: absolute;
+    top: 0;
+    right: -8px;
+    z-index: 1;
+    width: 8px;
+    cursor: default;
+    touch-action: none;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: 0 2px;
+      border-radius: var(--radius-full);
+      background-color: var(--default);
+      transition: background-color var(--duration-fast) var(--ease-standard);
+    }
+    @media (hover: hover) {
+      &:hover::after {
+        background-color: var(--default-hover);
+      }
+    }
+  }
+}

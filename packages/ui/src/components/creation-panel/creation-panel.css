@@ -70,22 +70,19 @@
     padding: 8px; /* space/8 */
     outline: none;
   }
-  /* Web：与下拉菜单同款浮层（surface、border-secondary、radius xl、shadow/200） */
-  .dropdown__popover.domo-function-menu--grid {
-    width: var(--trigger-width, 460px); /* 与面板顶部按钮同宽 */
-    border-radius: var(--radius-xl);
-    background-color: var(--surface);
-    box-shadow:
-      inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary),
-      var(--shadow-200);
-  }
-  /* 移动端：毛玻璃 surface-glass + 背景模糊 blur/xl、radius 2xl */
+  /* 两端都是毛玻璃：surface-glass + 背景模糊 blur/xl + border-secondary 内描边、radius 2xl、无阴影 */
+  .dropdown__popover.domo-function-menu--grid,
   .dropdown__popover.domo-function-menu--list {
-    width: 359px;
     border-radius: var(--radius-2xl);
     background-color: var(--surface-glass);
     backdrop-filter: blur(var(--blur-xl));
     box-shadow: inset 0 0 0 var(--primitive-border-width-sm) var(--border-secondary);
+  }
+  .dropdown__popover.domo-function-menu--grid {
+    width: var(--trigger-width, 460px); /* 与面板顶部按钮同宽 */
+  }
+  .dropdown__popover.domo-function-menu--list {
+    width: 359px;
   }
   .dropdown__menu.domo-function-menu__menu {
     display: grid;
@@ -94,7 +91,7 @@
     outline: none;
   }
   .domo-function-menu--grid .domo-function-menu__menu {
-    gap: 4px; /* 行、列间距都是 space/4（Figma DropdownMenuWeb 15625:137931） */
+    gap: 4px; /* 行、列间距都是 space/4（Figma DropdownMenuWeb 15948:137816） */
   }
   .domo-function-menu--list .domo-function-menu__menu {
     grid-template-columns: minmax(0, 1fr);
@@ -214,9 +211,10 @@
       var(--shadow-200);
     outline: none;
   }
-  /* 从靠近 Tutorial 按钮的上角弹出 */
-  .popover.domo-tutorial-popover[data-placement="right"] { transform-origin: 0 0; }
-  .popover.domo-tutorial-popover[data-placement="left"] { transform-origin: 100% 0; }
+  /* 从靠近 Tutorial 按钮的上角弹出；贴着按钮弹出时（attachTo="button"）从按钮的位置展开 */
+  .popover.domo-tutorial-popover { transform-origin: var(--trigger-anchor-point); }
+  .popover.domo-tutorial-popover--panel[data-placement="right"] { transform-origin: 0 0; }
+  .popover.domo-tutorial-popover--panel[data-placement="left"] { transform-origin: 100% 0; }
   .domo-tutorial-popover__header {
     box-shadow: inset 0 calc(var(--primitive-border-width-sm) * -1) 0 var(--border-secondary);
   }
@@ -247,36 +245,10 @@
 
 /* ── 上传区 + 提示词（CreationPanelSplit，Figma「提示词区」「手机端把手」注释） ── */
 @layer components {
-  /* 上传区内部滚动；滚动条自己画（.domo-creation-split__scrollbar），隐藏系统的 */
+  /* 上传区内部滚动；滚动条用 ScrollThumb */
   .domo-creation-split__top {
     overflow-y: auto;
     overscroll-behavior: contain;
-    scrollbar-width: none;
-    &::-webkit-scrollbar {
-      display: none;
-    }
-  }
-  /* 滚动条：4px 宽、全圆角、default/default，在面板右侧 8px 留白里，左右各留 2px */
-  .domo-creation-split__scrollbar {
-    position: absolute;
-    top: 0;
-    right: -8px;
-    z-index: 1;
-    width: 8px;
-    touch-action: none;
-    &::after {
-      content: "";
-      position: absolute;
-      inset: 0 2px;
-      border-radius: var(--radius-full);
-      background-color: var(--default);
-      transition: background-color var(--duration-fast) var(--ease-standard);
-    }
-    @media (hover: hover) {
-      &:hover::after {
-        background-color: var(--default-hover);
-      }
-    }
   }
 
   /* 电脑端：间隙 8px 即分界线；可拖时悬停 / 拖动 / 键盘聚焦显示 2px 的线（foreground/muted，与内容同宽） */

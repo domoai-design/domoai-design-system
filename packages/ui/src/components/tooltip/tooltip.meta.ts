@@ -17,6 +17,7 @@ export const tooltipMeta: ComponentMeta = {
     { name: "icon", type: "ReactNode", description: "文字右侧 16px 图标", figmaProp: "showIcon" },
     { name: "placement", type: '"top" | "bottom" | "left" | "right" | "top start" | …', default: '"top"', description: "浮层位置（HeroUI 写法）" },
     { name: "offset", type: "number", default: "3", description: "与触发元素的距离（px）" },
+    { name: "crossOffset", type: "number", default: "0", description: "沿触发元素边缘方向的偏移（px），如 placement=\"left\" 时正值向下移" },
     { name: "delay / closeDelay", type: "number", description: "显示 / 隐藏延时（ms），默认取 HeroUI 设置" },
     { name: "isOpen / defaultOpen / onOpenChange", type: "boolean / boolean / (open: boolean) => void", description: "受控 / 非受控打开状态" },
     { name: "isDisabled", type: "boolean", default: "false", description: "禁用提示" },

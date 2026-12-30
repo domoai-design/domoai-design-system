@@ -1,9 +1,11 @@
 "use client";
 
-import { DownSmallLineIcon, ResetLineIcon, RightSmallLineIcon, TipsFillIcon } from "@domoai/icons";
+import { DownSmallLineIcon, HelpFillIcon, ResetLineIcon, RightSmallLineIcon, SwitchLineIcon, TipsFillIcon } from "@domoai/icons";
 import { createContext, Fragment, useRef, type ReactNode, type RefObject } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
+import { ScrollThumb } from "../../lib/scroll-thumb.tsx";
+import { Button, type ButtonProps } from "../button/button.tsx";
 
 /**
  * CreationPanel — Figma：BusinessComponents 页 / CreationPanel #1919:3142（15 种生成功能 × default / filled）。
@@ -20,7 +22,7 @@ export const creationPanelStyles = tv({
     // 第 2 区：surface 底、1px border-secondary 内描边（不占布局，见 CSS）、radius 2xl、裁切
     card: "domo-creation-panel__card relative flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl bg-surface",
     // Content：padding 8、gap 8，超出时滚动
-    content: "domo-creation-panel__content flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2",
+    content: "domo-creation-panel__content domo-scroll-area flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto p-2",
     // ButtonArea：上描边 border-secondary（不占布局）、padding 8、gap 4
     footer: "domo-creation-divider flex shrink-0 items-center gap-1 bg-surface p-2",
   },
@@ -68,12 +70,16 @@ export function CreationPanel({ header, children, footer, className }: CreationP
   const s = creationPanelStyles();
   const footerRef = useRef<HTMLDivElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   return (
     <CreationPanelContext.Provider value={{ footerRef, cardRef }}>
       <section className={s.base({ className })}>
         {header}
         <div ref={cardRef} className={s.card()}>
-          <div className={s.content()}>{children}</div>
+          <div ref={contentRef} className={s.content()}>
+            {children}
+          </div>
+          <ScrollThumb scrollerRef={contentRef} className="right-0" />
           {footer != null ? (
             <div ref={footerRef} className={s.footer()}>
               <CreationPanelFooterContext.Provider value={true}>{footer}</CreationPanelFooterContext.Provider>
@@ -123,8 +129,8 @@ export const creationPanelItemStyles = tv({
   base: "flex w-full items-center gap-2 text-start text-foreground outline-none",
   variants: {
     appearance: {
-      // 单独一行（模型选择、Choose a Voice、Style Model）：surface/inverse 底、radius xl、padding 12、高 62
-      filled: "min-h-[62px] rounded-xl bg-surface-inverse p-3",
+      // 单独一行（模型选择、Choose a Voice、Style Model）：surface/inverse 底、radius xl、padding 12、高 66（和 CreationModelRow 一致）
+      filled: "min-h-[66px] rounded-xl bg-surface-inverse p-3",
       // 接在上传区下面（CreationPanelGroup 里，如 Multi-Frame Mode）：上描边、高 56
       attached: "domo-creation-divider h-14 bg-surface-inverse p-3",
       // 提示词框底部（如 Templates，放在 CreationPanelGroup 里接在 TextArea 下方）：上描边、上下 padding 16
@@ -147,7 +153,7 @@ export interface CreationPanelItemProps extends Omit<AriaButtonProps, "className
   title: ReactNode;
   /** 描述（Body/12-400，foreground-tertiary），单行省略。 */
   description?: ReactNode;
-  /** 左侧缩略图（38px，Figma media=thumbnail）：传图片地址铺满，传元素（模型 Logo）放在 surface-tertiary 底的方块里居中。 */
+  /** 左侧缩略图（42px，和模型行的 Logo 方块一样大）：传图片地址铺满，传元素（模型 Logo）放在 surface-tertiary 底的方块里居中。 */
   thumbnail?: string | ReactNode;
   /** 左侧图标（26px，Figma media=icon），如 <StyleFillIcon />。与 thumbnail 二选一。 */
   icon?: ReactNode;
@@ -155,7 +161,7 @@ export interface CreationPanelItemProps extends Omit<AriaButtonProps, "className
   avatar?: string;
   /** 标题后的标签，通常是 <Tag size="xs" variant="soft" color="accent">NEW</Tag>。 */
   tag?: ReactNode;
-  /** 标题后的 14px 图标（如 HelpFill）。 */
+  /** 标题后的 14px 图标（如 HelpFill）；能点开教程时放 <CreationPanelHelpButton>。 */
   titleIcon?: ReactNode;
   /** 描述前的 12px 图标。 */
   descriptionIcon?: ReactNode;
@@ -191,9 +197,9 @@ export function CreationPanelItem({
         {avatar ? (
           <img className="size-8 shrink-0 rounded-full object-cover" src={avatar} alt="" />
         ) : typeof thumbnail === "string" ? (
-          <img className="size-[38px] shrink-0 rounded-md object-cover" src={thumbnail} alt="" />
+          <img className="size-[42px] shrink-0 rounded-md object-cover" src={thumbnail} alt="" />
         ) : thumbnail ? (
-          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-md bg-surface-tertiary">{thumbnail}</span>
+          <span className="flex size-[42px] shrink-0 items-center justify-center rounded-md bg-surface-tertiary">{thumbnail}</span>
         ) : icon ? (
           <span className="flex size-6.5 shrink-0 items-center justify-center [&>svg]:size-full">{icon}</span>
         ) : null}
@@ -225,6 +231,26 @@ export function CreationPanelItem({
   return <div className={classes}>{inner}</div>;
 }
 
+export interface CreationPanelHelpButtonProps extends Omit<AriaButtonProps, "className" | "children"> {
+  /** 读屏名称，如 "Multi-Frame Mode guide"。 */
+  "aria-label": string;
+}
+
+/**
+ * 行标题后的「?」按钮（14px HelpFill，悬停显示 22 圆形底色），放在 CreationPanelItem 的 `titleIcon` 里。
+ * 点开 <CreationTutorialPopover attachTo="button">，把事件的 `e.target` 传给 anchor。
+ */
+export function CreationPanelHelpButton(props: CreationPanelHelpButtonProps) {
+  return (
+    <AriaButton
+      {...props}
+      className="-m-1 flex shrink-0 cursor-pointer rounded-full p-1 text-foreground-secondary outline-none transition-colors data-[hovered]:bg-default-hover data-[hovered]:text-foreground aria-expanded:bg-default-hover data-[focus-visible]:focus-ring"
+    >
+      <HelpFillIcon size={14} />
+    </AriaButton>
+  );
+}
+
 /* ── 组：上传区 + 下方一行 ─────────────────────────────────────────────── */
 
 export interface CreationPanelGroupProps {
@@ -242,10 +268,29 @@ export function CreationPanelGroup({ children, className }: CreationPanelGroupPr
   return <div className={cn("domo-creation-group relative flex w-full flex-col overflow-hidden rounded-xl", className)}>{children}</div>;
 }
 
-/** 组内并排的上传区（间距 space/2），放在 CreationPanelGroup 里。子元素可用绝对定位放「交换」按钮。 */
+/** 组内并排的上传区（间距 space/2），放在 CreationPanelGroup 里。两帧都有时在里面放 <CreationPanelSwapButton>。 */
 CreationPanelGroup.Row = function CreationPanelGroupRow({ children, className }: { children: ReactNode; className?: string }) {
   return <div className={cn("relative flex w-full items-start gap-0.5", className)}>{children}</div>;
 };
+
+export interface CreationPanelSwapButtonProps extends Omit<ButtonProps, "variant" | "size" | "isIconOnly" | "children" | "className"> {
+  /** 读屏名称，默认 "Swap frames"。 */
+  "aria-label"?: string;
+}
+
+/**
+ * 首尾帧之间的交换按钮（⇄，secondary-black xs 纯图标 SwitchLine + 背景模糊 blur/md）：放在 CreationPanelGroup.Row 里，自动居中，两帧都有时才渲染。
+ */
+export function CreationPanelSwapButton({ "aria-label": ariaLabel = "Swap frames", ...rest }: CreationPanelSwapButtonProps) {
+  return (
+    // 用 inset + margin 居中：带背景模糊的元素用 translate 居中时，Mac 显卡会取错背景
+    <span className="absolute inset-0 z-[2] m-auto flex size-7 rounded-full backdrop-blur-md">
+      <Button {...rest} variant="secondary-black" size="xs" isIconOnly aria-label={ariaLabel}>
+        <SwitchLineIcon />
+      </Button>
+    </span>
+  );
+}
 
 /* ── ButtonArea：参数摘要 ──────────────────────────────────────────────── */
 
@@ -344,7 +389,7 @@ export function CreationPanelFrames({ images, onReset, resetLabel = "Reset", cla
 /* ── Shot：提示词里引用的素材 ──────────────────────────────────────────── */
 
 export interface ShotProps {
-  /** 素材缩略图（16px，radius sm）。 */
+  /** 素材缩略图（16px，radius sm），上下左各留 2。 */
   thumbnail?: string;
   /** 素材名，如 "Image1"。 */
   children: ReactNode;
@@ -355,14 +400,15 @@ export interface ShotProps {
 
 /**
  * 提示词里的素材引用（Figma `Shot` #9772:44299，default / hover / disabled）。
+ * 20 高（同文字行高）：放在行高 24 的提示词里，上下两行的标签之间留 4，不会粘在一起。
  * 放在支持富文本的提示词编辑器里，作为不可拆分的行内元素。
  */
 export function Shot({ thumbnail, children, isDisabled, className }: ShotProps) {
   if (isDisabled) {
-    return <span className={cn("inline-flex items-center rounded-md px-1 py-0.5 typo-body-14-400 text-foreground-muted", className)}>@{children}</span>;
+    return <span className={cn("inline-flex h-5 items-center rounded-sm-plus bg-default px-1.5 typo-body-14-400 text-foreground-muted", className)}>@{children}</span>;
   }
   return (
-    <span className={cn("inline-flex items-center gap-1 rounded-md bg-default px-1 py-0.5 align-middle typo-body-14-400 text-foreground transition-colors hover:bg-default-hover", className)}>
+    <span className={cn("inline-flex h-5 items-center gap-1 rounded-sm-plus bg-default pr-1.5 align-middle typo-body-14-400 text-foreground transition-colors hover:bg-default-hover", thumbnail ? "pl-0.5" : "pl-1.5", className)}>
       {thumbnail ? <img src={thumbnail} alt="" className="size-4 shrink-0 rounded-sm object-cover" /> : null}
       {children}
     </span>

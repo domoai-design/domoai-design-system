@@ -87,7 +87,7 @@ const LONG_PROMPT = "Please describe the content between the two frames. Please 
 type FunctionDef = { id: string; label: string; icon: ReactNode };
 const fnOf = (list: FunctionDef[], ids: string[]) => ids.map((id) => list.find((f) => f.id === id)!);
 
-/** Web 功能菜单（Figma DropdownMenuWeb AI Video 15625:137931）：Omni Reference 排第一，2 列 × 5 行 */
+/** Web 功能菜单（Figma DropdownMenuWeb AI Video 15948:137816）：Omni Reference 排第一，2 列 × 5 行 */
 export const VIDEO_FUNCTIONS: FunctionDef[] = [
   { id: "omni-reference", label: "Omni Reference", icon: <ReferenceToVideoLineIcon /> },
   { id: "image-to-video", label: "Image to Video", icon: <ImageToVideoLineIcon /> },
@@ -99,7 +99,7 @@ export const VIDEO_FUNCTIONS: FunctionDef[] = [
   { id: "text-to-speech", label: "Text to Speech", icon: <TextToSpeechFillIcon /> },
   { id: "video-upscale", label: "Video Upscale", icon: <UpscaleLineIcon /> },
 ];
-/** Web 功能菜单（Figma DropdownMenuWeb AI Image 3036:144603）：Image Editing 排第一 */
+/** Web 功能菜单（Figma DropdownMenuWeb AI Image 15948:137884）：Image Editing 排第一 */
 export const IMAGE_FUNCTIONS: FunctionDef[] = [
   { id: "image-editing", label: "Image Editing", icon: <ImageEditingLineIcon /> },
   { id: "text-to-image", label: "Text to Image", icon: <TextToImageFillIcon /> },

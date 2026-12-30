@@ -1,7 +1,7 @@
 "use client";
 
-import { CloseLineIcon, DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
-import { Button, CreationPanelExpandButton, TextArea, TextAreaAction } from "@domoai/ui";
+import { DownSmallLineIcon, HelpFillIcon, OptimizeLineIcon, ProfileLineIcon } from "@domoai/icons";
+import { Button, CreationPanelExpandButton, TextArea, TextAreaAction, TextAreaRemoveButton } from "@domoai/ui";
 import type { Cell } from "@domoai/visual-tests/fixtures";
 import { useEffect, useRef } from "react";
 
@@ -32,9 +32,7 @@ export function Render({ cell }: { cell: Cell }) {
             </Button>
           }
           headerEnd={
-            <Button variant="ghost" size="xs" isIconOnly aria-label="Close">
-              <CloseLineIcon className="text-foreground-secondary" />
-            </Button>
+            <TextAreaRemoveButton />
           }
         />
       ) : (
@@ -44,7 +42,7 @@ export function Render({ cell }: { cell: Cell }) {
           tip="Prompt tips"
           headerEnd={<TextAreaAction icon={<HelpFillIcon />}>Tutorial</TextAreaAction>}
           footer={
-            <Button variant="outline" size="xs" isDisabled startIcon={<OptimizeLineIcon className="text-foreground-muted" />}>
+            <Button variant="outline" size="xs" isDisabled={!hasValue} startIcon={<OptimizeLineIcon className={hasValue ? undefined : "text-foreground-muted"} />}>
               AI optimize
             </Button>
           }

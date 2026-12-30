@@ -10,7 +10,6 @@ import {
   AdjustLineIcon,
   CharacterToVideoLineIcon,
   ClipboardLineIcon,
-  CloseLineIcon,
   DownSmallLineIcon,
   DurationLineIcon,
   FramesToVideoLineIcon,
@@ -25,7 +24,6 @@ import {
   ReferenceToVideoLineIcon,
   Resolution720pLineIcon,
   StyleFillIcon,
-  SwitchLineIcon,
   TalkingAvatarLineIcon,
   TextToImageFillIcon,
   TextToSpeechFillIcon,
@@ -41,10 +39,12 @@ import {
   CreationPanelFrames,
   CreationPanelGroup,
   CreationPanelHeader,
+  CreationPanelHelpButton,
   CreationPanelItem,
   CreationPanelClearButton,
   CreationPanelExpandButton,
   CreationPanelParams,
+  CreationPanelSwapButton,
   CreationPanelSplit,
   CreationPanelTip,
   CreationFooterMobile,
@@ -66,6 +66,7 @@ import {
   Tag,
   TextArea,
   TextAreaAction,
+  TextAreaRemoveButton,
   Upload,
   type UploadFile,
   type UploadMediaKind,
@@ -75,7 +76,6 @@ import {
   type MentionReference,
 } from "@domoai/ui";
 import { useState, type ReactNode } from "react";
-import { Button as AriaButton } from "react-aria-components";
 import { withBase } from "../lib/base-path";
 import { Playground } from "../site/playground";
 import { MODEL_MENUS, modelDataCode, modelProps, PROMPT_LIMITS, type ModelMenuKey } from "./creation-model-data";
@@ -584,9 +584,7 @@ function MultiFrameRow({ on, onHelp }: { on: boolean; onHelp?: (e: { target: Ele
       title="Multi-Frame Mode"
       titleIcon={
         onHelp ? (
-          <AriaButton aria-label="Multi-Frame Mode guide" onPress={onHelp} className="flex cursor-pointer rounded-full outline-none data-[focus-visible]:focus-ring">
-            <HelpFillIcon size={14} />
-          </AriaButton>
+          <CreationPanelHelpButton aria-label="Multi-Frame Mode guide" onPress={onHelp} />
         ) : (
           <HelpFillIcon />
         )
@@ -662,7 +660,7 @@ function PromptBox({ block: b, ctx }: { block: PromptBlock; ctx: PanelContext })
       {...field}
       footer={
         b.optimize ? (
-          <Button variant="outline" size="xs" isDisabled={!inputs.text} startIcon={<OptimizeLineIcon />}>
+          <Button variant="outline" size="xs" isDisabled={!inputs.text} startIcon={<OptimizeLineIcon className={inputs.text ? undefined : "text-foreground-muted"} />}>
             AI optimize
           </Button>
         ) : undefined
@@ -751,17 +749,9 @@ function renderBlock(b: Block, ctx: PanelContext, key: number): ReactNode {
                 </div>
               ))}
               {slots.every(([slot]) => ctx.inputs.files[slot]?.length) ? (
-                <span className="absolute left-1/2 top-1/2 z-[2] -translate-x-1/2 -translate-y-1/2">
-                  <Button
-                    variant="secondary-black"
-                    size="xs"
-                    isIconOnly
-                    aria-label="Swap frames"
-                    onPress={() => ctx.setInputs((p) => ({ ...p, files: { "frame-0": p.files["frame-1"] ?? [], "frame-1": p.files["frame-0"] ?? [] } }))}
-                  >
-                    <SwitchLineIcon />
-                  </Button>
-                </span>
+                <CreationPanelSwapButton
+                  onPress={() => ctx.setInputs((p) => ({ ...p, files: { "frame-0": p.files["frame-1"] ?? [], "frame-1": p.files["frame-0"] ?? [] } }))}
+                />
               ) : null}
             </CreationPanelGroup.Row>
           )}
@@ -821,9 +811,7 @@ function renderBlock(b: Block, ctx: PanelContext, key: number): ReactNode {
                 </Button>
               }
               headerEnd={
-                <Button variant="ghost" size="xs" isIconOnly aria-label="Remove dialog">
-                  <CloseLineIcon />
-                </Button>
+                <TextAreaRemoveButton aria-label="Remove dialog" />
               }
             />
           ))}
@@ -973,7 +961,7 @@ export function CreationPanelPreset({
     setCurrentId(next.id);
     setInputs(initialInputs(next, "default", platform));
   };
-  // 点 Tutorial 在面板右侧打开教程浮窗（顶部对齐被点的按钮）；关闭时保留内容，等退场动画播完
+  // 点 Tutorial 在面板右侧打开教程浮窗（顶部对齐被点的按钮），多帧模式的「?」贴着「?」右侧打开；关闭时保留内容，等退场动画播完
   const [tutorial, setTutorial] = useState<TutorialKey | null>(null);
   const [tutorialOpen, setTutorialOpen] = useState(false);
   const [tutorialAnchor, setTutorialAnchor] = useState<Element | null>(null);
@@ -1052,6 +1040,7 @@ export function CreationPanelPreset({
           isOpen={tutorialOpen}
           onOpenChange={setTutorialOpen}
           anchor={tutorialAnchor}
+          attachTo={tutorial === "multi-frame" ? "button" : "panel"}
           title={guide.title}
           image={tutorialImage(tutorial)}
           items={guide.tips}
@@ -1110,7 +1099,7 @@ function blockCode(b: Block): string {
       const row = '<CreationPanelItem\n  appearance="attached"\n  icon={<MoreFramesLineIcon />}\n  title="Multi-Frame Mode"\n  titleIcon={<HelpFillIcon />}\n  endContent={<Switch size="sm" aria-label="Multi-Frame Mode" isSelected={isMultiFrame} onChange={setMultiFrame} />}\n/>';
       const top = b.multi
         ? `{frames.length ? <CreationPanelFrames images={frames.map((f) => f.url)} onReset={() => setFrames([])} /> : ${uploadCode(b.uploads[0]!, "frames")}}`
-        : `<CreationPanelGroup.Row>\n${b.uploads.map((u, i) => ind(`<div className="min-w-0 flex-1">${uploadCode(u, i === 0 ? "startFrame" : "endFrame")}</div>`, 2)).join("\n")}\n  {/* 两帧都有时显示交换按钮 */}\n  <span className="absolute left-1/2 top-1/2 z-[2] -translate-x-1/2 -translate-y-1/2">\n    <Button variant="secondary-black" size="xs" isIconOnly aria-label="Swap frames"><SwitchLineIcon /></Button>\n  </span>\n</CreationPanelGroup.Row>`;
+        : `<CreationPanelGroup.Row>\n${b.uploads.map((u, i) => ind(`<div className="min-w-0 flex-1">${uploadCode(u, i === 0 ? "startFrame" : "endFrame")}</div>`, 2)).join("\n")}\n  {/* 两帧都有时显示交换按钮 */}\n  <CreationPanelSwapButton onPress={swapFrames} />\n</CreationPanelGroup.Row>`;
       return `<CreationPanelGroup>\n${ind(top, 2)}\n${ind(row, 2)}\n</CreationPanelGroup>`;
     }
     case "prompt": {
@@ -1161,7 +1150,7 @@ function blockCode(b: Block): string {
       aria-label="Dialog"
       placeholder="Type here... Highlight text or type tags like [Cheerful] to add emotion."
       headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>{d.speaker}</Button>}
-      headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove dialog"><CloseLineIcon /></Button>}
+      headerEnd={<TextAreaRemoveButton aria-label="Remove dialog" onPress={() => removeDialog(d.id)} />}
     />
   ))}
   <div className="flex w-full gap-1">
@@ -1347,7 +1336,7 @@ export const creationPanelDocs: ComponentDocs = {
       id: "upload-overflow",
       title: "素材多时：最多露出 3 行，高度可拖",
       description:
-        "上传区后面紧跟提示词时用 CreationPanelSplit：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。素材超过 1 行时可以拖两者之间的间隙（最少 1 行、最多 3 行），悬停显示 2px 的线；也可以 Tab 聚焦后用 ↑ / ↓ 调整。上传区为空或只有 1 行时不能拖。",
+        "上传区后面紧跟提示词时用 CreationPanelSplit：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。素材超过 1 行时可以拖两者之间的间隙（最少 1 行、最多 3 行），悬停显示 2px 的线，按住才能拖，双击回到默认高度；也可以 Tab 聚焦后用 ↑ / ↓ 调整。上传区为空或只有 1 行时不能拖。",
       center: true,
       code: `<CreationPanelSplit
   top={<Upload media="r2v" maxFiles={20} files={files} onFilesChange={setFiles} />}
@@ -1374,7 +1363,7 @@ export const creationPanelDocs: ComponentDocs = {
       id: "prompt-modal",
       title: "提示词弹窗 PromptModal",
       description:
-        "提示词有内容后右下角出现放大按钮，点击打开弹窗，和提示词框共用同一个值，边写边同步。电脑端居中、可拖右下角改大小（默认 640×560，最小 480×320，最大到视口四周各留 12，始终居中，下次打开沿用上次的大小），点 Done、×、遮罩或按 Esc 关闭；从弹窗里拖选文字、拖右下角时在外面松手不会关闭。宽度小于 768 时是全屏编辑，没有关闭按钮，底栏贴在键盘上方。",
+        "提示词有内容后右下角出现放大按钮，点击打开弹窗，和提示词框共用同一个值，边写边同步。电脑端居中、可拖右下角改大小（默认 640×560，最小 480×320，最大到视口四周各留 12，始终居中，下次打开沿用上次的大小；改过大小后双击右下角回到默认），点 Done、×、遮罩或按 Esc 关闭；从弹窗里拖选文字、拖右下角时在外面松手不会关闭。宽度小于 768 时是全屏编辑，没有关闭按钮，底栏贴在键盘上方。",
       center: true,
       code: `const [isPromptOpen, setPromptOpen] = useState(false);
 

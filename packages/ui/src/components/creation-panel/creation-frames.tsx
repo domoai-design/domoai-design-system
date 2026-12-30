@@ -15,6 +15,7 @@ import {
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
 import { cn, tv } from "../../lib/cn.ts";
+import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
 import { Button } from "../button/button.tsx";
 
 /**
@@ -36,10 +37,11 @@ const FRAME_EXIT = motionTween("fast", "exit");
  * 子元素按 key 识别：加帧、删帧、换顺序时有布局动画（Motion），子元素请带稳定的 key。
  */
 export function CreationFramesRail({ children, className, "aria-label": ariaLabel = "Frames" }: { children: ReactNode; className?: string; "aria-label"?: string }) {
+  const scrollerRef = useRef<HTMLDivElement>(null);
   return (
     <section aria-label={ariaLabel} className={cn("domo-frames-rail relative flex w-40 shrink-0 flex-col overflow-hidden rounded-2xl bg-surface p-2 shadow-200", className)}>
       <MotionConfig reducedMotion="user">
-        <motion.div layoutScroll className="relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
+        <motion.div ref={scrollerRef} layoutScroll className="domo-scroll-area relative flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto">
           <AnimatePresence initial={false} mode="popLayout">
             {Children.toArray(children).map((child, i) => (
               <motion.div
@@ -57,6 +59,7 @@ export function CreationFramesRail({ children, className, "aria-label": ariaLabe
           </AnimatePresence>
         </motion.div>
       </MotionConfig>
+      <ScrollThumb scrollerRef={scrollerRef} className="right-0" />
     </section>
   );
 }
@@ -321,7 +324,9 @@ export function CreationFramePrompt({
   const [height, setHeight] = useState(DEFAULT_INPUT_HEIGHT);
   const cardRef = useRef<HTMLDivElement>(null);
   const drag = useRef<{ y: number; h: number; max: number } | null>(null);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
   const onDown = (e: PointerEvent<HTMLSpanElement>) => {
+    if (!isPrimaryPress(e)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     // 输入区以外的高度（浮层外层内边距、卡片 padding、标题、底栏）；输入区最多长到浮层碰到窗口上下 12px
@@ -331,6 +336,7 @@ export function CreationFramePrompt({
     drag.current = { y: e.clientY, h: height, max: Math.max(MIN_INPUT_HEIGHT, Math.min(MAX_INPUT_HEIGHT, fit)) };
   };
   const onMove = (e: PointerEvent<HTMLSpanElement>) => {
+    if (e.buttons === 0) drag.current = null; // 没收到松开事件时不继续跟着鼠标
     const d = drag.current;
     if (d) setHeight(Math.min(d.max, Math.max(MIN_INPUT_HEIGHT, d.h + e.clientY - d.y)));
   };
@@ -338,11 +344,13 @@ export function CreationFramePrompt({
     <div ref={cardRef} className={cn("flex w-[360px] flex-col gap-2 rounded-xl bg-surface p-4 text-foreground shadow-200", className)}>
       <TextField aria-label={typeof title === "string" ? title : "Prompt"} value={prompt} defaultValue={defaultPrompt} onChange={onPromptChange} className="flex flex-col gap-2">
         <span className="typo-body-16-700">{title}</span>
-        <span className="flex flex-col gap-1">
+        <span className="relative flex flex-col gap-1">
+          <ScrollThumb scrollerRef={inputRef} className="-right-3" />
           <AriaTextArea
+            ref={inputRef}
             placeholder={placeholder}
             style={{ height }}
-            className="w-full resize-none bg-transparent typo-body-14-400 text-foreground outline-none placeholder:text-foreground-muted"
+            className="domo-scroll-area w-full resize-none bg-transparent typo-body-14-400 text-foreground outline-none placeholder:text-foreground-muted"
           />
           <span className="flex h-2 justify-end">
             <span

@@ -41,8 +41,10 @@
   .domo-prompt-modal .domo-textarea__box :is(.domo-textarea__input, .domo-mention-textarea__placeholder) {
     padding: 4px 24px 0;
     line-height: calc(var(--spacing) * 6);
-    scrollbar-width: thin;
-    scrollbar-color: var(--default) transparent;
+  }
+  /* 滚动条离弹窗边 4 */
+  .domo-prompt-modal .domo-textarea__scroll-thumb {
+    right: 2px;
   }
 
   /* 底部：高 64，padding 12/24/20/24；左边 @ 和 ↻（间距 8），右边字数和 Done（间距 12） */
@@ -62,15 +64,25 @@
     position: absolute;
     right: 0;
     bottom: 0;
-    display: flex;
-    align-items: flex-end;
-    justify-content: flex-end;
     width: 24px;
     height: 24px;
-    padding: 9px;
     color: var(--foreground-tertiary);
     cursor: nwse-resize;
     touch-action: none;
+  }
+  .domo-prompt-modal__resizer-icon {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 9px;
+    border-bottom-right-radius: var(--radius-2xl);
+    cursor: inherit;
+    outline: none;
+    &[data-focus-visible="true"] {
+      @apply focus-ring;
+    }
     & svg {
       flex-shrink: 0;
       width: 10px;

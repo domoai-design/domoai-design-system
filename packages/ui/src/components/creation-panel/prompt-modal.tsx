@@ -1,16 +1,20 @@
 "use client";
 
 import { CloseLineIcon, ResizerLineIcon } from "@domoai/icons";
+import { motionSpring } from "@domoai/tokens";
 import { Modal as HeroModal } from "@heroui/react";
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { animate, useReducedMotion } from "motion/react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from "react";
 import { UNSAFE_PortalProvider } from "react-aria/PortalProvider";
 import { Heading } from "react-aria-components";
 import { cn } from "../../lib/cn.ts";
+import { isPrimaryPress } from "../../lib/scroll-thumb.tsx";
 import { useMediaQuery } from "../../lib/use-media-query.ts";
 import { Button } from "../button/button.tsx";
 import { MentionButton, MentionTextArea, type MentionReference, type MentionTextAreaHandle } from "../mention-textarea/mention-textarea.tsx";
 import { modalStyles } from "../modal/modal.tsx";
 import { TextArea } from "../textarea/textarea.tsx";
+import { Tooltip, TooltipTrigger } from "../tooltip/tooltip.tsx";
 import { CreationPanelClearButton } from "./creation-split.tsx";
 
 /** 电脑端尺寸（Figma「改大小」注释）：默认 640×560，最小 480×320，最大到视口四周各留 12 */
@@ -37,6 +41,13 @@ function saveSize(size: Size) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(size));
   } catch {
     // 存不了就只在这次生效
+  }
+}
+function forgetSize() {
+  try {
+    window.localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // 同上
   }
 }
 /** 取偶数：弹窗居中，奇数会让边缘落在半个像素上 */
@@ -71,6 +82,8 @@ export interface PromptModalProps {
   mentionLabel?: string;
   /** 关闭按钮的读屏文字，默认 "Close"。 */
   closeLabel?: string;
+  /** 改过大小后，悬停右下角的提示，默认 "Double-click to reset size"。 */
+  resetSizeLabel?: string;
   /** web 居中弹窗、mobile 全屏编辑；auto（默认）在宽度小于 768 时用 mobile。 */
   platform?: "auto" | "web" | "mobile";
   /** 浮层渲染到的容器，默认 document.body。用于在文档 / 预览区域内嵌展示。 */
@@ -79,7 +92,7 @@ export interface PromptModalProps {
 
 /**
  * 提示词弹窗（Figma PromptModal）：点提示词框右下角的放大按钮（<CreationPanelExpandButton>）打开，写长提示词用。
- * - 电脑端：居中弹窗，拖右下角改大小（始终居中，下次打开沿用上次的大小）；点 Done、×、遮罩或按 Esc 关闭。
+ * - 电脑端：居中弹窗，拖右下角改大小（始终居中，下次打开沿用上次的大小），双击右下角回到默认大小；点 Done、×、遮罩或按 Esc 关闭。
  * - 手机端：全屏编辑，没有关闭按钮，底栏贴在键盘上方，点 Done 回到面板。
  *
  * @example
@@ -130,6 +143,7 @@ function PromptModalDialog({
   clearLabel,
   mentionLabel,
   closeLabel = "Close",
+  resetSizeLabel = "Double-click to reset size",
   isMobile,
   onDone,
 }: PromptModalDialogProps) {
@@ -137,6 +151,13 @@ function PromptModalDialog({
   const mentionRef = useRef<MentionTextAreaHandle>(null);
   const [size, setSize] = useState<Size>(readSize);
   const drag = useRef<{ x: number; y: number; size: Size } | null>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const cornerRef = useRef<HTMLDivElement>(null);
+  /** 双击右下角后从哪个大小弹回默认 */
+  const resetFrom = useRef<Size | null>(null);
+  const resetAnimation = useRef<{ stop: () => void } | null>(null);
+  const reduceMotion = useReducedMotion() ?? false;
+  const isResized = size.width !== DEFAULT_SIZE.width || size.height !== DEFAULT_SIZE.height;
   const isKeyboardOpen = useKeyboardOpen(isMobile);
 
   // 打开后光标放到文字末尾，直接接着写
@@ -152,16 +173,21 @@ function PromptModalDialog({
     textarea.scrollTop = textarea.scrollHeight;
   }, []);
 
+  const getDialog = () => cornerRef.current?.closest<HTMLElement>(".domo-prompt-modal") ?? null;
   const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return;
+    if (!isPrimaryPress(e)) return;
     e.preventDefault();
+    resetAnimation.current?.stop();
     e.currentTarget.setPointerCapture(e.pointerId);
-    const dialog = e.currentTarget.closest<HTMLElement>(".domo-prompt-modal")!;
+    const dialog = getDialog()!;
     drag.current = { x: e.clientX, y: e.clientY, size: { width: dialog.offsetWidth, height: dialog.offsetHeight } };
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
+    // 松开时没收到事件（在窗口外松手、弹出右键菜单等）：鼠标已经没按着，不能继续跟着走
+    if (e.buttons === 0) return onResizeEnd();
+    setIsDragging(true);
     // 弹窗始终居中：右下角移动 1，宽高各变 2，角落跟着指针走
     setSize({
       width: clampEven(d.size.width + (e.clientX - d.x) * 2, MIN_SIZE.width, window.innerWidth - VIEWPORT_MARGIN * 2),
@@ -171,8 +197,25 @@ function PromptModalDialog({
   const onResizeEnd = () => {
     if (!drag.current) return;
     drag.current = null;
-    saveSize(size);
+    setIsDragging(false);
+    if (isResized) saveSize(size);
   };
+  /** 双击右下角（键盘：聚焦后按回车）回到默认大小，下次打开也用默认大小 */
+  const resetSize = () => {
+    const dialog = getDialog();
+    if (!isResized || !dialog) return;
+    resetFrom.current = { width: dialog.offsetWidth, height: dialog.offsetHeight };
+    setSize(DEFAULT_SIZE);
+    forgetSize();
+  };
+  useLayoutEffect(() => {
+    const from = resetFrom.current;
+    resetFrom.current = null;
+    const dialog = getDialog();
+    if (!from || !dialog || reduceMotion) return;
+    resetAnimation.current = animate(dialog, { width: [from.width, dialog.offsetWidth], height: [from.height, dialog.offsetHeight] }, motionSpring("snappy"));
+  }, [size, reduceMotion]);
+  useEffect(() => () => resetAnimation.current?.stop(), []);
 
   const buttonSize = isMobile ? "md" : "sm";
   const field = {
@@ -218,14 +261,32 @@ function PromptModalDialog({
       </div>
       {isMobile ? null : (
         <div
+          ref={cornerRef}
           className="domo-prompt-modal__resizer"
-          aria-hidden
           onPointerDown={onResizeStart}
           onPointerMove={onResizeMove}
           onPointerUp={onResizeEnd}
           onPointerCancel={onResizeEnd}
+          onLostPointerCapture={onResizeEnd}
+          onDoubleClick={resetSize}
+          onKeyDown={(e: KeyboardEvent) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            resetSize();
+          }}
         >
-          <ResizerLineIcon />
+          {/* 改过大小才需要恢复：默认大小时不提示、也不能聚焦 */}
+          {isResized ? (
+            <Tooltip content={resetSizeLabel} placement="left" crossOffset={8} isDisabled={isDragging}>
+              <TooltipTrigger aria-label={resetSizeLabel} className="domo-prompt-modal__resizer-icon">
+                <ResizerLineIcon />
+              </TooltipTrigger>
+            </Tooltip>
+          ) : (
+            <span aria-hidden className="domo-prompt-modal__resizer-icon">
+              <ResizerLineIcon />
+            </span>
+          )}
         </div>
       )}
     </HeroModal.Dialog>

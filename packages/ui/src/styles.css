@@ -7,6 +7,7 @@
 @import "@domoai/tokens/tokens.css";
 
 /* ── 组件样式（新增组件时在这里登记） ── */
+@import "./lib/scroll-thumb.css";
 @import "./components/button/button.css";
 @import "./components/input/input.css";
 @import "./components/dropdown/dropdown.css";

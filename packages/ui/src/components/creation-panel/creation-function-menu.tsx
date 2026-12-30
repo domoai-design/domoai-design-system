@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn.ts";
 
 /**
  * 生成功能切换菜单 — Figma：BusinessComponents / CreationPanel 区块
- * - grid：Web 下拉（DropdownMenuWeb AI Video 15625:137931 / AI Image 3036:144603），功能卡片 ControlPanelFunction 2236:2707（两列、220×90，浮层 padding 8，行列间距 4）
+ * - grid：Web 下拉（DropdownMenuWeb AI Video 15948:137816 / AI Image 15948:137884），功能卡片 ControlPanelFunction 2236:2707（两列、220×90，浮层 padding 8，行列间距 4）
  * - list：移动端（ControlPanelFunction/DropdownMenu 2939:61932），分组标题 + 两列紧凑项
  * 放在 <Dropdown> 里，第一个子元素是 <CreationPanelHeader>（Web）或 <CreationChatBox> 的功能按钮（移动端）。
  */

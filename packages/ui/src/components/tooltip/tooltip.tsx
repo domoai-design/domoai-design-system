@@ -34,6 +34,8 @@ export interface TooltipProps extends Pick<HeroRootProps, "isOpen" | "defaultOpe
   placement?: TooltipPlacement;
   /** 与触发元素的距离（px），默认 3（HeroUI 默认）。 */
   offset?: number;
+  /** 沿触发元素边缘方向的偏移（px），默认 0。如 placement="left" 时正值向下移。 */
+  crossOffset?: number;
   /**
    * 触发元素。需要是可聚焦的 React Aria 组件（如 `Button`）；普通元素（图标、文字）请包一层 `TooltipTrigger`。
    */
@@ -48,12 +50,12 @@ export interface TooltipProps extends Pick<HeroRootProps, "isOpen" | "defaultOpe
  *   <Button variant="ghost" isIconOnly aria-label="Upscale"><OptimizeLineIcon /></Button>
  * </Tooltip>
  */
-export function Tooltip({ content, icon, placement = "top", offset, children, ...rootProps }: TooltipProps) {
+export function Tooltip({ content, icon, placement = "top", offset, crossOffset, children, ...rootProps }: TooltipProps) {
   const s = tooltipStyles();
   return (
     <HeroTooltip.Root {...rootProps}>
       {children}
-      <HeroTooltip.Content placement={placement} offset={offset} className={s.content()}>
+      <HeroTooltip.Content placement={placement} offset={offset} crossOffset={crossOffset} className={s.content()}>
         <span className={s.text()}>{content}</span>
         {icon}
       </HeroTooltip.Content>

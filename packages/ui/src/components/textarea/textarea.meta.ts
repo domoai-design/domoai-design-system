@@ -7,7 +7,7 @@ export const textAreaMeta: ComponentMeta = {
   usage: {
     do: [
       "提示词输入用 `default`：`title` + `headerEnd={<TextAreaAction>Tutorial</TextAreaAction>}` + `footer`（AI optimize 等）+ `maxLength`。",
-      "配音分段用 `speech`：`headerStart` 放说话人选择按钮，`headerEnd` 放关闭按钮。",
+      "配音分段用 `speech`：`headerStart` 放说话人选择按钮，`headerEnd` 放删除按钮 `<TextAreaRemoveButton>`。",
       "没有 `title` 时必须传 `aria-label`。",
     ],
     dont: ["单行输入用 Input。", "不要用 className 改底色、圆角或高度；初始高度用 `height`。"],
@@ -19,7 +19,7 @@ export const textAreaMeta: ComponentMeta = {
     { name: "isRequired", type: "boolean", description: "标题后显示红色 *，并设置 required", figmaProp: "showRequired" },
     { name: "tip", type: "string", description: "标题后的 HelpFill 帮助图标说明", figmaProp: "showTip" },
     { name: "headerStart", type: "ReactNode", description: "替换标题区（speech 的说话人选择）" },
-    { name: "headerEnd", type: "ReactNode", description: "头部右侧操作（Tutorial / 关闭）", figmaProp: "showTutorial" },
+    { name: "headerEnd", type: "ReactNode", description: "头部右侧操作：Tutorial 用 TextAreaAction，删除用 TextAreaRemoveButton", figmaProp: "showTutorial" },
     { name: "footer", type: "ReactNode", description: "底部左侧插槽（AI optimize 等），仅 default", figmaProp: "footerSlot / showFooter" },
     { name: "footerEnd", type: "ReactNode", description: "底部右侧插槽（字数之后，如生成面板的放大按钮 CreationPanelExpandButton），仅 default" },
     { name: "maxLength", type: "number", description: "字数上限：写到 90% 才在底部右侧显示「13,640/15,000」；超出不截断、数字变红，提交按钮由使用方禁用" },
@@ -38,7 +38,7 @@ export const textAreaMeta: ComponentMeta = {
     },
     {
       title: "配音段落",
-      code: '<TextArea variant="speech" aria-label="Speech" headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>} headerEnd={<Button variant="ghost" size="xs" isIconOnly aria-label="Remove"><CloseLineIcon /></Button>} />',
+      code: '<TextArea variant="speech" aria-label="Speech" headerStart={<Button variant="outline" size="xs" startIcon={<ProfileLineIcon />} endIcon={<DownSmallLineIcon />}>Speaker A</Button>} headerEnd={<TextAreaRemoveButton />} />',
     },
   ],
 };

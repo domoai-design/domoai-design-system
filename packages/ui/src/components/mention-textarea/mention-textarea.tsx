@@ -38,6 +38,7 @@ import { useId } from "react-aria/useId";
 import { useOverlayPosition } from "react-aria/useOverlayPosition";
 import { cn } from "../../lib/cn.ts";
 import { Button, type ButtonProps } from "../button/button.tsx";
+import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
 import { Shot } from "../creation-panel/creation-panel.tsx";
 import { TextAreaCounter } from "../textarea/textarea.tsx";
 import { formatUploadTime } from "../upload/upload-media.tsx";
@@ -517,6 +518,10 @@ export function MentionTextArea({
             text,
             referencesRef.current.map((r) => r.label),
           );
+        }
+        // 没有内容时没有行边界：库里直接取最后一段的文字，空输入框按 End 会报错
+        override findLineBoundary(...args: Parameters<TokenFieldValue<string>["findLineBoundary"]>): Position | null {
+          return this.segments.length === 0 ? null : super.findLineBoundary(...args);
         }
       },
     [],
@@ -1008,12 +1013,14 @@ export function MentionTextArea({
   };
 
   const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isPrimaryPress(e)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     drag.current = { y: e.clientY, h: height };
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
+    if (e.buttons === 0) return onResizeEnd(); // 没收到松开事件时不继续跟着鼠标
     const max = Math.max(MAX_HEIGHT, typeof initialHeight === "number" ? initialHeight : 0);
     setHeight(Math.min(max, Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y)));
   };
@@ -1082,7 +1089,7 @@ export function MentionTextArea({
             ) : null}
             <div
               ref={fieldWrapRef}
-              className="domo-mention-textarea__field"
+              className="domo-textarea__field"
               onKeyDownCapture={onKeyDownCapture}
               onDragStartCapture={onDragStartCapture}
               onDragOver={onDragOver}
@@ -1091,7 +1098,7 @@ export function MentionTextArea({
               onDropCapture={onDropCapture}
               onPasteCapture={onPaste}
             >
-              <TokenInput<TokenFieldValue<string>> ref={inputRef} className="domo-textarea__input domo-mention-textarea__input">
+              <TokenInput<TokenFieldValue<string>> ref={inputRef} className="domo-textarea__input domo-mention-textarea__input domo-scroll-area">
                 {(segment) => {
                   const reference = segment.value != null ? byLabel.get(segment.value) : undefined;
                   const label = segment.value ?? segment.text.replace(/^@/, "");
@@ -1100,7 +1107,7 @@ export function MentionTextArea({
                       className="domo-mention-textarea__token"
                       data-type={reference?.type}
                       onPointerEnter={(e) => {
-                        // 预览以看得见的标签（Shot，24 高）定位，而不是外层行内 span
+                        // 预览以看得见的标签（Shot，20 高）定位，而不是外层行内 span
                         const chip = e.currentTarget.querySelector<HTMLElement>(".domo-mention-textarea__chip") ?? e.currentTarget;
                         if (e.pointerType === "mouse" && reference) showPreview(label, chip);
                       }}
@@ -1125,6 +1132,7 @@ export function MentionTextArea({
                 </span>
               ) : null}
               {dropCaret ? <span className="domo-mention-textarea__drop-caret" aria-hidden style={dropCaret} /> : null}
+              <ScrollThumb scrollerRef={inputRef} className="domo-textarea__scroll-thumb" />
             </div>
             {hasFooter ? (
               <div

@@ -5,18 +5,11 @@
  */
 @layer components {
   /* ── 输入区 ── */
-  .domo-mention-textarea__field {
-    position: relative;
-    display: flex;
-    flex: 1 1 0;
-    min-height: 0;
-    flex-direction: column;
-  }
   .domo-mention-textarea__input,
   .domo-mention-textarea__placeholder {
     color: var(--foreground);
     @apply typo-body-14-400;
-    /* Figma 全能参考提示词行高 24（Body/14-400 字号 + 24 行高），24 高的 Shot 标签放进行内不撑开行距 */
+    /* Figma 全能参考提示词行高 24（Body/14-400 字号 + 24 行高），20 高的 Shot 标签放进行内不撑开行距，上下两行的标签之间留 4 */
     line-height: calc(var(--spacing) * 6);
   }
   .domo-mention-textarea__input {
@@ -168,7 +161,8 @@
 }
 
 /*
- * 标签（Shot）在行内：顶端对齐，24 高正好占满一行（Shot 自带 align-middle 会让行高多出 1–2px）；
+ * 标签（Shot）在行内：顶端对齐，20 高 + 上下外边距 2 正好占满一行（Shot 自带 align-middle 会让行高多出 1–2px）；
+ * 左右外边距 2：标签和文字之间没有空格时也不会贴在一起；
  * Figma Group 8 悬停标签时是手型光标；选中（拖选 / 点选）时用 hover 底色表示。
  * 写在 layer 之外：Shot 的底色、对齐来自 Tailwind 工具类（utilities 层），layer 内的规则无法覆盖。
  */
@@ -176,6 +170,7 @@
   cursor: pointer;
 }
 .domo-mention-textarea__chip {
+  margin: 2px; /* space/2 */
   vertical-align: top;
 }
 /* 缩略图不单独拖动（否则浏览器拖的是图片而不是整个标签） */

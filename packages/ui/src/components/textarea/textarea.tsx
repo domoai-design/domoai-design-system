@@ -1,10 +1,12 @@
 "use client";
 
-import { HelpFillIcon, ResizerLineIcon } from "@domoai/icons";
+import { CloseLineIcon, HelpFillIcon, ResizerLineIcon } from "@domoai/icons";
 import { FieldError, Label, TextArea as HeroTextArea, TextField, type TextFieldProps } from "@heroui/react";
 import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from "react";
 import { Button as AriaButton, type ButtonProps as AriaButtonProps } from "react-aria-components";
 import { cn, tv, type VariantProps } from "../../lib/cn.ts";
+import { ScrollThumb, isPrimaryPress } from "../../lib/scroll-thumb.tsx";
+import { Button, type ButtonProps } from "../button/button.tsx";
 
 export const textAreaStyles = tv({
   base: "domo-textarea__box",
@@ -142,6 +144,7 @@ export function TextArea({
   };
 
   const onResizeStart = (e: PointerEvent<HTMLDivElement>) => {
+    if (!isPrimaryPress(e)) return;
     e.preventDefault();
     e.currentTarget.setPointerCapture(e.pointerId);
     const h = fill ? Math.round(boxRef.current?.getBoundingClientRect().height ?? height) : height;
@@ -153,6 +156,7 @@ export function TextArea({
   };
   const onResizeMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!drag.current) return;
+    if (e.buttons === 0) return onResizeEnd(); // 没收到松开事件时不继续跟着鼠标
     setHeight(Math.min(drag.current.max, Math.max(MIN_HEIGHT, drag.current.h + e.clientY - drag.current.y)));
   };
   const onResizeEnd = () => {
@@ -191,7 +195,10 @@ export function TextArea({
             {headerEnd != null ? <div className="domo-textarea__header-end">{headerEnd}</div> : null}
           </div>
         ) : null}
-        <HeroTextArea ref={textareaRef} className="domo-textarea__input" placeholder={placeholder} />
+        <div className="domo-textarea__field">
+          <HeroTextArea ref={textareaRef} className="domo-textarea__input domo-scroll-area" placeholder={placeholder} />
+          <ScrollThumb scrollerRef={textareaRef} className="domo-textarea__scroll-thumb" />
+        </div>
         {hasFooter ? (
           <div
             className={`domo-textarea__footer${footer == null && footerEnd == null && maxLength == null ? " domo-textarea__footer--compact" : ""}`}
@@ -228,6 +235,7 @@ export interface TextAreaActionProps extends Omit<AriaButtonProps, "className" |
 
 /**
  * TextArea 头部的轻量文字按钮（Figma 中为 24px 高的 ghost 按钮「Tutorial」，Button 组件没有该尺寸）。
+ * 图标和文字都是 foreground/secondary，悬停变 foreground/default，同上传区的 Tutorial。
  */
 export function TextAreaAction({ icon, children, ...rest }: TextAreaActionProps) {
   return (
@@ -235,5 +243,22 @@ export function TextAreaAction({ icon, children, ...rest }: TextAreaActionProps)
       {icon}
       {children}
     </AriaButton>
+  );
+}
+
+export interface TextAreaRemoveButtonProps extends Omit<ButtonProps, "variant" | "size" | "isIconOnly" | "children"> {
+  /** 读屏名称，默认 "Remove"；多人对话里写 "Remove dialog"。 */
+  "aria-label"?: string;
+}
+
+/**
+ * speech 头部右侧的删除按钮（Figma CloseButton，ghost xs 纯图标 CloseLine，foreground/secondary，悬停变 foreground/default）。
+ * 放在 `headerEnd` 里。
+ */
+export function TextAreaRemoveButton({ "aria-label": ariaLabel = "Remove", className, ...rest }: TextAreaRemoveButtonProps) {
+  return (
+    <Button {...rest} variant="ghost" size="xs" isIconOnly aria-label={ariaLabel} className={cn("domo-prompt-action", className)}>
+      <CloseLineIcon />
+    </Button>
   );
 }
