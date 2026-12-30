@@ -428,7 +428,7 @@ function ShotMedia({ type = "image", thumbnail, src }: Pick<ShotProps, "type" | 
  */
 export function Shot({ type, thumbnail, src, children, isDisabled, className }: ShotProps) {
   if (isDisabled) {
-    return <span className={cn("inline-flex h-5 items-center rounded-sm-plus bg-default px-1.5 typo-body-14-400 text-foreground-muted", className)}>@{children}</span>;
+    return <span className={cn("inline-flex h-5 items-center rounded-sm-plus px-1.5 typo-body-14-400 text-foreground-muted", className)}>@{children}</span>;
   }
   const hasMedia = type === "audio" || !!(thumbnail ?? src);
   return (
