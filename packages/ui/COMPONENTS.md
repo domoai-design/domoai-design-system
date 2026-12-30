@@ -1868,7 +1868,7 @@ Figma：[CreationPanel / 1919:3142](https://www.figma.com/design/72yiL7SnlbcIzmF
 - 顶部放 `<CreationPanelHeader icon>`，放进 `<Dropdown>` 作为功能切换菜单的触发器。
 - 音色、Style Model 这类「点开再选」的行用 `<CreationPanelItem onPress>`（模型行用 `<CreationModelRow>`，见下方「模型选择」）；Templates 放在提示词框下方用 `appearance="footer"`。
 - 上传区和下方开关行（如 Multi-Frame Mode）要拼成一张卡片时，用 `<CreationPanelGroup>` 包住，行用 `appearance="attached"`，并排的上传区放进 `<CreationPanelGroup.Row>`；首尾帧都有时在 Row 里放 `<CreationPanelSwapButton>`（自动居中）。
-- 提示词框用 `<TextArea height="fill">` 占满剩余高度，不用右下角缩放手柄（写长提示词用放大按钮）；模型行图标 26；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
+- 提示词框用 `<TextArea height="fill">` 占满剩余高度，不用右下角缩放手柄（写长提示词用放大按钮）；面板里的文字框点进去不加描边、只显示光标，出错时仍是红色描边；模型行图标 26；上传区按 Figma 尺寸传 `height` 或 `aspectRatio`。
 - 上传区后面紧跟提示词时，两者放进 `<CreationPanelSplit top bottom>`（Figma「提示词区」「手机端把手」注释）：提示词占满剩余高度、最小 120；上传区最多露出 3 行，超出的在内部滚动，底边直接切、不加渐隐，右侧滚动条在还有素材没露出来时一直显示。上传区有内容且超过 1 行时才能拖，最少 1 行、最多 3 行：电脑端按住中间 8px 的间隙拖，悬停显示 2px 的线，双击回到默认高度；手机和触屏平板拖提示词卡片顶部的把手或标题这一条，松手停在整行，点一下把手在 1 行和最多行之间切换。
 - 提示词框底部按钮（Figma「提示词区」注释）：左侧 `<MentionButton>`（@，所选模型能放多张图时才放，传了素材后自动出现）、`<CreationPanelClearButton>`（↻，清掉面板里的图片、视频、音频和文字），右侧 `<CreationPanelExpandButton>`（放大）。↻ 在面板有内容后才渲染，放大按钮在提示词有文字后才渲染。
 - 点放大按钮打开 `<PromptModal>`（Figma 16652:30822），和提示词框共用同一个 value：电脑端是居中弹窗（默认 640×560，拖四条边或四个角改大小，下次沿用，双击边或角回到默认大小），手机端是全屏编辑、底栏贴在键盘上方。

@@ -194,7 +194,7 @@ export const textareaDocs: ComponentDocs = {
     {
       id: "prompt",
       title: "提示词（default）",
-      description: "标题 + 必填星号 + 帮助图标；头部右侧 Tutorial；底部 AI optimize，写了内容后右下角出现放大按钮（打开提示词弹窗）。聚焦时显示 1.5px 描边。",
+      description: "标题 + 必填星号 + 帮助图标；头部右侧 Tutorial；底部 AI optimize，写了内容后右下角出现放大按钮（打开提示词弹窗）。聚焦时显示 1.5px 描边（创作面板里不显示，只有光标）。",
       code: `<TextArea
   title="Prompt"
   isRequired

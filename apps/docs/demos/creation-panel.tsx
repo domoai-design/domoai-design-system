@@ -1299,22 +1299,25 @@ function PromptModalDemo() {
   const references = toReferences(PANELS[0]!.blocks.flatMap((b) => uploadSlots(b)).flatMap(([, u]) => u.filled ?? []));
   return (
     <div className="flex h-[240px] w-[444px] flex-col">
-      <MentionTextArea
-        title="Prompt"
-        height="fill"
-        references={references}
-        value={value}
-        onChange={setValue}
-        maxLength={15000}
-        placeholder={DESCRIBE_VIDEO}
-        footer={
-          <>
-            <MentionButton />
-            {value ? <CreationPanelClearButton onPress={() => setValue("")} /> : null}
-          </>
-        }
-        footerEnd={value ? <CreationPanelExpandButton onPress={() => setOpen(true)} /> : undefined}
-      />
+      {/* 和面板里一样：圆角 xl，点进去不加描边 */}
+      <CreationPanelGroup className="min-h-0 flex-1">
+        <MentionTextArea
+          title="Prompt"
+          height="fill"
+          references={references}
+          value={value}
+          onChange={setValue}
+          maxLength={15000}
+          placeholder={DESCRIBE_VIDEO}
+          footer={
+            <>
+              <MentionButton />
+              {value ? <CreationPanelClearButton onPress={() => setValue("")} /> : null}
+            </>
+          }
+          footerEnd={value ? <CreationPanelExpandButton onPress={() => setOpen(true)} /> : undefined}
+        />
+      </CreationPanelGroup>
       <PromptModal isOpen={isOpen} onOpenChange={setOpen} value={value} onChange={setValue} references={references} maxLength={15000} placeholder={DESCRIBE_VIDEO} onClear={value ? () => setValue("") : undefined} />
     </div>
   );
